@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { EditorialHeading, Reveal } from "@/components/motion/Reveal";
@@ -70,10 +71,12 @@ export function ExploreCollections() {
                 data-cursor="EXPLORE"
                 className="group relative block h-full w-full overflow-hidden bg-[#1D1818] editorial-image-zoom border border-[#F6F0E8]/10 hover:border-[#C6A36A]/55 transition-colors duration-700"
               >
-                <img
+                <Image
                   src={col.image}
                   alt={col.title}
-                  className="h-full w-full object-cover object-top"
+                  fill
+                  sizes="(max-width: 1023px) 100vw, 50vw"
+                  className="object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#100D0D]/90 via-[#100D0D]/25 to-transparent transition-opacity duration-500 group-hover:opacity-95" />
 

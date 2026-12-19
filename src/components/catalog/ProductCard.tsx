@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Eye, Heart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -41,12 +42,13 @@ export function ProductCard({
           tone === "dark" ? "bg-[#1B1717]" : "bg-[#E9DFD2]"
         )}
       >
-        <Link href={`/products/${product.slug}`} className="block h-full w-full">
-          <img
+        <Link href={`/products/${product.slug}`} className="relative block h-full w-full">
+          <Image
             src={product.images[0]}
             alt={product.name}
-            loading="lazy"
-            className="h-full w-full object-cover object-top"
+            fill
+            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+            className="object-cover object-top"
           />
         </Link>
 
@@ -71,12 +73,12 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button — 44px minimum touch target */}
         <button
           type="button"
           onClick={() => toggleWishlist(product.id, product.name)}
           aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#100D0D]/65 text-[#F6F0E8] backdrop-blur-sm border border-[#F6F0E8]/15 hover:border-[#C6A36A] hover:text-[#C6A36A] transition-all cursor-pointer"
+          className="absolute right-2.5 top-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#100D0D]/70 text-[#F6F0E8] backdrop-blur-sm border border-[#F6F0E8]/15 hover:border-[#C6A36A] hover:text-[#C6A36A] transition-all cursor-pointer"
         >
           <Heart
             className={cn(
@@ -90,7 +92,7 @@ export function ProductCard({
         <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-2 translate-y-2 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100">
           <Link
             href={`/products/${product.slug}`}
-            className="flex-1 bg-[#F6F0E8]/95 py-2.5 text-center text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] transition-colors"
+            className="flex-1 inline-flex items-center justify-center min-h-[44px] bg-[#F6F0E8]/95 text-center text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] transition-colors"
           >
             View Details
           </Link>
@@ -99,9 +101,9 @@ export function ProductCard({
               type="button"
               onClick={() => onQuickView(product)}
               aria-label={`Quick view ${product.name}`}
-              className="flex h-9 w-9 items-center justify-center bg-[#100D0D]/85 text-[#F6F0E8] border border-[#C6A36A]/40 hover:bg-[#C6A36A] hover:text-[#100D0D] transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center bg-[#100D0D]/85 text-[#F6F0E8] border border-[#C6A36A]/40 hover:bg-[#C6A36A] hover:text-[#100D0D] transition-colors cursor-pointer"
             >
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-4 w-4" />
             </button>
           )}
         </div>

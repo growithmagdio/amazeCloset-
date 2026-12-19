@@ -1,0 +1,29 @@
+import React from "react";
+import { readDb } from "@/lib/db/store";
+import { CatalogClient } from "@/components/catalog/CatalogClient";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Bridal Collection",
+  description: "Opulent designer bridal lehengas and couture wedding gowns available for luxury rental.",
+};
+
+export default function BridalCollectionPage() {
+  const db = readDb();
+  const bridal = db.products.filter(
+    (p) => p.collectionTag === "The Bride" || p.category === "Bridal Lehengas" || p.category === "Wedding Gowns"
+  );
+
+  return (
+    <CatalogClient
+      initialProducts={bridal}
+      eyebrow="The Bride"
+      title="Bridal Couture Archive"
+      description="Hand-embroidered burgundy velvet lehengas, luminous ivory champagne ensembles, and cathedral-train reception gowns crafted to turn vows into timeless cinema."
+      presetGender="WOMEN"
+      presetCollection="The Bride"
+      hideGenderFilter
+    />
+  );
+}

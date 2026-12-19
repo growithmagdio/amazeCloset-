@@ -58,20 +58,20 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-700 ease-out",
+          "fixed inset-x-0 top-0 z-50 transition-all duration-700 ease-out safe-pt",
           solidHeader
-            ? "bg-[#100D0D]/92 backdrop-blur-md border-b border-[#C6A36A]/20 py-3.5"
-            : "bg-gradient-to-b from-[#100D0D]/80 via-[#100D0D]/35 to-transparent py-5"
+            ? "bg-[#100D0D]/95 backdrop-blur-md border-b border-[#C6A36A]/20 py-2.5 sm:py-3"
+            : "bg-gradient-to-b from-[#100D0D]/80 via-[#100D0D]/35 to-transparent py-3.5 sm:py-5"
         )}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 md:px-10 lg:px-14">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 md:px-10 lg:px-14">
           {/* Left: Menu trigger + Desktop primary links */}
-          <div className="flex items-center gap-7">
+          <div className="flex items-center gap-4 lg:gap-7">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="flex items-center gap-2.5 text-[#F6F0E8] hover:text-[#C6A36A] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center sm:justify-start gap-2.5 text-[#F6F0E8] hover:text-[#C6A36A] transition-colors cursor-pointer"
             >
               <Menu className="h-5 w-5 stroke-[1.4]" />
               <span className="hidden sm:inline text-[0.62rem] uppercase tracking-[0.26em]">
@@ -100,13 +100,13 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Center: Brand Logo */}
-          <Link href="/" className="shrink-0" aria-label="AmazeCloset Home">
-            <Logo tone="light" compact={scrolled} />
+          {/* Center: Official Brand Logo */}
+          <Link href="/" className="shrink-0 flex items-center" aria-label="AmazeCloset Home">
+            <Logo tone="light" size="nav" compact={scrolled} />
           </Link>
 
           {/* Right: Secondary links + Icons */}
-          <div className="flex items-center gap-5 md:gap-6">
+          <div className="flex items-center gap-0.5 sm:gap-2 md:gap-4">
             <nav className="hidden xl:flex items-center gap-7 mr-2">
               {NAV_LINKS.slice(3).map((link) => (
                 <Link
@@ -127,11 +127,11 @@ export function Navbar() {
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="relative text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
+              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
             >
               <Heart className="h-[18px] w-[18px] stroke-[1.4]" />
               {wishlist.length > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
+                <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
                   {wishlist.length}
                 </span>
               )}
@@ -140,7 +140,7 @@ export function Navbar() {
             <Link
               href="/account"
               aria-label="Account"
-              className="hidden sm:inline-flex text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
+              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
             >
               <User className="h-[18px] w-[18px] stroke-[1.4]" />
             </Link>
@@ -149,11 +149,11 @@ export function Navbar() {
               type="button"
               onClick={openCart}
               aria-label="Open rental bag"
-              className="relative flex items-center gap-2 text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors cursor-pointer"
+              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors cursor-pointer"
             >
               <ShoppingBag className="h-[18px] w-[18px] stroke-[1.4]" />
               {cart.length > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
+                <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
                   {cart.length}
                 </span>
               )}
@@ -182,7 +182,7 @@ export function Navbar() {
               {/* Left editorial navigation column */}
               <div className="flex flex-1 flex-col justify-between px-8 py-8 md:px-14 lg:px-20 border-r border-[#C6A36A]/15">
                 <div className="flex items-center justify-between">
-                  <Logo tone="light" showTagline />
+                  <Logo tone="light" size="footer" showTagline />
                   <button
                     type="button"
                     onClick={() => setMenuOpen(false)}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
@@ -28,8 +29,19 @@ export function CinematicHero() {
   const overlayTextRef = useRef<HTMLDivElement>(null);
   const [activeFrame, setActiveFrame] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const heroVideoUrl = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || "";
+  const heroVideoDesktop = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || "";
+  const heroVideoMobile = process.env.NEXT_PUBLIC_HERO_VIDEO_MOBILE_URL || "";
+  const heroVideoUrl = isMobile && heroVideoMobile ? heroVideoMobile : heroVideoDesktop;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Cycle bespoke campaign film frames seamlessly when video isn't supplied/available
   useEffect(() => {
@@ -43,10 +55,11 @@ export function CinematicHero() {
     return () => clearInterval(timer);
   }, [heroVideoUrl, videoFailed]);
 
-  // GSAP ScrollTrigger cinematic hero scale & parallax fade
+  // GSAP ScrollTrigger cinematic hero scale & parallax fade (desktop-first for mobile FPS)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || !heroRef.current) return;
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if (prefersReduced || !isDesktop || !heroRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.to(mediaWrapRef.current, {
@@ -62,7 +75,7 @@ export function CinematicHero() {
       });
 
       gsap.to(overlayTextRef.current, {
-        yPercent: -18,
+        yPercent: -16,
         opacity: 0.15,
         ease: "none",
         scrollTrigger: {
@@ -82,7 +95,7 @@ export function CinematicHero() {
       ref={heroRef}
       className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#100D0D]"
     >
-      {/* Full-Screen Cinematic Video or Multi-Frame Fashion Film Reel */}
+      {/* Full-Screen Cinematic Video or Optimized Multi-Frame Fashion Film Reel */}
       <div
         ref={mediaWrapRef}
         className="absolute inset-0 h-full w-full will-change-transform"
@@ -93,6 +106,7 @@ export function CinematicHero() {
             muted
             loop
             playsInline
+            preload="metadata"
             poster="/images/hero-bride-colonnade.jpg"
             onError={() => setVideoFailed(true)}
             className="h-full w-full object-cover object-center"
@@ -101,11 +115,16 @@ export function CinematicHero() {
           </video>
         ) : (
           FILM_FRAMES.map((frame, idx) => (
-            <img
+            <Image
               key={frame.src}
               src={frame.src}
               alt={frame.alt}
-              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[2200ms] ease-in-out ${
+              fill
+              sizes="100vw"
+              quality={85}
+              priority={idx === 0}
+              fetchPriority={idx === 0 ? "high" : "low"}
+              className={`object-cover object-center transition-opacity duration-[2200ms] ease-in-out ${
                 idx === activeFrame ? "opacity-100" : "opacity-0"
               } ${frame.anim}`}
             />
@@ -113,47 +132,38 @@ export function CinematicHero() {
         )}
 
         {/* Cinematic Lighting & Mood Grading */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#100D0D]/70 via-[#100D0D]/28 to-[#100D0D]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#100D0D]/72 via-[#100D0D]/28 to-[#100D0D]/90" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(16,13,13,0.72)_100%)]" />
         <div className="absolute inset-0 cinematic-noise" />
         <div className="absolute inset-0 film-grain" />
       </div>
 
       {/* Subtle Framing Hairline Border */}
-      <div className="pointer-events-none absolute inset-4 md:inset-8 border border-[#C6A36A]/20" />
+      <div className="pointer-events-none absolute inset-3 sm:inset-5 md:inset-8 border border-[#C6A36A]/20" />
 
       {/* Center Campaign Content */}
       <div
         ref={overlayTextRef}
-        className="relative z-10 mx-auto max-w-5xl px-6 text-center pt-20 pb-24 will-change-transform"
+        className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8 text-center pt-24 pb-28 sm:pb-24 will-change-transform"
       >
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-6 flex items-center justify-center gap-4"
+          transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-5 sm:mb-6 flex items-center justify-center gap-3 sm:gap-4"
         >
-          <span className="h-px w-8 md:w-12 bg-[#C6A36A]/70" />
-          <span className="eyebrow text-[#C6A36A]">
-            Couture Wedding &amp; Occasion Rental House
+          <span className="h-px w-6 sm:w-12 bg-[#C6A36A]/70 shrink-0" />
+          <span className="text-[0.58rem] sm:text-[0.68rem] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#C6A36A]">
+            Couture Wedding &amp; Occasion Rental
           </span>
-          <span className="h-px w-8 md:w-12 bg-[#C6A36A]/70" />
+          <span className="h-px w-6 sm:w-12 bg-[#C6A36A]/70 shrink-0" />
         </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, letterSpacing: "0.42em" }}
-          animate={{ opacity: 1, letterSpacing: "0.28em" }}
-          transition={{ duration: 1.15, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="font-editorial text-lg sm:text-xl md:text-2xl uppercase text-[#F6F0E8]/90 mb-3"
-        >
-          Amaze<span className="italic text-[#C6A36A]">Closet</span>
-        </motion.p>
-
         <motion.h1
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.15, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="font-editorial text-[clamp(2.8rem,7vw,6.2rem)] font-light leading-[1.02] tracking-[-0.01em] text-[#F6F0E8]"
+          transition={{ duration: 1.05, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          className="font-editorial text-[clamp(2.35rem,7.2vw,6.2rem)] font-light leading-[1.04] tracking-[-0.01em] text-[#F6F0E8]"
         >
           Every Occasion Deserves
           <span className="block italic font-normal text-[#DEC292]">
@@ -162,10 +172,10 @@ export function CinematicHero() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mt-7 max-w-xl text-sm md:text-[0.98rem] font-light leading-relaxed tracking-wide text-[#F6F0E8]/85"
+          transition={{ duration: 0.9, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto mt-5 sm:mt-7 max-w-xl text-[0.875rem] sm:text-[0.98rem] font-light leading-relaxed tracking-wide text-[#F6F0E8]/85"
         >
           Discover extraordinary designer outfits for life&apos;s most unforgettable
           moments — thoughtfully curated for private celebrations and bespoke B2B
@@ -173,15 +183,15 @@ export function CinematicHero() {
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.78, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+          transition={{ duration: 0.85, delay: 0.68, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-4 max-w-xs sm:max-w-none mx-auto"
         >
-          <MagneticButton href="/collections" variant="gold" size="lg">
+          <MagneticButton href="/collections" variant="gold" size="lg" className="w-full sm:w-auto min-h-[48px]">
             Explore Collection
           </MagneticButton>
-          <MagneticButton href="/about" variant="outline-ivory" size="lg">
+          <MagneticButton href="/about" variant="outline-ivory" size="lg" className="w-full sm:w-auto min-h-[48px]">
             Discover Our Story
           </MagneticButton>
         </motion.div>
@@ -189,14 +199,14 @@ export function CinematicHero() {
 
       {/* Film Reel Indicators (left) */}
       {(!heroVideoUrl || videoFailed) && (
-        <div className="absolute bottom-9 left-8 md:left-14 z-10 hidden sm:flex items-center gap-2.5">
+        <div className="absolute bottom-8 left-6 md:left-14 z-10 hidden sm:flex items-center gap-2">
           {FILM_FRAMES.map((_, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setActiveFrame(idx)}
               aria-label={`View campaign scene ${idx + 1}`}
-              className="group py-2 cursor-pointer"
+              className="group min-h-[44px] flex items-center py-2 cursor-pointer"
             >
               <span
                 className={`block h-px transition-all duration-700 ${
@@ -217,10 +227,10 @@ export function CinematicHero() {
       <a
         href="#brand-intro"
         aria-label="Scroll to brand introduction"
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-[#F6F0E8]/75 hover:text-[#C6A36A] transition-colors"
+        className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 min-w-[44px] min-h-[44px] text-[#F6F0E8]/75 hover:text-[#C6A36A] transition-colors safe-pb"
       >
         <span className="text-[0.55rem] uppercase tracking-[0.32em]">Scroll</span>
-        <div className="relative h-10 w-px overflow-hidden bg-[#F6F0E8]/20">
+        <div className="relative h-8 sm:h-10 w-px overflow-hidden bg-[#F6F0E8]/20">
           <div className="h-full w-full bg-[#C6A36A] animate-scroll-line" />
         </div>
         <ArrowDown className="h-3 w-3 text-[#C6A36A] -mt-1" />

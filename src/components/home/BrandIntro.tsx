@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { EditorialHeading, Reveal } from "@/components/motion/Reveal";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 
@@ -8,7 +9,7 @@ export function BrandIntro() {
   return (
     <section
       id="brand-intro"
-      className="relative bg-[#F6F0E8] text-[#100D0D] py-24 md:py-36 overflow-hidden"
+      className="relative bg-[#F6F0E8] text-[#100D0D] py-24 md:py-36 overflow-hidden scroll-mt-20"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         <div className="grid gap-14 lg:grid-cols-12 items-center">
@@ -73,11 +74,13 @@ export function BrandIntro() {
           {/* Right Asymmetrical Editorial Portrait */}
           <div className="lg:col-span-5">
             <Reveal clip className="relative">
-              <div className="aspect-[3/4] w-full overflow-hidden bg-[#D9CBBB] editorial-image-zoom">
-                <img
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#D9CBBB] editorial-image-zoom">
+                <Image
                   src="/images/saree-banarasi-gold.jpg"
                   alt="Champagne gold handwoven Banarasi silk saree editorial"
-                  className="h-full w-full object-cover object-top"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-top"
                 />
               </div>
               <div className="absolute -bottom-5 -left-5 hidden md:block border border-[#C6A36A] bg-[#100D0D] px-6 py-4 text-[#F6F0E8] max-w-[230px]">

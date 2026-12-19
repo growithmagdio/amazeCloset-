@@ -1,83 +1,72 @@
 import React from "react";
+import Image from "next/image";
 import { cn } from "@/lib/format";
 
 interface LogoProps {
   tone?: "light" | "dark" | "gold";
   showTagline?: boolean;
   compact?: boolean;
+  size?: "nav" | "footer" | "hero";
   className?: string;
 }
 
 /**
- * Bespoke AmazeCloset Brand Identity Mark
- * Designed cleanly so a client-supplied logo file (/public/logo.svg or .png)
- * can drop in without altering any layout geometry.
+ * Official AmazeCloset Brand Identity
+ * Preserves the exact 1024×341 (3:1) aspect ratio and transparent alpha channel
+ * of the supplied golden-stag logo variants:
+ * - `/images/logo-light.png` for dark obsidian, burgundy, and hero overlays
+ * - `/images/logo-dark.png` for warm ivory and light editorial backgrounds
  */
 export function Logo({
   tone = "light",
   showTagline = false,
   compact = false,
+  size = "nav",
   className,
 }: LogoProps) {
-  const strokeColor =
-    tone === "dark" ? "#100D0D" : tone === "gold" ? "#C6A36A" : "#C6A36A";
-  const textColor =
-    tone === "dark" ? "text-[#100D0D]" : tone === "gold" ? "text-[#C6A36A]" : "text-[#F6F0E8]";
-  const subColor =
-    tone === "dark" ? "text-[#431A28]" : "text-[#C6A36A]";
+  const src = tone === "dark" ? "/images/logo-dark.png" : "/images/logo-light.png";
+  const subColor = tone === "dark" ? "text-[#431A28]" : "text-[#C6A36A]";
+
+  const sizeClasses =
+    size === "footer"
+      ? "h-12 sm:h-14 md:h-[60px] w-auto"
+      : size === "hero"
+      ? "h-14 sm:h-20 md:h-24 w-auto"
+      : compact
+      ? "h-9 sm:h-10 md:h-11 w-auto"
+      : "h-10 sm:h-11 md:h-[52px] w-auto";
 
   return (
-    <div className={cn("inline-flex items-center gap-3 select-none group", className)}>
-      {/* Minimalist Architectural AC Arch Crest */}
-      <svg
-        width={compact ? 28 : 34}
-        height={compact ? 32 : 38}
-        viewBox="0 0 36 42"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0 transition-transform duration-700 ease-out group-hover:scale-105"
-      >
-        <path
-          d="M4 40V19C4 10.1634 10.268 3 18 3C25.732 3 32 10.1634 32 19V40"
-          stroke={strokeColor}
-          strokeWidth="1.2"
-        />
-        <path
-          d="M9 36L18 11L27 36"
-          stroke={strokeColor}
-          strokeWidth="1.15"
-        />
-        <path
-          d="M12.5 27H23.5"
-          stroke={strokeColor}
-          strokeWidth="1.1"
-        />
-        <circle cx="18" cy="7.5" r="1.25" fill={strokeColor} />
-        <path d="M2 40H34" stroke={strokeColor} strokeWidth="0.9" opacity="0.6" />
-      </svg>
-
-      <div className="flex flex-col leading-none">
+    <div className={cn("inline-flex flex-col items-start select-none group", className)}>
+      <Image
+        src={src}
+        alt="AmazeCloset"
+        width={1024}
+        height={341}
+        priority={size === "nav" || size === "hero"}
+        sizes={
+          size === "hero"
+            ? "(max-width: 640px) 168px, 288px"
+            : size === "footer"
+            ? "(max-width: 640px) 144px, 180px"
+            : "(max-width: 640px) 120px, 156px"
+        }
+        className={cn(
+          "object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]",
+          tone !== "dark" && "drop-shadow-[0_2px_10px_rgba(16,13,13,0.45)]",
+          sizeClasses
+        )}
+      />
+      {showTagline && (
         <span
           className={cn(
-            "font-editorial tracking-[0.22em] uppercase transition-colors",
-            compact ? "text-base" : "text-lg md:text-[1.28rem]",
-            textColor
+            "mt-1.5 pl-0.5 text-[0.55rem] font-medium uppercase tracking-[0.34em] opacity-90 whitespace-nowrap",
+            subColor
           )}
         >
-          Amaze<span className="font-light italic tracking-[0.14em] text-[#C6A36A]">Closet</span>
+          Couture Rental Atelier
         </span>
-        {showTagline && (
-          <span
-            className={cn(
-              "mt-1 text-[0.52rem] font-medium uppercase tracking-[0.34em] opacity-85",
-              subColor
-            )}
-          >
-            Couture Rental Atelier
-          </span>
-        )}
-      </div>
+      )}
     </div>
   );
 }

@@ -34,3 +34,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+# amazeCloset-
+
+Luxury cinematic wedding & occasion wear rental platform built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, GSAP ScrollTrigger, Lenis, Framer Motion, and Prisma (PostgreSQL schema ready).
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Copy `.env.example` to `.env.local` to configure PostgreSQL (`DATABASE_URL`), Razorpay, Cloudinary, NextAuth, and optional hero MP4/WebM videos (`NEXT_PUBLIC_HERO_VIDEO_URL`, `NEXT_PUBLIC_HERO_VIDEO_MOBILE_URL`). Without external credentials, the platform runs using the persistent local JSON store (`data/amazecloset-db.json`).

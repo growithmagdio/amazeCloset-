@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
@@ -10,7 +10,7 @@ export function Footer() {
         <div className="grid gap-14 md:grid-cols-2 lg:grid-cols-12 pb-16 border-b border-[#F6F0E8]/10">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-6">
-            <Logo tone="light" showTagline />
+            <Logo tone="light" size="footer" showTagline />
             <p className="max-w-sm text-sm leading-relaxed text-[#BFB5A7] font-light">
               A contemporary luxury wedding and occasion wear rental house.
               Curating heirloom Indian bridal couture, royal menswear, and
@@ -24,7 +24,20 @@ export function Footer() {
                 aria-label="Instagram"
                 className="flex h-10 w-10 items-center justify-center border border-[#C6A36A]/30 text-[#C6A36A] hover:bg-[#C6A36A] hover:text-[#100D0D] transition-colors"
               >
-                <Instagram className="h-4 w-4" />
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
               </a>
               <Link
                 href="/contact"

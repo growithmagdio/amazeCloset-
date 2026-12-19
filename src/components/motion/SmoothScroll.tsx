@@ -7,18 +7,23 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Engages Lenis smooth scrolling on desktop fine-pointer devices only,
+ * preserving native 120Hz inertial touch scrolling on iOS/Android
+ * and strictly respecting prefers-reduced-motion.
+ */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) return;
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+    if (prefersReduced || !isFinePointer) return;
 
     const lenis = new Lenis({
-      duration: 1.25,
+      duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4,
     });
 
     lenis.on("scroll", ScrollTrigger.update);

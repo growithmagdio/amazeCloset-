@@ -187,6 +187,15 @@ body {
   scrollbar-width: none;
 }
 
+/* Safe-area padding utilities for notched iOS/Android devices */
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,

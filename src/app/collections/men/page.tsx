@@ -1,0 +1,26 @@
+import React from "react";
+import { readDb } from "@/lib/db/store";
+import { CatalogClient } from "@/components/catalog/CatalogClient";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Men Collection",
+  description: "Rent royal designer sherwanis, velvet tuxedos, Jodhpuri bandhgalas, wedding suits, and kurta sets.",
+};
+
+export default function MenCollectionPage() {
+  const db = readDb();
+  const men = db.products.filter((p) => p.gender === "MEN");
+
+  return (
+    <CatalogClient
+      initialProducts={men}
+      eyebrow="Menswear Atelier"
+      title="The Men Collection"
+      description="Sharp tailoring meets regal heritage — ivory mulberry silk sherwanis, deep burgundy Jodhpuri bandhgalas, midnight velvet tuxedos, and festive kurta edits."
+      presetGender="MEN"
+      hideGenderFilter
+    />
+  );
+}

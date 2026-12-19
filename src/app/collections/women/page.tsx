@@ -1,0 +1,26 @@
+import React from "react";
+import { readDb } from "@/lib/db/store";
+import { CatalogClient } from "@/components/catalog/CatalogClient";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Women Collection",
+  description: "Rent designer bridal lehengas, Banarasi silk sarees, wedding gowns, reception dresses, and Anarkali suits.",
+};
+
+export default function WomenCollectionPage() {
+  const db = readDb();
+  const women = db.products.filter((p) => p.gender === "WOMEN");
+
+  return (
+    <CatalogClient
+      initialProducts={women}
+      eyebrow="Womenswear Edit"
+      title="The Women Collection"
+      description="Bridal lehengas, heirloom Banarasi sarees, sculpted couture gowns, emerald Anarkalis, and contemporary Indo-Western drapes curated for unforgettable entrances."
+      presetGender="WOMEN"
+      hideGenderFilter
+    />
+  );
+}
