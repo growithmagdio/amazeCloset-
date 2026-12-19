@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
+import "./globals.css";
+import { AppProvider } from "@/components/providers/AppProvider";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { CustomCursor } from "@/components/motion/CustomCursor";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { CartDrawer } from "@/components/layout/CartDrawer";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "AmazeCloset — Luxury Wedding & Occasion Wear Rentals",
+    template: "%s | AmazeCloset",
+  },
+  description:
+    "Discover extraordinary designer bridal lehengas, heirloom sarees, royal sherwanis, and couture occasion wear available for curated B2C and B2B rental across India.",
+  keywords: [
+    "luxury wedding outfit rental",
+    "designer lehenga rental",
+    "sherwani rental India",
+    "bridal wear rental",
+    "B2B wedding wardrobe partner",
+    "AmazeCloset",
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${manrope.variable} antialiased`}
+    >
+      <body className="min-h-screen bg-[#100D0D] text-[#F6F0E8] font-sans selection:bg-[#C6A36A] selection:text-[#100D0D]">
+        <AppProvider>
+          <SmoothScroll>
+            <CustomCursor />
+            <Navbar />
+            <CartDrawer />
+            <main className="relative min-h-screen">{children}</main>
+            <Footer />
+          </SmoothScroll>
+        </AppProvider>
+      </body>
+    </html>
+  );
+}

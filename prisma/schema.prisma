@@ -1,0 +1,219 @@
+// AmazeCloset — Production PostgreSQL Schema (Prisma ORM)
+// Run `npx prisma generate && npx prisma db push` once DATABASE_URL is configured.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  WOMEN
+  MEN
+  UNISEX
+}
+
+enum UserRole {
+  CUSTOMER
+  B2B_PARTNER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  ALTERATION_IN_PROGRESS
+  DISPATCHED
+  WITH_CUSTOMER
+  RETURN_SCHEDULED
+  RETURNED_INSPECTION
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+  FAILED
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  PROPOSAL_SENT
+  APPROVED
+  DECLINED
+}
+
+model Product {
+  id                  String              @id @default(cuid())
+  slug                String              @unique
+  sku                 String              @unique
+  name                String
+  designer            String
+  gender              Gender
+  category            String
+  occasions           String[]
+  description         String
+  craftNotes          String
+  fabric              String
+  careInstructions    String
+  color               String
+  colorHex            String
+  rentalPrice3Day     Int
+  rentalPrice5Day     Int
+  rentalPrice7Day     Int
+  retailValue         Int
+  securityDeposit     Int
+  featured            Boolean             @default(false)
+  signature           Boolean             @default(false)
+  isNewArrival        Boolean             @default(false)
+  images              String[]
+  deliveryLeadDays    Int                 @default(3)
+  includes            String[]
+  rating              Float               @default(4.9)
+  reviewsCount        Int                 @default(0)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  sizes               ProductSize[]
+  bookings            Booking[]
+  availabilityBlocks  AvailabilityBlock[]
+}
+
+model ProductSize {
+  id        String  @id @default(cuid())
+  productId String
+  size      String
+  stockQty  Int     @default(1)
+  chest     String?
+  waist     String?
+  hip       String?
+  length    String?
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size])
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  phone        String?
+  role         UserRole     @default(CUSTOMER)
+  city         String?
+  measurements Json?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  bookings     Booking[]
+  b2bProfile   B2BPartner?
+}
+
+model Booking {
+  id                String            @id @default(cuid())
+  bookingRef        String            @unique
+  productId         String
+  userId            String?
+  customerName      String
+  customerEmail     String
+  customerPhone     String
+  size              String
+  eventDate         DateTime
+  rentalStartDate   DateTime
+  rentalEndDate     DateTime
+  durationDays      Int               @default(3)
+  measurements      Json?
+  deliveryMethod    String            @default("DOORSTEP")
+  deliveryAddress   String?
+  city              String
+  occasion          String?
+  rentalAmount      Int
+  securityDeposit   Int
+  totalAmount       Int
+  paymentMethod     String            @default("RAZORPAY_DEMO")
+  paymentStatus     PaymentStatus     @default(PENDING)
+  paymentRef        String?
+  bookingStatus     BookingStatus     @default(CONFIRMED)
+  cancellationNote  String?
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  product           Product           @relation(fields: [productId], references: [id])
+  user              User?             @relation(fields: [userId], references: [id])
+  inspection        DamageInspection?
+}
+
+model AvailabilityBlock {
+  id        String   @id @default(cuid())
+  productId String
+  size      String
+  startDate DateTime
+  endDate   DateTime
+  reason    String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model DamageInspection {
+  id              String   @id @default(cuid())
+  bookingId       String   @unique
+  inspectedBy     String
+  condition       String   @default("EXCELLENT")
+  depositRefunded Int
+  deductionAmount Int      @default(0)
+  notes           String?
+  inspectedAt     DateTime @default(now())
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model B2BPartner {
+  id               String       @id @default(cuid())
+  userId           String       @unique
+  companyName      String
+  businessType     String
+  gstNumber        String?
+  city             String
+  expectedVolume   String
+  status           String       @default("ACTIVE")
+  tier             String       @default("SIGNATURE_PARTNER")
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enquiries        B2BEnquiry[]
+}
+
+model B2BEnquiry {
+  id             String        @id @default(cuid())
+  enquiryRef     String        @unique
+  partnerId      String?
+  companyName    String
+  contactPerson  String
+  email          String
+  phone          String
+  businessType   String
+  location       String
+  expectedVolume String
+  eventDates     String?
+  message        String
+  status         EnquiryStatus @default(NEW)
+  createdAt      DateTime      @default(now())
+  partner        B2BPartner?   @relation(fields: [partnerId], references: [id])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
