@@ -40,26 +40,31 @@ export function BrandIntro() {
             </Reveal>
 
             <Reveal delay={0.28}>
-              <div className="grid grid-cols-3 gap-6 max-w-lg border-t border-[#100D0D]/15 pt-8">
-                <div>
-                  <p className="font-editorial text-3xl md:text-4xl text-[#431A28]">10–15%</p>
-                  <p className="mt-1 text-[0.65rem] uppercase tracking-[0.2em] text-[#635B55]">
-                    Of Retail Value
-                  </p>
-                </div>
-                <div>
-                  <p className="font-editorial text-3xl md:text-4xl text-[#431A28]">3–7 Days</p>
-                  <p className="mt-1 text-[0.65rem] uppercase tracking-[0.2em] text-[#635B55]">
-                    Flexible Windows
-                  </p>
-                </div>
-                <div>
-                  <p className="font-editorial text-3xl md:text-4xl text-[#431A28]">B2C &amp; B2B</p>
-                  <p className="mt-1 text-[0.65rem] uppercase tracking-[0.2em] text-[#635B55]">
-                    Curated Access
-                  </p>
-                </div>
-              </div>
+              <dl className="grid grid-cols-3 max-w-2xl border-t border-[#100D0D]/15 pt-8">
+                {[
+                  { value: "10–15", unit: "%", label: "Of Retail Value" },
+                  { value: "3–7", unit: "Days", label: "Flexible Windows" },
+                  { value: "B2C · B2B", unit: "", label: "Curated Access" },
+                ].map((stat, i) => (
+                  <div
+                    key={stat.label}
+                    className={`min-w-0 ${i > 0 ? "border-l border-[#100D0D]/12 pl-3 sm:pl-7" : "pr-3 sm:pr-7"}`}
+                  >
+                    <dt className="sr-only">{stat.label}</dt>
+                    <dd className="flex items-baseline gap-1.5 whitespace-nowrap text-[#431A28]">
+                      <span className="font-numeral text-[clamp(1.3rem,3.4vw,2.6rem)]">{stat.value}</span>
+                      {stat.unit && (
+                        <span className="font-numeral text-[clamp(0.85rem,1.4vw,1.1rem)] font-normal tracking-normal text-[#8A6A3C]">
+                          {stat.unit}
+                        </span>
+                      )}
+                    </dd>
+                    <dd aria-hidden="true" className="font-numeral-label mt-3 text-[0.62rem] sm:text-[0.7rem] text-[#635B55]">
+                      {stat.label}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </Reveal>
 
             <Reveal delay={0.34}>

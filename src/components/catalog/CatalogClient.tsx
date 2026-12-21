@@ -16,6 +16,9 @@ interface CatalogClientProps {
   presetGender?: "ALL" | "WOMEN" | "MEN";
   presetCollection?: string;
   presetOccasion?: string;
+  presetCategory?: string;
+  presetQuery?: string;
+  presetSort?: string;
   hideGenderFilter?: boolean;
 }
 
@@ -27,6 +30,9 @@ export function CatalogClient({
   presetGender = "ALL",
   presetCollection = "ALL",
   presetOccasion = "ALL",
+  presetCategory = "ALL",
+  presetQuery = "",
+  presetSort = "featured",
   hideGenderFilter = false,
 }: CatalogClientProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -35,15 +41,15 @@ export function CatalogClient({
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
 
   const [gender, setGender] = useState(presetGender);
-  const [category, setCategory] = useState("ALL");
+  const [category, setCategory] = useState(presetCategory);
   const [occasion, setOccasion] = useState(presetOccasion);
   const [collection, setCollection] = useState(presetCollection);
   const [size, setSize] = useState("ALL");
   const [color, setColor] = useState("ALL");
   const [maxPrice, setMaxPrice] = useState(30000);
   const [eventDate, setEventDate] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sort, setSort] = useState("featured");
+  const [searchQuery, setSearchQuery] = useState(presetQuery);
+  const [sort, setSort] = useState(presetSort);
 
   const availableColors = useMemo(() => {
     return Array.from(new Set(initialProducts.map((p) => p.color)));

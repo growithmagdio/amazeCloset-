@@ -91,7 +91,10 @@ export function ShopByOccasion() {
     return () => mm.revert();
   }, []);
 
+  // The wrapper stays put while GSAP wraps the pinned section in its spacer,
+  // so leaving the page does not try to remove a node that has moved.
   return (
+    <div>
     <section
       ref={sectionRef}
       className="relative bg-[#F6F0E8] text-[#100D0D] py-20 lg:pt-28 lg:pb-10 lg:h-[100svh] lg:flex lg:flex-col lg:justify-start overflow-hidden"
@@ -153,5 +156,6 @@ export function ShopByOccasion() {
         </div>
       </div>
     </section>
+    </div>
   );
 }

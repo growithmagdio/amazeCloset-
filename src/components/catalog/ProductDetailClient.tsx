@@ -182,7 +182,7 @@ export function ProductDetailClient({
               </p>
 
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4">
-                <span className="font-editorial text-4xl text-[#DEC292]">
+                <span className="font-numeral text-[2.4rem] text-[#DEC292]">
                   {formatINR(rentalPrice)}
                 </span>
                 <span className="text-xs uppercase tracking-[0.18em] text-[#BFB5A7]">

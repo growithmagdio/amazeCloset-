@@ -12,7 +12,14 @@ export const metadata = {
 export default async function CollectionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ occasion?: string; collection?: string; gender?: string }>;
+  searchParams: Promise<{
+    occasion?: string;
+    collection?: string;
+    gender?: string;
+    category?: string;
+    q?: string;
+    sort?: string;
+  }>;
 }) {
   const params = await searchParams;
   const db = readDb();
@@ -26,6 +33,7 @@ export default async function CollectionsPage({
 
   return (
     <CatalogClient
+      key={JSON.stringify(params)}
       initialProducts={db.products}
       eyebrow="The AmazeCloset Archive"
       title="Curated Couture Rentals"
@@ -33,6 +41,9 @@ export default async function CollectionsPage({
       presetGender={presetGender}
       presetCollection={params.collection ?? "ALL"}
       presetOccasion={params.occasion ?? "ALL"}
+      presetCategory={params.category ?? "ALL"}
+      presetQuery={params.q ?? ""}
+      presetSort={params.sort ?? "featured"}
     />
   );
 }

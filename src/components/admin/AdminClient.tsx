@@ -312,7 +312,7 @@ export function AdminClient() {
                       <p className="text-[0.6rem] uppercase tracking-[0.22em] text-[#BFB5A7]">
                         {kpi.label}
                       </p>
-                      <p className="font-editorial text-3xl text-[#DEC292] mt-2">
+                      <p className="font-numeral text-3xl text-[#DEC292] mt-2">
                         {kpi.value}
                       </p>
                     </div>

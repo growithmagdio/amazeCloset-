@@ -80,7 +80,7 @@ export function ExploreCollections() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#100D0D]/90 via-[#100D0D]/25 to-transparent transition-opacity duration-500 group-hover:opacity-95" />
 
-                <span className="absolute left-6 top-6 font-editorial text-sm tracking-[0.2em] text-[#C6A36A]">
+                <span className="absolute left-6 top-6 font-numeral text-sm tracking-[0.18em] text-[#C6A36A]">
                   {col.tag}
                 </span>
 

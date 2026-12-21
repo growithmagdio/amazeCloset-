@@ -31,7 +31,7 @@ export function HowRentingWorks() {
               delay={idx * 0.06}
               className="group relative border-b border-r border-[#100D0D]/12 p-8 md:p-10 transition-colors duration-500 hover:bg-[#EDE5D9]"
             >
-              <span className="font-editorial text-4xl md:text-5xl font-light text-[#C6A36A] transition-transform duration-500 inline-block group-hover:-translate-y-1">
+              <span className="font-numeral text-4xl md:text-[2.75rem] text-[#B08A4E] transition-transform duration-500 inline-block group-hover:-translate-y-1">
                 {item.step}
               </span>
               <h3 className="font-editorial mt-5 text-2xl md:text-[1.7rem] text-[#100D0D]">

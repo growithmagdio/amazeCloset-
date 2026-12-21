@@ -393,7 +393,7 @@ export function B2BClient({
                     </div>
                     <div className="border border-[#F6F0E8]/10 p-4">
                       <p className="text-[#BFB5A7] uppercase tracking-[0.18em]">Active Requests</p>
-                      <p className="text-[#F6F0E8] text-base font-editorial mt-1">{enquiries.length}</p>
+                      <p className="text-[#F6F0E8] text-base font-numeral mt-1">{enquiries.length}</p>
                     </div>
                   </div>
                 </div>

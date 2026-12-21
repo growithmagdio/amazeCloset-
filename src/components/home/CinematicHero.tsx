@@ -139,12 +139,12 @@ export function CinematicHero() {
       </div>
 
       {/* Subtle Framing Hairline Border */}
-      <div className="pointer-events-none absolute inset-3 sm:inset-5 md:inset-8 border border-[#C6A36A]/20" />
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 top-[124px] sm:inset-x-5 sm:bottom-5 md:inset-x-8 md:bottom-8 lg:top-[150px] border border-[#C6A36A]/20" />
 
       {/* Center Campaign Content */}
       <div
         ref={overlayTextRef}
-        className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8 text-center pt-24 pb-28 sm:pb-24 will-change-transform"
+        className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8 text-center pt-36 pb-28 sm:pb-24 lg:pt-44 will-change-transform"
       >
         <motion.div
           initial={{ opacity: 0, y: 12 }}

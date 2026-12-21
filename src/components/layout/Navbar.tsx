@@ -1,20 +1,172 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, Menu, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useApp } from "@/components/providers/AppProvider";
 import { cn } from "@/lib/format";
+import { MEN_CATEGORIES, OCCASIONS, WOMEN_CATEGORIES } from "@/lib/constants";
 
-const NAV_LINKS = [
-  { label: "Collections", href: "/collections" },
-  { label: "Women", href: "/collections/women" },
-  { label: "Men", href: "/collections/men" },
-  { label: "Occasions", href: "/collections/occasions" },
+type MenuColumn = { title: string; links: { label: string; href: string }[] };
+type MenuFeature = { image: string; title: string; note: string; href: string };
+type MenuItem = {
+  label: string;
+  href: string;
+  columns?: MenuColumn[];
+  features?: MenuFeature[];
+};
+
+const q = (params: Record<string, string>) =>
+  `/collections?${new URLSearchParams(params).toString()}`;
+
+/** Category menu shown along the top of every page */
+const CATEGORY_MENU: MenuItem[] = [
+  { label: "New In", href: q({ sort: "newest" }) },
+  {
+    label: "Bridal",
+    href: "/collections/bridal",
+    columns: [
+      {
+        title: "The Bride",
+        links: [
+          { label: "Bridal Lehengas", href: q({ category: "Bridal Lehengas" }) },
+          { label: "Wedding Gowns", href: q({ category: "Wedding Gowns" }) },
+          { label: "Designer Sarees", href: q({ category: "Designer Sarees" }) },
+          { label: "Reception Dresses", href: q({ category: "Reception Dresses" }) },
+          { label: "View all bridal", href: "/collections/bridal" },
+        ],
+      },
+    ],
+    features: [
+      {
+        image: "/images/bridal-burgundy-lehenga.jpg",
+        title: "Bridal Couture Archive",
+        note: "Zardozi lehengas for the vows",
+        href: "/collections/bridal",
+      },
+      {
+        image: "/images/hero-bride-twilight.jpg",
+        title: "Reserve a fitting",
+        note: "Private trials at the atelier",
+        href: "/booking",
+      },
+    ],
+  },
+  {
+    label: "Groom",
+    href: "/collections/groom",
+    columns: [
+      {
+        title: "The Groom",
+        links: [
+          { label: "Designer Sherwanis", href: q({ category: "Designer Sherwanis" }) },
+          { label: "Jodhpuri Sets", href: q({ category: "Jodhpuri Sets" }) },
+          { label: "Tuxedos", href: q({ category: "Tuxedos" }) },
+          { label: "Wedding Suits", href: q({ category: "Wedding Suits" }) },
+          { label: "View all groom", href: "/collections/groom" },
+        ],
+      },
+    ],
+    features: [
+      {
+        image: "/images/groom-ivory-sherwani.jpg",
+        title: "The Groom Edit",
+        note: "Raw silk sherwanis and bandhgalas",
+        href: "/collections/groom",
+      },
+      {
+        image: "/images/tuxedo-midnight-bandhgala.jpg",
+        title: "Midnight velvet",
+        note: "For the reception and the last dance",
+        href: q({ category: "Tuxedos" }),
+      },
+    ],
+  },
+  {
+    label: "Womenswear",
+    href: "/collections/women",
+    columns: [
+      {
+        title: "Shop by category",
+        links: [
+          ...WOMEN_CATEGORIES.map((c) => ({ label: c, href: q({ gender: "women", category: c }) })),
+          { label: "View all womenswear", href: "/collections/women" },
+        ],
+      },
+    ],
+    features: [
+      {
+        image: "/images/saree-banarasi-gold.jpg",
+        title: "Banarasi silk",
+        note: "Handwoven sarees for wedding guests",
+        href: q({ category: "Designer Sarees" }),
+      },
+      {
+        image: "/images/anarkali-emerald-velvet.jpg",
+        title: "The Celebration Edit",
+        note: "Anarkalis for mehendi and sangeet",
+        href: q({ collection: "The Celebration Edit" }),
+      },
+    ],
+  },
+  {
+    label: "Menswear",
+    href: "/collections/men",
+    columns: [
+      {
+        title: "Shop by category",
+        links: [
+          ...MEN_CATEGORIES.map((c) => ({ label: c, href: q({ gender: "men", category: c }) })),
+          { label: "View all menswear", href: "/collections/men" },
+        ],
+      },
+    ],
+    features: [
+      {
+        image: "/images/jodhpuri-burgundy-royal.jpg",
+        title: "Royal Jodhpuris",
+        note: "Tailored for engagements",
+        href: q({ category: "Jodhpuri Sets" }),
+      },
+      {
+        image: "/images/tuxedo-midnight-bandhgala.jpg",
+        title: "Black tie",
+        note: "Tuxedos and velvet bandhgalas",
+        href: q({ category: "Tuxedos" }),
+      },
+    ],
+  },
+  {
+    label: "Occasions",
+    href: "/collections/occasions",
+    columns: [
+      {
+        title: "Ceremonies",
+        links: OCCASIONS.slice(0, 6).map((o) => ({ label: o, href: q({ occasion: o }) })),
+      },
+      {
+        title: "Celebrations",
+        links: [
+          ...OCCASIONS.slice(6).map((o) => ({ label: o, href: q({ occasion: o }) })),
+          { label: "All occasions", href: "/collections/occasions" },
+        ],
+      },
+    ],
+    features: [
+      {
+        image: "/images/gown-champagne-reception.jpg",
+        title: "Reception",
+        note: "Couture gowns and evening drama",
+        href: q({ occasion: "Reception" }),
+      },
+    ],
+  },
   { label: "B2B Partners", href: "/b2b" },
+  { label: "Our Story", href: "/about" },
 ];
 
 const DRAWER_SECONDARY = [
@@ -27,11 +179,29 @@ const DRAWER_SECONDARY = [
   { label: "Admin Panel", href: "/admin" },
 ];
 
+/** Links used by the fullscreen drawer */
+const NAV_LINKS = [
+  { label: "Collections", href: "/collections" },
+  { label: "Women", href: "/collections/women" },
+  { label: "Men", href: "/collections/men" },
+  { label: "Occasions", href: "/collections/occasions" },
+  { label: "B2B Partners", href: "/b2b" },
+];
+
+const iconBtn =
+  "relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors cursor-pointer";
+
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const { cart, wishlist, openCart } = useApp();
 
   useEffect(() => {
@@ -41,9 +211,14 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Close menus when the page changes
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+    setOpenPanel(null);
+    setSearchOpen(false);
+  }
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -52,21 +227,66 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const solidHeader = scrolled || !isHome;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenPanel(null);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Keep the active category in view on the mobile strip
+  useEffect(() => {
+    const active = stripRef.current?.querySelector<HTMLElement>("[data-active='true']");
+    active?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
+
+  const openSoon = (label: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpenPanel(label);
+  };
+  const closeSoon = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenPanel(null), 140);
+  };
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = term.trim();
+    router.push(value ? q({ q: value }) : "/collections");
+    setSearchOpen(false);
+  };
+
+  const isActive = (href: string) => {
+    const path = href.split("?")[0];
+    return path !== "/collections" && (pathname === path || pathname.startsWith(`${path}/`));
+  };
+
+  const panel = CATEGORY_MENU.find((m) => m.label === openPanel && m.columns);
+  const solidHeader = scrolled || !isHome || !!panel || searchOpen;
 
   return (
     <>
       <header
+        onMouseLeave={closeSoon}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-700 ease-out safe-pt",
+          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-700 ease-out safe-pt",
           solidHeader
-            ? "bg-[#100D0D]/95 backdrop-blur-md border-b border-[#C6A36A]/20 py-2.5 sm:py-3"
-            : "bg-gradient-to-b from-[#100D0D]/80 via-[#100D0D]/35 to-transparent py-3.5 sm:py-5"
+            ? "bg-[#100D0D]/95 backdrop-blur-md border-b border-[#C6A36A]/20"
+            : "bg-gradient-to-b from-[#100D0D]/85 via-[#100D0D]/45 to-transparent border-b border-transparent"
         )}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 md:px-10 lg:px-14">
-          {/* Left: Menu trigger + Desktop primary links */}
-          <div className="flex items-center gap-4 lg:gap-7">
+        {/* Row 1: menu and search · logo · account, wishlist, bag */}
+        <div
+          className={cn(
+            "mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 md:px-10 lg:px-14 transition-[padding] duration-500",
+            scrolled ? "py-1 lg:py-1.5" : "py-1.5 lg:py-3"
+          )}
+        >
+          <div className="flex items-center gap-2 lg:gap-6">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -79,88 +299,244 @@ export function Navbar() {
               </span>
             </button>
 
-            <nav className="hidden xl:flex items-center gap-7">
-              {NAV_LINKS.slice(0, 3).map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "text-[0.65rem] uppercase tracking-[0.24em] transition-colors relative py-1",
-                    pathname === link.href
-                      ? "text-[#C6A36A]"
-                      : "text-[#F6F0E8]/85 hover:text-[#C6A36A]"
-                  )}
-                >
-                  {link.label}
-                  {pathname === link.href && (
-                    <span className="absolute inset-x-0 -bottom-0.5 h-px bg-[#C6A36A]" />
-                  )}
-                </Link>
-              ))}
-            </nav>
+            <form
+              onSubmit={submitSearch}
+              role="search"
+              className="hidden lg:flex items-center gap-2.5 border-b border-[#F6F0E8]/25 focus-within:border-[#C6A36A] transition-colors w-[min(17rem,22vw)]"
+            >
+              <Search className="h-4 w-4 shrink-0 stroke-[1.5] text-[#F6F0E8]/70" aria-hidden="true" />
+              <label htmlFor="nav-search" className="sr-only">
+                Search the collection
+              </label>
+              <input
+                id="nav-search"
+                type="search"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Search lehengas, sherwanis, gowns"
+                className="min-h-[40px] w-full bg-transparent text-[0.8rem] font-light text-[#F6F0E8] placeholder:text-[#F6F0E8]/50 focus:outline-none"
+              />
+            </form>
           </div>
 
-          {/* Center: Official Brand Logo */}
-          <Link href="/" className="shrink-0 flex items-center" aria-label="AmazeCloset Home">
+          <Link href="/" className="flex shrink-0 items-center justify-center" aria-label="AmazeCloset Home">
             <Logo tone="light" size="nav" compact={scrolled} />
           </Link>
 
-          {/* Right: Secondary links + Icons */}
-          <div className="flex items-center gap-0.5 sm:gap-2 md:gap-4">
-            <nav className="hidden xl:flex items-center gap-7 mr-2">
-              {NAV_LINKS.slice(3).map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "text-[0.65rem] uppercase tracking-[0.24em] transition-colors",
-                    pathname === link.href
-                      ? "text-[#C6A36A]"
-                      : "text-[#F6F0E8]/85 hover:text-[#C6A36A]"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-
-            <Link
-              href="/wishlist"
-              aria-label="Wishlist"
-              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
+          <div className="flex items-center justify-end gap-0.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={searchOpen ? "Close search" : "Search"}
+              aria-expanded={searchOpen}
+              className={cn(iconBtn, "lg:hidden")}
             >
+              {searchOpen ? <X className="h-[18px] w-[18px] stroke-[1.4]" /> : <Search className="h-[18px] w-[18px] stroke-[1.4]" />}
+            </button>
+
+            <Link href="/account" aria-label="Account" className={cn(iconBtn, "hidden sm:inline-flex")}>
+              <User className="h-[18px] w-[18px] stroke-[1.4]" />
+            </Link>
+
+            <Link href="/wishlist" aria-label="Wishlist" className={iconBtn}>
               <Heart className="h-[18px] w-[18px] stroke-[1.4]" />
               {wishlist.length > 0 && (
-                <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
+                <span className="font-numeral absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
                   {wishlist.length}
                 </span>
               )}
             </Link>
 
-            <Link
-              href="/account"
-              aria-label="Account"
-              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors"
-            >
-              <User className="h-[18px] w-[18px] stroke-[1.4]" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={openCart}
-              aria-label="Open rental bag"
-              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors cursor-pointer"
-            >
+            <button type="button" onClick={openCart} aria-label="Open rental bag" className={iconBtn}>
               <ShoppingBag className="h-[18px] w-[18px] stroke-[1.4]" />
               {cart.length > 0 && (
-                <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
+                <span className="font-numeral absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-[#C6A36A] px-1 text-[0.55rem] font-semibold text-[#100D0D]">
                   {cart.length}
                 </span>
               )}
             </button>
+
+            <Link
+              href="/booking"
+              className="ml-3 hidden xl:inline-flex min-h-[40px] items-center border border-[#C6A36A]/60 px-4 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-[#DEC292] hover:bg-[#C6A36A] hover:text-[#100D0D] transition-colors"
+            >
+              Book a Fitting
+            </Link>
           </div>
         </div>
+
+        {/* Mobile search row */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.form
+              onSubmit={submitSearch}
+              role="search"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="overflow-hidden lg:hidden"
+            >
+              <div className="mx-3 sm:mx-6 md:mx-10 mb-2 flex items-center gap-2.5 border-b border-[#C6A36A]/60">
+                <Search className="h-4 w-4 shrink-0 text-[#C6A36A]" aria-hidden="true" />
+                <label htmlFor="nav-search-m" className="sr-only">
+                  Search the collection
+                </label>
+                <input
+                  id="nav-search-m"
+                  type="search"
+                  autoFocus
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                  placeholder="Search lehengas, sherwanis, gowns"
+                  className="min-h-[44px] w-full bg-transparent text-base font-light text-[#F6F0E8] placeholder:text-[#F6F0E8]/50 focus:outline-none"
+                />
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        {/* Row 2: category menu */}
+        <nav aria-label="Categories" className="border-t border-[#F6F0E8]/10">
+          {/* Desktop: centred, with dropdown panels */}
+          <ul className="mx-auto hidden max-w-[1440px] items-center justify-center gap-x-[clamp(1.25rem,2.6vw,2.75rem)] px-14 lg:flex">
+            {CATEGORY_MENU.map((item) => {
+              const active = isActive(item.href);
+              const hasPanel = !!item.columns;
+              const expanded = openPanel === item.label && hasPanel;
+              return (
+                <li
+                  key={item.label}
+                  onMouseEnter={() => (hasPanel ? openSoon(item.label) : closeSoon())}
+                  className="relative"
+                >
+                  <Link
+                    href={item.href}
+                    onFocus={() => (hasPanel ? openSoon(item.label) : setOpenPanel(null))}
+                    aria-expanded={hasPanel ? expanded : undefined}
+                    aria-haspopup={hasPanel ? "true" : undefined}
+                    className={cn(
+                      "group relative flex min-h-[44px] items-center gap-1 text-[0.72rem] font-medium uppercase tracking-[0.2em] transition-colors",
+                      active || expanded ? "text-[#DEC292]" : "text-[#F6F0E8]/90 hover:text-[#DEC292]"
+                    )}
+                  >
+                    {item.label}
+                    {hasPanel && (
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn("h-3 w-3 stroke-[1.6] opacity-70 transition-transform duration-300", expanded && "rotate-180")}
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        "absolute inset-x-0 bottom-[9px] h-px origin-left bg-[#C6A36A] transition-transform duration-500",
+                        active || expanded ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      )}
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Mobile and tablet: a strip that slides sideways */}
+          <div
+            ref={stripRef}
+            className="no-scrollbar flex gap-6 overflow-x-auto px-4 sm:px-6 md:px-10 lg:hidden [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-28px),transparent)]"
+          >
+            {CATEGORY_MENU.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  data-active={active}
+                  className={cn(
+                    "relative flex min-h-[42px] shrink-0 items-center text-[0.66rem] font-medium uppercase tracking-[0.18em] transition-colors",
+                    active ? "text-[#DEC292]" : "text-[#F6F0E8]/85"
+                  )}
+                >
+                  {item.label}
+                  {active && <span className="absolute inset-x-0 bottom-2 h-px bg-[#C6A36A]" />}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Dropdown panel */}
+        <AnimatePresence>
+          {panel && (
+            <motion.div
+              key={panel.label}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              onMouseEnter={() => openSoon(panel.label)}
+              onMouseLeave={closeSoon}
+              className="absolute inset-x-0 top-full hidden lg:block border-t border-[#C6A36A]/40 bg-[#F6F0E8] text-[#100D0D] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)]"
+            >
+              <div className="mx-auto grid max-w-[1440px] grid-cols-12 gap-10 px-14 py-10">
+                <div className={cn("grid gap-10", panel.columns!.length > 1 ? "col-span-5 grid-cols-2" : "col-span-4")}>
+                  {panel.columns!.map((col) => (
+                    <div key={col.title}>
+                      <p className="eyebrow text-[#431A28]">{col.title}</p>
+                      <ul className="mt-5 space-y-1">
+                        {col.links.map((link) => (
+                          <li key={link.label}>
+                            <Link
+                              href={link.href}
+                              onClick={() => setOpenPanel(null)}
+                              className={cn(
+                                "group inline-flex min-h-[34px] items-center gap-2 text-[0.95rem] transition-colors hover:text-[#431A28]",
+                                link.label.startsWith("View all") || link.label === "All occasions"
+                                  ? "mt-2 text-[0.68rem] font-medium uppercase tracking-[0.2em] text-[#431A28] underline underline-offset-[6px] decoration-[#C6A36A]"
+                                  : "font-light text-[#2A2321]"
+                              )}
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div
+                  className={cn(
+                    "grid gap-6",
+                    panel.columns!.length > 1 ? "col-span-7 grid-cols-2" : "col-span-8 grid-cols-2"
+                  )}
+                >
+                  {panel.features!.map((f, i) => (
+                    <Link
+                      key={f.title}
+                      href={f.href}
+                      onClick={() => setOpenPanel(null)}
+                      className={cn(
+                        "group relative block overflow-hidden bg-[#D9CBBB] editorial-image-zoom",
+                        panel.features!.length === 1 ? "col-span-2 aspect-[16/7]" : "aspect-[5/4]",
+                        i === 1 && "hidden xl:block"
+                      )}
+                    >
+                      <Image src={f.image} alt="" fill sizes="(min-width: 1280px) 30vw, 40vw" className="object-cover object-[50%_22%]" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-[#100D0D]/80 via-[#100D0D]/10 to-transparent" />
+                      <span className="absolute inset-x-5 bottom-5 text-[#F6F0E8]">
+                        <span className="font-editorial block text-2xl leading-tight">{f.title}</span>
+                        <span className="mt-1 block text-xs font-light text-[#F6F0E8]/80">{f.note}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
+
+      {/* Inner pages start below the taller header */}
+      {!isHome && <div aria-hidden="true" className="h-[43px] lg:h-[45px]" />}
 
       {/* Fullscreen Luxury Editorial Menu Drawer */}
       <AnimatePresence>

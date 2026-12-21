@@ -14,6 +14,8 @@ interface ProductCardProps {
   tone?: "dark" | "ivory";
   onQuickView?: (product: Product) => void;
   index?: number;
+  /** Fade the card up as it scrolls into view (off for cards on the rail) */
+  reveal?: boolean;
 }
 
 export function ProductCard({
@@ -21,6 +23,7 @@ export function ProductCard({
   tone = "dark",
   onQuickView,
   index = 0,
+  reveal = true,
 }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useApp();
   const saved = isWishlisted(product.id);
@@ -28,7 +31,7 @@ export function ProductCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 26 }}
+      initial={reveal ? { opacity: 0, y: 26 } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.8, delay: Math.min(index * 0.08, 0.36), ease: [0.16, 1, 0.3, 1] }}
