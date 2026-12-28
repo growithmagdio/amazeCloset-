@@ -8,6 +8,7 @@ import { ListingMode, Product } from "@/lib/types";
 import { canBuy, canRent, discountPercent } from "@/lib/marketplace";
 import { formatINR, getMinSelectableEventDate } from "@/lib/format";
 import { useApp } from "@/components/providers/AppProvider";
+import { AddToLookbook } from "@/components/lookbook/AddToLookbook";
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -220,6 +221,8 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   {mode === "BUY" ? "View Full Details" : "Check Event Date & Full Details"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
+
+                <AddToLookbook product={product} mode={mode} size={size} tone="light" />
 
                 <p className="flex items-center justify-center gap-2 text-[0.68rem] text-[#635B55] pt-1">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#431A28]" />

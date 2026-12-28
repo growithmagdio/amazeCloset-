@@ -38,6 +38,7 @@ import {
 import { useApp } from "@/components/providers/AppProvider";
 import { ProductCard } from "./ProductCard";
 import { AvailabilityCalendar, UnavailableRange } from "./AvailabilityCalendar";
+import { AddToLookbook } from "@/components/lookbook/AddToLookbook";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -615,6 +616,17 @@ export function ProductDetailClient({
             </div>
             </>
             )}
+
+            <div className="-mt-2 border-b border-[#F6F0E8]/10 pb-1">
+              <AddToLookbook
+                product={product}
+                vendor={vendor}
+                mode={mode}
+                size={size}
+                eventDate={mode === "RENT" ? eventDate : undefined}
+                durationDays={duration}
+              />
+            </div>
 
             {vendor && (
               <Link

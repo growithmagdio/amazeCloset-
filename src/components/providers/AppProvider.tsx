@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { CartItem, CustomerAccount, ListingMode } from "@/lib/types";
 import { sameLine } from "@/lib/cart";
 import { AuthProvider } from "./AuthProvider";
+import { LookbookProvider } from "./LookbookProvider";
 import { Check, X } from "lucide-react";
 
 interface ToastMessage {
@@ -21,6 +22,8 @@ interface AppContextValue {
   openCart: () => void;
   closeCart: () => void;
   addToCart: (item: CartItem) => void;
+  /** Adds several lines at once (a whole look) with one message */
+  addItemsToCart: (items: CartItem[], message?: string) => void;
   removeFromCart: (productId: string, size: string, eventDate: string, mode?: ListingMode) => void;
   /** Purchase lines only */
   updateQuantity: (productId: string, size: string, quantity: number) => void;
@@ -122,6 +125,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const addItemsToCart = useCallback(
+    (items: CartItem[], message?: string) => {
+      if (items.length === 0) return;
+      setCart((prev) => {
+        const next = [...prev];
+        for (const item of items) {
+          const idx = next.findIndex((i) => sameLine(i, item));
+          if (idx >= 0) next[idx] = item;
+          else next.unshift(item);
+        }
+        return next;
+      });
+      showToast(message ?? `${items.length} piece${items.length === 1 ? "" : "s"} added to your bag.`);
+    },
+    [showToast]
+  );
+
   const removeFromCart = useCallback(
     (productId: string, size: string, eventDate: string, mode: ListingMode = "RENT") => {
       setCart((prev) => prev.filter((i) => !sameLine(i, { productId, size, eventDate, mode })));
@@ -184,6 +204,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         openCart: () => setIsCartOpen(true),
         closeCart: () => setIsCartOpen(false),
         addToCart,
+        addItemsToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
@@ -195,7 +216,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast,
       }}
     >
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <LookbookProvider>{children}</LookbookProvider>
+      </AuthProvider>
 
       {/* Minimal Luxury Toast Stack */}
       <div

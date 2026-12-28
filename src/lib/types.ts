@@ -367,3 +367,88 @@ export interface CustomerOrder {
   createdAt: string;
   updatedAt: string;
 }
+
+/* ---------------------------------------------------------------
+ * Lookbook (Phase 4)
+ * DEMO: kept in the browser by src/lib/lookbook/store.ts until the
+ * backend provides the lookbook API (see docs/MARKETPLACE.md).
+ * ------------------------------------------------------------- */
+
+/** One piece placed in a look: a catalogue product or a piece the customer owns */
+export interface LookItem {
+  id: string;
+  /** Slot id from buildLookSlots, e.g. "outfit", "necklace", "bag" */
+  slotId: string;
+  source: "CATALOGUE" | "WARDROBE";
+  /* CATALOGUE */
+  productId?: string;
+  /** Only a mode the product supports; checked again before the bag */
+  mode?: ListingMode;
+  /** Empty until the customer chooses one */
+  size?: string;
+  /* WARDROBE */
+  wardrobeItemId?: string;
+  /** Display copy kept in case the piece is later unlisted. Prices are never taken from here. */
+  snapshot: { name: string; designer?: string; vendorName?: string; image?: string };
+  addedAt: string;
+}
+
+export interface Look {
+  id: string;
+  name: string;
+  /** YYYY-MM-DD. Rental pieces are priced and checked for this date. */
+  eventDate?: string;
+  durationDays: RentalDuration;
+  items: LookItem[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Lookbook {
+  id: string;
+  name: string;
+  occasion?: string;
+  looks: Look[];
+  /** Optional budget used by Compare (₹, estimated spend, deposits excluded) */
+  budgetTarget?: number | null;
+  /** null while the customer is a guest; set to the customer id when they sign in */
+  ownerUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A piece the customer already owns. Always ₹0 and never sent to checkout. */
+export interface WardrobeItem {
+  id: string;
+  name: string;
+  slotId: string;
+  /** Small JPEG data URL, resized in the browser. Never uploaded in the demo. */
+  photo?: string;
+  notes?: string;
+  ownerUserId: string | null;
+  createdAt: string;
+}
+
+export type LookRequestStatus = "REQUESTED" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+
+/** Optional styling appointment for a look. Not a reservation. */
+export interface LookRequest {
+  id: string;
+  requestRef: string;
+  lookbookId: string;
+  lookId: string;
+  lookName: string;
+  lookbookName: string;
+  format: "STUDIO_VISIT" | "VIDEO_CALL";
+  preferredDate: string;
+  preferredWindow: string;
+  city: string;
+  contact: { name: string; phone: string; email: string };
+  notes?: string;
+  pieces: { name: string; mode?: ListingMode; owned: boolean }[];
+  status: LookRequestStatus;
+  ownerUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -1,4 +1,4 @@
-# Phase 2–3 test report
+# Phase 2–4 test report
 
 Tested on 28 Dec 2026 against a production build of `marketplace-dev`
 (Chrome, automated with Playwright). Demo data reset after testing.
@@ -34,7 +34,7 @@ dashboard tab and the empty bag at **390 px (phone), 768 px (tablet) and
 
 ## Approved design unchanged
 
-`main` (live) and `marketplace-dev` were built side by side and compared
+Re-run for Phase 4 with the same result. `main` (live) and `marketplace-dev` were built side by side and compared
 pixel by pixel, full page, at 1440 px and 390 px: home, all six collection
 pages, About, B2B and FAQ. Below the header the pages are identical (the only
 differences were an image still loading and sub-pixel image smoothing). The
@@ -47,7 +47,46 @@ personalised discovery, designer pages, product Rent/Buy, availability
 calendar and bag — all working; TypeScript passes; ESLint shows only the four
 errors that already existed on `main`.
 
+## Phase 4 — Lookbook Builder: 39 / 39 journey checks passed
+
+Production build, Chrome via Playwright, demo data reset afterwards.
+
+| Journey | Checks |
+|---|---|
+| Entry points | Shop panel lists "Lookbook Builder"; guest sees empty state and guest notice |
+| Product page → lookbook | "Add to Lookbook" creates "My Wedding Week"; outfit placed; product page date carried into the look |
+| Building a look | Rename look; event date; sizes; Necklace, Earrings, Bangles, Maang Tikka and Bag slots filled (several jewellery pieces); necklace switched to Buy; buy-only earrings show no switch |
+| My Wardrobe | Own nethi chutti added from the picker, shown as "Your own piece · not charged", ₹0 |
+| Totals | Rental ₹15,800, purchase ₹44,800, estimated spend ₹60,600 = rental + purchase; deposits ₹19,500 shown separately and not included |
+| Availability | "Not checked" until checked; "6 of 6 pieces available … Nothing is reserved"; any change clears the result |
+| Save and revisit | Reload keeps looks, pieces, owned piece and date |
+| Duplicate / replace / remove | Duplicate + rename; replacing the outfit keeps one piece per slot; remove works |
+| Compare | 3 looks; no availability claimed before checking; budget target shows over / under; checked status per look; defaults to 4 and refuses a 5th |
+| Flag and skip | Look with a too-soon date: rental "too soon for rental delivery", listed under "Not added", only the bought piece offered |
+| Add look to bag → checkout | 6 pieces added (owned piece not added); bag shows 4 rentals + 2 purchases; checkout re-checks all 6; demo account; order placed with "Payment Pending – Gateway Not Connected"; rentals carry the look's date |
+| Account | Guest lookbook moves into the account on sign-in and shows in My Account → Lookbooks; hidden again after sign-out |
+| Styling request | Recorded as "awaiting confirmation", wording says no appointment is booked; can be cancelled |
+
+### Responsive — 37 / 37 passed
+
+Phone 390 px, tablet 768 px and laptop 1024 px: no sideways scrolling on
+`/lookbook`, builder, compare, wardrobe, requests and the account tab; the
+piece picker is full screen on phones and a side drawer from 640 px; dialogs
+fit the screen; the estimated-spend bar stays at the bottom below 1024 px;
+"Add to Lookbook" works from product pages at every size and from quick view
+(the dialog opens above it). No console or page errors.
+
+### Phases 2–3 re-run on the Phase 4 build
+
+Phase 3 journeys 37 / 37, Phase 3 responsive 36 / 36, Phase 2 marketplace
+scripts unchanged (filters, discovery, sorting, load more, no overflow).
+TypeScript passes; ESLint reports no new errors (only the four that already
+exist on `main`).
+
 ## Known limitations (demo)
+
+- Lookbooks, wardrobe pieces and styling requests are stored in this browser
+  only; styling requests are not sent to anyone yet.
 
 - Accounts, addresses and orders are stored in this browser only.
 - No real payments; every order and booking stays "Payment Pending".

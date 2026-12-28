@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarHeart,
   Heart,
+  Layers,
   LayoutGrid,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import { CITIES } from "@/lib/constants";
 import { listOrders } from "@/lib/demo-store";
 import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useLookbooks } from "@/components/providers/LookbookProvider";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { AddressForm, emptyAddress, formatAddress } from "@/components/account/AddressForm";
 import { RentalLineCard, StatusBadge } from "@/components/account/OrderView";
@@ -33,6 +35,7 @@ const TABS = [
   { id: "orders", label: "My Orders", icon: Package },
   { id: "rentals", label: "My Rentals", icon: CalendarHeart },
   { id: "wishlist", label: "Wishlist", icon: Heart },
+  { id: "lookbooks", label: "Lookbooks", icon: Layers },
   { id: "addresses", label: "Addresses", icon: MapPin },
   { id: "profile", label: "Profile", icon: User },
 ] as const;
@@ -232,6 +235,8 @@ export function AccountDashboard() {
             </section>
           )}
 
+          {tab === "lookbooks" && <LookbooksTab />}
+
           {tab === "addresses" && <AddressBook />}
           {tab === "profile" && <ProfileForm />}
         </div>
@@ -264,6 +269,50 @@ function Frame({ children, action, name }: { children: React.ReactNode; action?:
         {children}
       </div>
     </div>
+  );
+}
+
+function LookbooksTab() {
+  const { lookbooks, wardrobe, requests } = useLookbooks();
+  const open = requests.filter((r) => r.status === "REQUESTED" || r.status === "CONFIRMED").length;
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-editorial text-2xl">My Lookbooks ({lookbooks.length})</h2>
+        <Link href="/lookbook" className="text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292]">
+          Open the Lookbook
+        </Link>
+      </div>
+      {lookbooks.length === 0 ? (
+        <div className={cn(panelCls, "p-6 md:p-8")}>
+          <EmptyNote text="Combine outfits, jewellery and accessories into complete looks and compare them before you book." cta="Start a lookbook" href="/lookbook" />
+        </div>
+      ) : (
+        <ul className="divide-y divide-[#F6F0E8]/10 border-y border-[#F6F0E8]/10">
+          {lookbooks.map((b) => (
+            <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div>
+                <Link href={`/lookbook/${b.id}`} className="font-editorial text-xl hover:text-[#DEC292]">
+                  {b.name}
+                </Link>
+                <p className="text-[0.72rem] text-[#BFB5A7]">
+                  {b.occasion ? `${b.occasion} · ` : ""}
+                  {b.looks.length} look{b.looks.length === 1 ? "" : "s"} · updated {formatReadableDate(b.updatedAt.slice(0, 10))}
+                </p>
+              </div>
+              <span className="flex gap-5 text-[0.62rem] uppercase tracking-[0.2em]">
+                <Link href={`/lookbook/${b.id}`} className="text-[#C6A36A] hover:text-[#DEC292]">Open</Link>
+                <Link href={`/lookbook/${b.id}/compare`} className="text-[#BFB5A7] hover:text-[#C6A36A]">Compare</Link>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-[0.75rem] text-[#BFB5A7]">
+        <Link href="/lookbook/wardrobe" className="text-[#C6A36A] hover:underline underline-offset-4">My Wardrobe</Link> ({wardrobe.length} piece{wardrobe.length === 1 ? "" : "s"}) ·{" "}
+        <Link href="/lookbook/requests" className="text-[#C6A36A] hover:underline underline-offset-4">Styling requests</Link> ({open} open)
+      </p>
+    </section>
   );
 }
 
