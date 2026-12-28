@@ -37,3 +37,6 @@ export function sameLine(a: CartItem, b: Pick<CartItem, "productId" | "size" | "
     (isBuyItem(a) || a.eventDate === b.eventDate)
   );
 }
+
+/** "Size M", but "Free Size" / "One Size" as they are */
+export const sizeLabel = (size: string) => (/size/i.test(size) ? size : `Size ${size}`);

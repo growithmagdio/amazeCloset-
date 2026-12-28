@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Calendar, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatINR, formatReadableDate } from "@/lib/format";
-import { bookingHref, cartTotals, isBuyItem, lineTotal } from "@/lib/cart";
+import { bookingHref, cartTotals, isBuyItem, lineTotal, sizeLabel } from "@/lib/cart";
 
 export function CartDrawer() {
   const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity } = useApp();
@@ -116,12 +116,12 @@ export function CartDrawer() {
                         </div>
                         {isBuyItem(item) ? (
                           <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
-                            Buy • Size {item.size}
+                            Buy • {sizeLabel(item.size)}
                           </p>
                         ) : (
                           <>
                             <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
-                              Size {item.size} • {item.durationDays} Days
+                              {sizeLabel(item.size)} • {item.durationDays} Days
                             </p>
                             <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7] mt-1.5">
                               <Calendar className="h-3 w-3 text-[#C6A36A]" />

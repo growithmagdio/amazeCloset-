@@ -195,6 +195,8 @@ export function filtersFromParams(params: Record<string, string | string[] | und
 /** Write the non-default filters back to a query string (department lives in the path) */
 export function filtersToQuery(f: MarketFilters, base: MarketFilters): string {
   const p = new URLSearchParams();
+  // On Shop All the department is a filter, so it travels in the query
+  if (base.department === "ALL" && f.department !== "ALL") p.set("dept", f.department);
   if (f.subcategory !== base.subcategory && f.subcategory !== "ALL") p.set("sub", f.subcategory);
   if (f.mode !== "ALL") p.set("mode", f.mode.toLowerCase());
   if (f.audience !== "ALL") p.set("for", f.audience.toLowerCase());

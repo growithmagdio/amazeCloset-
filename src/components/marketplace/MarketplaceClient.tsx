@@ -515,18 +515,34 @@ export function MarketplaceClient({
           <div className="lg:col-span-9">
             {results.length === 0 ? (
               <div className="border border-[#C6A36A]/25 bg-[#171313] p-12 text-center space-y-4">
-                <p className="font-editorial text-3xl text-[#F6F0E8]">Nothing matches just yet</p>
-                <p className="text-sm text-[#BFB5A7] font-light max-w-md mx-auto">
-                  New partners are adding pieces every week. Try widening your price, removing a filter,
-                  or switching between Rent and Buy.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-2 bg-[#C6A36A] px-6 py-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] cursor-pointer"
-                >
-                  Clear All Filters
-                </button>
+                {chips.length > 0 ? (
+                  <>
+                    <p className="font-editorial text-3xl text-[#F6F0E8]">Nothing matches just yet</p>
+                    <p className="text-sm text-[#BFB5A7] font-light max-w-md mx-auto">
+                      Try widening your price, removing a filter, or switching between Rent and Buy.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="mt-2 bg-[#C6A36A] px-6 py-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] cursor-pointer"
+                    >
+                      Clear All Filters
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-editorial text-3xl text-[#F6F0E8]">Nothing listed here yet</p>
+                    <p className="text-sm text-[#BFB5A7] font-light max-w-md mx-auto">
+                      Pieces in this category will appear here as partners list them.
+                    </p>
+                    <Link
+                      href={lockedDepartment && !lockedVendor ? `/shop/${baseFilters.department}` : "/shop"}
+                      className="mt-2 inline-block bg-[#C6A36A] px-6 py-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#100D0D]"
+                    >
+                      {lockedDepartment && department ? `Browse all ${department.name}` : "Browse the marketplace"}
+                    </Link>
+                  </>
+                )}
               </div>
             ) : (
               <>

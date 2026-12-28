@@ -445,7 +445,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
         {/* Row 2: category menu */}
         <nav aria-label="Categories" className="border-t border-[#F6F0E8]/10">
           {/* Desktop: centred, with dropdown panels */}
-          <ul className="mx-auto hidden max-w-[1440px] items-center justify-center gap-x-[clamp(1.25rem,2.6vw,2.75rem)] px-14 lg:flex">
+          <ul className="mx-auto hidden max-w-[1440px] items-center justify-center gap-x-4 px-6 lg:flex xl:gap-x-[clamp(1.25rem,2.6vw,2.75rem)] xl:px-14">
             {menu.map((item) => {
               const active = isActive(item.href);
               const hasPanel = !!item.columns;
@@ -462,7 +462,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
                     aria-expanded={hasPanel ? expanded : undefined}
                     aria-haspopup={hasPanel ? "true" : undefined}
                     className={cn(
-                      "group relative flex min-h-[44px] items-center gap-1 text-[0.72rem] font-medium uppercase tracking-[0.2em] transition-colors",
+                      "group relative flex min-h-[44px] items-center gap-1 whitespace-nowrap text-[0.72rem] font-medium uppercase tracking-[0.14em] transition-colors xl:tracking-[0.2em]",
                       active || expanded ? "text-[#DEC292]" : "text-[#F6F0E8]/90 hover:text-[#DEC292]"
                     )}
                   >
