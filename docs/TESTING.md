@@ -1,4 +1,4 @@
-# Phase 2–4 test report
+# Test report (Phases 2–5)
 
 Tested on 28 Dec 2026 against a production build of `marketplace-dev`
 (Chrome, automated with Playwright). Demo data reset after testing.
@@ -82,6 +82,36 @@ Phase 3 journeys 37 / 37, Phase 3 responsive 36 / 36, Phase 2 marketplace
 scripts unchanged (filters, discovery, sorting, load more, no overflow).
 TypeScript passes; ESLint reports no new errors (only the four that already
 exist on `main`).
+
+## Phase 5 — demo QA and polish
+
+**Full sweep:** 91 pages at 1440 px and 87 at 768 px and 390 px (every
+route, every internal link, filters with sample queries). Every link
+resolves, and there are no console or page errors, broken images or
+sideways scrolling.
+
+**Journeys on the final build:**
+
+| Suite | Result |
+|---|---|
+| Guest: search, Shop panel, newsletter, contact, B2B, wishlist, empty bag, bookings lookup, branded 404, mobile drawer | passed |
+| Partner (vendor) pages: directory, storefront, product → partner, pending partner hidden, Shop filter by partner | passed |
+| Admin: demo label, ₹0 confirmed payments, payment pending on every booking, QC without deposit release, date blocks, B2B list | passed |
+| QA total | 29 / 29 |
+| Customer accounts and checkout (Phase 3) | 37 / 37 and responsive 36 / 36 |
+| Lookbook (Phase 4) | 39 / 39 and responsive 37 / 37 |
+| Marketplace (Phase 2) | unchanged |
+| Data consistency: 22 product pages vs catalogue (name, designer, partner, rent / buy prices), partner pages, pending partner hidden, collections outfits only, department counts | consistent |
+
+**Fixed in Phase 5:**
+
+- The three sample bookings were stored as Paid / Refunded with fake payment references. They are now payment-pending (two upcoming) or lapsed (one past).
+- Admin console: "Pass QC & Refund Deposit" no longer marks unpaid bookings as refunded. Unpaid bookings show "Record QC (no deposit held)". Metrics now read "Confirmed Payments" and "Deposits Held (paid)", and the chart reads "Requested Rental Value … (payment pending)". A "Demo console · sample data · no payments are collected" label was added.
+- `/bookings` listed every customer's reservations, with names and emails, to anyone. It now asks for the booking email, or uses the signed-in customer's, and shows only those reservations. It also has error and empty states.
+- When the availability check failed on a product page, the piece was shown as available. It now says the check could not run.
+- The reservation desk said "Confirmed open" for a date. It now says the piece is available and not held until the request is sent.
+- A branded "page not found" screen and an error screen were added; Next's plain white pages were shown before.
+- Loading skeletons were added for Shop, partner, product and lookbook pages.
 
 ## Known limitations (demo)
 

@@ -472,10 +472,10 @@ export function BookingWizard({
                         <span>Checking calendar conflicts...</span>
                       ) : availability.available ? (
                         <span>
-                          Confirmed open for Size {size} from{" "}
+                          Available in Size {size} from{" "}
                           {formatReadableDate(windowDates.rentalStartDate)} to{" "}
                           {formatReadableDate(windowDates.rentalEndDate)} (
-                          {availability.remainingUnits ?? 1} unit available).
+                          {availability.remainingUnits ?? 1} unit open). Not held until you send the request.
                         </span>
                       ) : (
                         <span>{availability.conflictReason}</span>

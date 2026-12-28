@@ -142,7 +142,9 @@ export function AdminClient() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         bookingStatus,
-        paymentStatus: bookingStatus === "COMPLETED" ? "REFUNDED" : undefined,
+        // A deposit can only be refunded if a payment gateway actually collected it
+        paymentStatus:
+          bookingStatus === "COMPLETED" && bookings.find((x) => x.id === id)?.paymentStatus === "PAID" ? "REFUNDED" : undefined,
       }),
     });
     if (res.ok) {
@@ -152,23 +154,31 @@ export function AdminClient() {
   };
 
   const handleQuickInspect = async (b: Booking) => {
+    const paid = b.paymentStatus === "PAID";
     const res = await fetch(`/api/bookings/${b.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         bookingStatus: "COMPLETED",
-        paymentStatus: "REFUNDED",
+        // Only a deposit that was really collected can be released
+        paymentStatus: paid ? "REFUNDED" : undefined,
         inspection: {
           inspectedBy: "Atelier QC Admin",
           condition: "EXCELLENT",
-          depositRefunded: b.securityDeposit,
+          depositRefunded: paid ? b.securityDeposit : 0,
           deductionAmount: 0,
-          notes: "Passed post-event inspection. Full deposit released.",
+          notes: paid
+            ? "Passed post-event inspection. Full deposit released."
+            : "Passed post-event inspection. No deposit was collected (payment pending), so nothing was released.",
         },
       }),
     });
     if (res.ok) {
-      showToast(`Inspection completed & ${formatINR(b.securityDeposit)} deposit released.`);
+      showToast(
+        paid
+          ? `Inspection completed & ${formatINR(b.securityDeposit)} deposit released.`
+          : "Inspection recorded. No deposit was collected, so nothing was released."
+      );
       loadAll();
     }
   };
@@ -261,6 +271,9 @@ export function AdminClient() {
             <p className="text-xs text-[#BFB5A7] mt-1 font-light">
               Manage outfits, inventory sizes, calendar blocks, bookings, inspections, and B2B partners.
             </p>
+            <p className="mt-3 inline-flex border border-[#C6A36A]/40 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.18em] text-[#DEC292]">
+              Demo console · sample data · no payments are collected
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {(
@@ -299,8 +312,8 @@ export function AdminClient() {
               <div className="space-y-10">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
                   {[
-                    { label: "Rental Revenue", value: formatINR(overview.metrics.rentalRevenue) },
-                    { label: "Deposits Held", value: formatINR(overview.metrics.depositsHeld) },
+                    { label: "Confirmed Payments", value: formatINR(overview.metrics.rentalRevenue) },
+                    { label: "Deposits Held (paid)", value: formatINR(overview.metrics.depositsHeld) },
                     { label: "Active Bookings", value: String(overview.metrics.activeBookingsCount) },
                     { label: "Archive Outfits", value: `${overview.metrics.totalOutfits} (${overview.metrics.totalUnits} units)` },
                     { label: "B2B Enquiries", value: String(overview.metrics.b2bEnquiriesCount) },
@@ -323,10 +336,10 @@ export function AdminClient() {
                 <div className="border border-[#F6F0E8]/12 bg-[#161212] p-7 space-y-5">
                   <div className="flex items-center gap-2 text-[#C6A36A]">
                     <BarChart3 className="h-4 w-4" />
-                    <h2 className="eyebrow">Revenue by Category</h2>
+                    <h2 className="eyebrow">Requested Rental Value by Category (payment pending)</h2>
                   </div>
                   {overview.categoryBreakdown.length === 0 ? (
-                    <p className="text-xs text-[#BFB5A7]">No revenue recorded yet.</p>
+                    <p className="text-xs text-[#BFB5A7]">No rental requests yet.</p>
                   ) : (
                     <div className="space-y-4">
                       {overview.categoryBreakdown.map((row) => (
@@ -502,7 +515,7 @@ export function AdminClient() {
                   <div key={b.id} className="border border-[#F6F0E8]/12 bg-[#161212] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                     <div className="space-y-1">
                       <p className="text-[0.6rem] uppercase tracking-[0.2em] text-[#C6A36A]">
-                        {b.bookingRef} · {statusLabel(b.paymentStatus)} ({formatINR(b.totalAmount)})
+                        {b.bookingRef} · {b.paymentStatus === "PENDING" ? "Payment pending – gateway not connected" : statusLabel(b.paymentStatus)} ({formatINR(b.totalAmount)})
                       </p>
                       <p className="font-editorial text-2xl">{b.productName}</p>
                       <p className="text-xs text-[#BFB5A7]">
@@ -510,7 +523,8 @@ export function AdminClient() {
                       </p>
                       {b.inspection && (
                         <p className="text-xs text-emerald-300">
-                          QC: {b.inspection.condition} · Refunded {formatINR(b.inspection.depositRefunded)}
+                          QC: {b.inspection.condition} ·{" "}
+                          {b.inspection.depositRefunded > 0 ? `Deposit released ${formatINR(b.inspection.depositRefunded)}` : "No deposit collected"}
                         </p>
                       )}
                     </div>
@@ -530,7 +544,7 @@ export function AdminClient() {
                           onClick={() => handleQuickInspect(b)}
                           className="border border-[#C6A36A]/50 px-3.5 py-2 text-[0.6rem] uppercase tracking-[0.18em] text-[#C6A36A] hover:bg-[#C6A36A] hover:text-[#100D0D] cursor-pointer"
                         >
-                          Pass QC &amp; Refund Deposit
+                          {b.paymentStatus === "PAID" ? "Pass QC & Refund Deposit" : "Record QC (no deposit held)"}
                         </button>
                       )}
                     </div>

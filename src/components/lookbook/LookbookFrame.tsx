@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/format";
 import { useLookbooks } from "@/components/providers/LookbookProvider";
+import { PanelSkeleton } from "@/components/ui/Skeletons";
 
 const SECTIONS = [
   { href: "/lookbook", label: "My Lookbooks" },
@@ -88,5 +89,5 @@ export function LookbookFrame({
 }
 
 export function LoadingFrame() {
-  return <div className="min-h-screen bg-[#100D0D]" aria-busy="true" />;
+  return <PanelSkeleton label="Loading your lookbooks…" />;
 }

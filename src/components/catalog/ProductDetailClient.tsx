@@ -153,7 +153,13 @@ export function ProductDetailClient({
           });
         }
       } catch {
-        if (!cancelled) setAvailability({ checking: false, available: true });
+        // Never show a piece as available when the check did not run
+        if (!cancelled)
+          setAvailability({
+            checking: false,
+            available: false,
+            conflictReason: "Availability could not be checked right now. Please try again in a moment.",
+          });
       }
     };
     check();

@@ -1830,9 +1830,8 @@
       "securityDeposit": 12000,
       "totalAmount": 30500,
       "paymentMethod": "RAZORPAY_DEMO",
-      "paymentStatus": "PAID",
-      "paymentRef": "pay_demo_1001AC",
-      "bookingStatus": "CONFIRMED",
+      "paymentStatus": "PENDING",
+      "bookingStatus": "PENDING_PAYMENT",
       "notes": "Sample booking record for calendar demonstration.",
       "createdAt": "2026-12-10T11:30:00Z",
       "updatedAt": "2026-12-10T11:30:00Z"
@@ -1860,9 +1859,8 @@
       "securityDeposit": 9000,
       "totalAmount": 27500,
       "paymentMethod": "UPI_DEMO",
-      "paymentStatus": "PAID",
-      "paymentRef": "pay_demo_1002AC",
-      "bookingStatus": "ALTERATION_IN_PROGRESS",
+      "paymentStatus": "PENDING",
+      "bookingStatus": "PENDING_PAYMENT",
       "notes": "Sleeve shortened by 0.5 inch (non-destructive tack).",
       "createdAt": "2026-12-12T09:15:00Z",
       "updatedAt": "2026-12-15T14:00:00Z"
@@ -1890,20 +1888,11 @@
       "securityDeposit": 11000,
       "totalAmount": 27500,
       "paymentMethod": "CARD_DEMO",
-      "paymentStatus": "REFUNDED",
-      "paymentRef": "pay_demo_1003AC",
-      "bookingStatus": "COMPLETED",
-      "inspection": {
-        "id": "insp-1003",
-        "inspectedBy": "Priya (Head Atelier QC)",
-        "condition": "EXCELLENT",
-        "depositRefunded": 11000,
-        "deductionAmount": 0,
-        "notes": "No bead loss. Steamed and returned to archival rack.",
-        "inspectedAt": "2026-12-06T16:45:00Z"
-      },
+      "paymentStatus": "PENDING",
+      "bookingStatus": "CANCELLED",
       "createdAt": "2026-11-18T10:00:00Z",
-      "updatedAt": "2026-12-06T16:45:00Z"
+      "updatedAt": "2026-12-06T16:45:00Z",
+      "cancellationNote": "Sample record: payment was never received, so the request lapsed."
     }
   ],
   "availabilityBlocks": [

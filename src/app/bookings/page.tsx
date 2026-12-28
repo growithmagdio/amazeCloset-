@@ -6,30 +6,51 @@ import { Calendar, Search } from "lucide-react";
 import { Booking } from "@/lib/types";
 import { formatINR, formatReadableDate, statusLabel } from "@/lib/format";
 import { useApp } from "@/components/providers/AppProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function MyBookingsPage() {
-  const { showToast } = useApp();
+  const { showToast, account } = useApp();
+  const { user, ready } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [emailFilter, setEmailFilter] = useState("");
+  const [searched, setSearched] = useState("");
+  const [error, setError] = useState("");
 
-  const loadBookings = async () => {
+  // Only one customer's reservations are ever shown: the email is required
+  const loadBookings = async (emailArg?: string) => {
+    const email = (emailArg ?? emailFilter).trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setError("Enter the email address you used for your reservation.");
+      return;
+    }
+    setError("");
     setLoading(true);
     try {
-      const url = emailFilter.trim()
-        ? `/api/bookings?email=${encodeURIComponent(emailFilter.trim())}`
-        : "/api/bookings";
-      const res = await fetch(url);
+      const res = await fetch(`/api/bookings?email=${encodeURIComponent(email)}`);
+      if (!res.ok) throw new Error();
       const data = await res.json();
       setBookings(data.bookings ?? []);
+      setSearched(email);
+    } catch {
+      setError("Your reservations could not be loaded right now. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  // Signed-in customers (or anyone who has reserved in this browser) see theirs straight away
   useEffect(() => {
-    loadBookings();
-  }, []);
+    if (!ready) return;
+    const known = user?.email || account.email;
+    if (!known) return;
+    const t = setTimeout(() => {
+      setEmailFilter(known);
+      loadBookings(known);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, user?.email]);
 
   const handleCancel = async (id: string) => {
     const res = await fetch(`/api/bookings/${id}`, {
@@ -42,7 +63,9 @@ export default function MyBookingsPage() {
     });
     if (res.ok) {
       showToast("Reservation cancelled and dates released.");
-      loadBookings();
+      loadBookings(searched);
+    } else {
+      showToast("This reservation could not be cancelled right now. Please try again.", "error");
     }
   };
 
@@ -56,26 +79,37 @@ export default function MyBookingsPage() {
               My <span className="italic text-[#DEC292]">Bookings</span>
             </h1>
           </div>
-          <div className="flex gap-2 max-w-sm w-full">
+          <form
+            className="flex gap-2 max-w-sm w-full"
+            onSubmit={(e) => {
+              e.preventDefault();
+              loadBookings();
+            }}
+          >
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#C6A36A]" />
               <input
                 type="email"
                 value={emailFilter}
                 onChange={(e) => setEmailFilter(e.target.value)}
-                placeholder="Filter by booking email..."
+                placeholder="Your booking email"
+                aria-label="Your booking email"
                 className="w-full border border-[#F6F0E8]/20 bg-[#181414] pl-9 pr-3 py-2.5 text-xs text-[#F6F0E8] focus:border-[#C6A36A] focus:outline-none"
               />
             </div>
             <button
-              type="button"
-              onClick={loadBookings}
+              type="submit"
               className="border border-[#C6A36A] px-4 py-2.5 text-[0.62rem] uppercase tracking-[0.2em] text-[#C6A36A] hover:bg-[#C6A36A] hover:text-[#100D0D] cursor-pointer"
             >
-              Filter
+              Find
             </button>
-          </div>
+          </form>
         </header>
+        {error && (
+          <p role="alert" className="-mt-6 mb-8 text-xs text-red-300">
+            {error}
+          </p>
+        )}
 
         {loading ? (
           <div className="space-y-4">
@@ -83,9 +117,18 @@ export default function MyBookingsPage() {
               <div key={n} className="h-36 bg-[#181414] animate-pulse" />
             ))}
           </div>
+        ) : !searched ? (
+          <div className="border border-[#F6F0E8]/12 bg-[#161212] p-14 text-center space-y-4">
+            <p className="font-editorial text-3xl">Find your reservations</p>
+            <p className="mx-auto max-w-md text-sm font-light text-[#BFB5A7]">
+              Enter the email address you used when reserving. Orders placed through the bag are in{" "}
+              <Link href="/account?tab=orders" className="text-[#C6A36A] hover:underline underline-offset-4">My Account</Link>.
+            </p>
+          </div>
         ) : bookings.length === 0 ? (
           <div className="border border-[#F6F0E8]/12 bg-[#161212] p-14 text-center space-y-4">
             <p className="font-editorial text-3xl">No bookings found</p>
+            <p className="text-sm font-light text-[#BFB5A7]">There are no reservations for {searched}.</p>
             <Link
               href="/booking"
               className="inline-block bg-[#C6A36A] px-7 py-3 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-[#100D0D]"
