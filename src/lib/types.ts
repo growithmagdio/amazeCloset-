@@ -257,3 +257,113 @@ export interface DatabaseSchema {
   /** Set once the demo marketplace catalogue has been added */
   marketplaceSeeded?: boolean;
 }
+
+/* ---------------------------------------------------------------
+ * Customer accounts, addresses and orders (Phase 3)
+ * DEMO: stored in the browser by src/lib/demo-store until the
+ * backend provides real authentication and an orders API.
+ * ------------------------------------------------------------- */
+
+export interface Address {
+  id: string;
+  label: string; // Home, Work, Venue...
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2?: string;
+  landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  isDefault: boolean;
+}
+
+export interface CustomerUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  measurements: Measurements;
+  addresses: Address[];
+  createdAt: string;
+  /** True for the one-click demo account */
+  isDemo?: boolean;
+}
+
+export type PurchaseStatus =
+  | "PENDING_PAYMENT"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "READY_FOR_DISPATCH"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
+
+export interface OrderRentalLine {
+  bookingRef: string;
+  productId: string;
+  slug: string;
+  name: string;
+  image: string;
+  category: string;
+  vendorName?: string;
+  size: string;
+  eventDate: string;
+  rentalStartDate: string;
+  rentalEndDate: string;
+  durationDays: RentalDuration;
+  rentalPrice: number;
+  securityDeposit: number;
+  fulfilment: "DOORSTEP" | "SHOWROOM_PICKUP";
+  status: BookingStatus;
+}
+
+export interface OrderPurchaseLine {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string;
+  category: string;
+  vendorId?: string;
+  vendorName?: string;
+  size: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+/** One shipment per partner for purchased pieces */
+export interface VendorShipment {
+  shipmentRef: string;
+  vendorId?: string;
+  vendorName: string;
+  items: OrderPurchaseLine[];
+  subtotal: number;
+  status: PurchaseStatus;
+}
+
+export interface CustomerOrder {
+  id: string;
+  orderRef: string;
+  userId: string;
+  customer: { name: string; email: string; phone: string };
+  address: Address;
+  paymentMethod: Booking["paymentMethod"];
+  /** Always PENDING until a gateway confirms payment */
+  paymentStatus: PaymentStatus;
+  rentals: OrderRentalLine[];
+  shipments: VendorShipment[];
+  totals: {
+    rentalSubtotal: number;
+    deposits: number;
+    purchaseSubtotal: number;
+    /** Delivery is confirmed by the partner later; not charged in the demo */
+    delivery: number | null;
+    total: number;
+  };
+  notes?: string;
+  cancelledAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}

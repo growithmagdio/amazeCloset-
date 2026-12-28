@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { CartItem, CustomerAccount, ListingMode } from "@/lib/types";
 import { sameLine } from "@/lib/cart";
+import { AuthProvider } from "./AuthProvider";
 import { Check, X } from "lucide-react";
 
 interface ToastMessage {
@@ -13,6 +14,8 @@ interface ToastMessage {
 
 interface AppContextValue {
   cart: CartItem[];
+  /** True once the saved bag has been read from this browser */
+  cartReady: boolean;
   wishlist: string[];
   isCartOpen: boolean;
   openCart: () => void;
@@ -26,6 +29,8 @@ interface AppContextValue {
   isWishlisted: (productId: string) => boolean;
   account: CustomerAccount;
   updateAccount: (next: CustomerAccount) => void;
+  /** Copy a signed-in customer's details into the profile without a toast */
+  syncAccount: (next: Partial<CustomerAccount>) => void;
   showToast: (message: string, variant?: "gold" | "error") => void;
 }
 
@@ -157,6 +162,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [wishlist]
   );
 
+  const syncAccount = useCallback((next: Partial<CustomerAccount>) => {
+    setAccount((prev) => ({ ...prev, ...next }));
+  }, []);
+
   const updateAccount = useCallback(
     (next: CustomerAccount) => {
       setAccount(next);
@@ -169,6 +178,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         cart,
+        cartReady: hydrated,
         wishlist,
         isCartOpen,
         openCart: () => setIsCartOpen(true),
@@ -181,10 +191,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isWishlisted,
         account,
         updateAccount,
+        syncAccount,
         showToast,
       }}
     >
-      {children}
+      <AuthProvider>{children}</AuthProvider>
 
       {/* Minimal Luxury Toast Stack */}
       <div

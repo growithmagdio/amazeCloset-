@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { computeRentalWindow, datesOverlap, getRentalPrice } from "../format";
 import { INITIAL_DATABASE } from "../seed-data";
@@ -14,6 +15,24 @@ import {
 
 const DB_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DB_DIR, "amazecloset-db.json");
+
+/**
+ * DEMO fallback: hosts such as Vercel can't write to the deployed files, so
+ * changes go to the server's temporary folder instead. That copy is lost
+ * whenever the host restarts the server — fine for a demo, never for real
+ * data. The backend team replaces this whole file with the real database.
+ */
+const FALLBACK_PATH = path.join(os.tmpdir(), "amazecloset-db.json");
+
+function readFallback(): DatabaseSchema | null {
+  try {
+    if (!fs.existsSync(FALLBACK_PATH)) return null;
+    const parsed = JSON.parse(fs.readFileSync(FALLBACK_PATH, "utf-8")) as DatabaseSchema;
+    return parsed.products?.length ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function ensureDatabaseFile(): DatabaseSchema {
   try {
@@ -40,16 +59,23 @@ function ensureDatabaseFile(): DatabaseSchema {
 }
 
 export function readDb(): DatabaseSchema {
+  const fallback = readFallback();
+  if (fallback) return fallback.marketplaceSeeded ? fallback : migrateDatabase(fallback);
   return ensureDatabaseFile();
 }
 
 export function writeDb(data: DatabaseSchema): void {
-  if (!fs.existsSync(DB_DIR)) {
-    fs.mkdirSync(DB_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DB_DIR)) {
+      fs.mkdirSync(DB_DIR, { recursive: true });
+    }
+    const tmpPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf-8");
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch {
+    // Read-only host (e.g. Vercel): keep the demo working from the temp folder
+    fs.writeFileSync(FALLBACK_PATH, JSON.stringify(data), "utf-8");
   }
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf-8");
-  fs.renameSync(tmpPath, DB_PATH);
 }
 
 /**

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Calendar, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatINR, formatReadableDate } from "@/lib/format";
-import { bookingHref, cartTotals, isBuyItem, lineTotal, sizeLabel } from "@/lib/cart";
+import { cartTotals, isBuyItem, lineTotal, sizeLabel } from "@/lib/cart";
 
 export function CartDrawer() {
   const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity } = useApp();
@@ -197,7 +197,7 @@ export function CartDrawer() {
                   </div>
                 </div>
 
-                <div className={firstRental ? "grid grid-cols-2 gap-3" : "grid grid-cols-1"}>
+                <div className="grid grid-cols-2 gap-3">
                   <Link
                     href="/cart"
                     onClick={closeCart}
@@ -205,16 +205,14 @@ export function CartDrawer() {
                   >
                     View Bag
                   </Link>
-                  {firstRental && (
                   <Link
-                    href={bookingHref(firstRental)}
+                    href="/checkout"
                     onClick={closeCart}
                     className="flex items-center justify-center gap-2 bg-[#C6A36A] py-3 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#DEC292] transition-colors"
                   >
-                    Book Now
+                    Checkout
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                  )}
                 </div>
               </div>
             )}

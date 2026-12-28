@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useApp } from "@/components/providers/AppProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/format";
 import { MEN_CATEGORIES, OCCASIONS, WOMEN_CATEGORIES } from "@/lib/constants";
 import { CategoryNode } from "@/lib/types";
@@ -213,6 +214,7 @@ const DRAWER_SECONDARY = [
   { label: "Designer Collections", href: "/designers" },
   { label: "Bridal Couture", href: "/collections/bridal" },
   { label: "The Groom Edit", href: "/collections/groom" },
+  { label: "My Account", href: "/account" },
   { label: "My Bookings", href: "/bookings" },
   { label: "About the Atelier", href: "/about" },
   { label: "Concierge & Contact", href: "/contact" },
@@ -249,6 +251,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const { cart, wishlist, openCart } = useApp();
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -380,8 +383,14 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
               {searchOpen ? <X className="h-[18px] w-[18px] stroke-[1.4]" /> : <Search className="h-[18px] w-[18px] stroke-[1.4]" />}
             </button>
 
-            <Link href="/account" aria-label="Account" className={cn(iconBtn, "hidden sm:inline-flex")}>
+            <Link
+              href={user ? "/account" : "/login"}
+              aria-label={user ? `My account (${user.name})` : "Sign in"}
+              title={user ? `Signed in as ${user.name}` : "Sign in"}
+              className={cn(iconBtn, "hidden sm:inline-flex")}
+            >
               <User className="h-[18px] w-[18px] stroke-[1.4]" />
+              {user && <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#C6A36A]" />}
             </Link>
 
             <Link href="/wishlist" aria-label="Wishlist" className={iconBtn}>

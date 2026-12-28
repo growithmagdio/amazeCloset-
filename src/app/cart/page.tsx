@@ -225,22 +225,17 @@ export default function CartPage() {
                   <span className="font-editorial text-xl">Total Estimate</span>
                   <span className="text-[#C6A36A] font-medium">{formatINR(totals.total)}</span>
                 </div>
-                {rentals.length > 0 && (
-                  <Link
-                    href={bookingHref(rentals[0])}
-                    className="flex w-full items-center justify-center gap-2 bg-[#C6A36A] py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-[#100D0D] hover:bg-[#DEC292]"
-                  >
-                    Proceed to Reservation
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                )}
-                {purchases.length > 0 && (
-                  <p className="flex items-start gap-2 border border-[#C6A36A]/25 bg-[#100D0D] p-3 text-[0.7rem] leading-relaxed text-[#BFB5A7]">
-                    <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#C6A36A]" />
-                    Checkout for purchases opens once the payment gateway is connected.
-                    Your selection stays saved in this bag.
-                  </p>
-                )}
+                <Link
+                  href="/checkout"
+                  className="flex w-full items-center justify-center gap-2 bg-[#C6A36A] py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-[#100D0D] hover:bg-[#DEC292]"
+                >
+                  Proceed to Checkout
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <p className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-[#BFB5A7]">
+                  <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#C6A36A]" />
+                  You can browse as a guest. We&apos;ll ask you to sign in at checkout.
+                </p>
               </div>
             </aside>
           </div>
