@@ -2,6 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { isProductAvailableOnDate, readDb, writeDb } from "@/lib/db/store";
 import { createProductSchema } from "@/lib/validators";
 import { Product } from "@/lib/types";
+import {
+  apparelOnly,
+  canBuy,
+  canRent,
+  departmentOf,
+  popularityScore,
+  publicProducts,
+  subcategoryOf,
+  vendorMap,
+} from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +19,34 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const db = readDb();
 
-  let items = [...db.products];
+  // Only products from approved partners are listed publicly
+  let items = publicProducts(db);
+  const vendorsById = vendorMap(db.vendors);
+
+  /* Marketplace filters */
+  const department = searchParams.get("department");
+  const subcategory = searchParams.get("subcategory");
+  const mode = searchParams.get("mode")?.toUpperCase();
+  const vendorSlug = searchParams.get("vendor");
+  const city = searchParams.get("city");
+  const audience = searchParams.get("for")?.toUpperCase();
+  const maxBuy = searchParams.get("maxBuy");
+
+  if (department === "apparel") items = apparelOnly(items);
+  else if (department && department !== "ALL") items = items.filter((p) => departmentOf(p) === department);
+  if (subcategory && subcategory !== "ALL") items = items.filter((p) => subcategoryOf(p) === subcategory);
+  if (mode === "RENT") items = items.filter(canRent);
+  if (mode === "BUY") items = items.filter(canBuy);
+  if (vendorSlug && vendorSlug !== "ALL")
+    items = items.filter((p) => p.vendorId && vendorsById[p.vendorId]?.slug === vendorSlug);
+  if (city && city !== "ALL")
+    items = items.filter((p) => p.vendorId && vendorsById[p.vendorId]?.city === city);
+  if (audience === "BRIDE" || audience === "GROOM" || audience === "GUEST")
+    items = items.filter((p) => (p.audience ?? []).includes(audience));
+  if (maxBuy) {
+    const max = Number(maxBuy);
+    if (!Number.isNaN(max)) items = items.filter((p) => canBuy(p) && (p.purchasePrice ?? 0) <= max);
+  }
 
   const gender = searchParams.get("gender");
   const category = searchParams.get("category");
@@ -80,6 +117,8 @@ export async function GET(req: NextRequest) {
     items.sort((a, b) => a.rentalPrice3Day - b.rentalPrice3Day);
   } else if (sort === "price_desc") {
     items.sort((a, b) => b.rentalPrice3Day - a.rentalPrice3Day);
+  } else if (sort === "popular") {
+    items.sort((a, b) => popularityScore(b) - popularityScore(a));
   } else if (sort === "newest") {
     items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   } else {

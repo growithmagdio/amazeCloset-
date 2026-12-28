@@ -85,7 +85,16 @@
       ],
       "rating": 4.9,
       "reviewsCount": 28,
-      "createdAt": "2026-10-10T10:00:00Z"
+      "createdAt": "2026-10-10T10:00:00Z",
+      "vendorId": "v-amazecloset-atelier",
+      "department": "women",
+      "subcategory": "bridal-lehengas",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ]
     },
     {
       "id": "prod-raghav-sherwani",
@@ -160,7 +169,16 @@
       ],
       "rating": 4.9,
       "reviewsCount": 22,
-      "createdAt": "2026-10-12T10:00:00Z"
+      "createdAt": "2026-10-12T10:00:00Z",
+      "vendorId": "v-house-of-mewar",
+      "department": "men",
+      "subcategory": "sherwanis",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "GROOM"
+      ]
     },
     {
       "id": "prod-banarasi-saree",
@@ -209,33 +227,50 @@
           "stockQty": 2,
           "chest": "32\"",
           "waist": "26\"",
-          "length": "5.5m"
+          "length": "5.5m",
+          "saleQty": 0
         },
         {
           "size": "S",
           "stockQty": 2,
           "chest": "34\"",
           "waist": "28\"",
-          "length": "5.5m"
+          "length": "5.5m",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "36\"",
           "waist": "30\"",
-          "length": "5.5m"
+          "length": "5.5m",
+          "saleQty": 1
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "5.5m"
+          "length": "5.5m",
+          "saleQty": 0
         }
       ],
       "rating": 4.8,
       "reviewsCount": 34,
-      "createdAt": "2026-10-15T10:00:00Z"
+      "createdAt": "2026-10-15T10:00:00Z",
+      "vendorId": "v-varanasi-loom",
+      "department": "women",
+      "subcategory": "sarees",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 52000,
+      "mrp": 74000,
+      "audience": [
+        "GUEST",
+        "BRIDE"
+      ]
     },
     {
       "id": "prod-aria-gown",
@@ -313,7 +348,16 @@
       ],
       "rating": 5,
       "reviewsCount": 19,
-      "createdAt": "2026-10-18T10:00:00Z"
+      "createdAt": "2026-10-18T10:00:00Z",
+      "vendorId": "v-maison-deva",
+      "department": "women",
+      "subcategory": "gowns",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ]
     },
     {
       "id": "prod-emerald-anarkali",
@@ -361,40 +405,57 @@
           "stockQty": 1,
           "chest": "32\"",
           "waist": "26\"",
-          "length": "56\""
+          "length": "56\"",
+          "saleQty": 0
         },
         {
           "size": "S",
           "stockQty": 2,
           "chest": "34\"",
           "waist": "28\"",
-          "length": "56\""
+          "length": "56\"",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "36\"",
           "waist": "30\"",
-          "length": "57\""
+          "length": "57\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "57\""
+          "length": "57\"",
+          "saleQty": 1
         },
         {
           "size": "XL",
           "stockQty": 1,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "58\""
+          "length": "58\"",
+          "saleQty": 0
         }
       ],
       "rating": 4.9,
       "reviewsCount": 31,
-      "createdAt": "2026-10-20T10:00:00Z"
+      "createdAt": "2026-10-20T10:00:00Z",
+      "vendorId": "v-amazecloset-atelier",
+      "department": "women",
+      "subcategory": "anarkalis",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 68000,
+      "mrp": 96000,
+      "audience": [
+        "GUEST"
+      ]
     },
     {
       "id": "prod-midnight-tuxedo",
@@ -469,7 +530,17 @@
       ],
       "rating": 4.9,
       "reviewsCount": 17,
-      "createdAt": "2026-10-22T10:00:00Z"
+      "createdAt": "2026-10-22T10:00:00Z",
+      "vendorId": "v-sartorial-noir",
+      "department": "men",
+      "subcategory": "wedding-wear",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "GROOM",
+        "GUEST"
+      ]
     },
     {
       "id": "prod-burgundy-jodhpuri",
@@ -543,7 +614,16 @@
       ],
       "rating": 4.8,
       "reviewsCount": 15,
-      "createdAt": "2026-10-25T10:00:00Z"
+      "createdAt": "2026-10-25T10:00:00Z",
+      "vendorId": "v-house-of-mewar",
+      "department": "men",
+      "subcategory": "formal-ethnic-wear",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "GROOM"
+      ]
     },
     {
       "id": "prod-ivory-twilight-lehenga",
@@ -614,7 +694,16 @@
       ],
       "rating": 5,
       "reviewsCount": 14,
-      "createdAt": "2026-11-01T10:00:00Z"
+      "createdAt": "2026-11-01T10:00:00Z",
+      "vendorId": "v-amazecloset-atelier",
+      "department": "women",
+      "subcategory": "bridal-lehengas",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ]
     },
     {
       "id": "prod-royal-velvet-reception-dress",
@@ -661,33 +750,49 @@
           "stockQty": 1,
           "chest": "32\"",
           "waist": "25\"",
-          "length": "58\""
+          "length": "58\"",
+          "saleQty": 1
         },
         {
           "size": "S",
           "stockQty": 2,
           "chest": "34\"",
           "waist": "27\"",
-          "length": "58\""
+          "length": "58\"",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "36\"",
           "waist": "29\"",
-          "length": "59\""
+          "length": "59\"",
+          "saleQty": 1
         },
         {
           "size": "L",
           "stockQty": 1,
           "chest": "38\"",
           "waist": "31\"",
-          "length": "59\""
+          "length": "59\"",
+          "saleQty": 0
         }
       ],
       "rating": 4.8,
       "reviewsCount": 11,
-      "createdAt": "2026-11-04T10:00:00Z"
+      "createdAt": "2026-11-04T10:00:00Z",
+      "vendorId": "v-maison-deva",
+      "department": "women",
+      "subcategory": "ethnic-wear",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 54000,
+      "mrp": 78000,
+      "audience": [
+        "GUEST"
+      ]
     },
     {
       "id": "prod-obsidian-couple-sherwani",
@@ -753,7 +858,16 @@
       ],
       "rating": 4.9,
       "reviewsCount": 16,
-      "createdAt": "2026-11-06T10:00:00Z"
+      "createdAt": "2026-11-06T10:00:00Z",
+      "vendorId": "v-sartorial-noir",
+      "department": "men",
+      "subcategory": "indo-western",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "GROOM"
+      ]
     },
     {
       "id": "prod-heritage-bridal-colonnade",
@@ -823,7 +937,16 @@
       ],
       "rating": 5,
       "reviewsCount": 12,
-      "createdAt": "2026-11-08T10:00:00Z"
+      "createdAt": "2026-11-08T10:00:00Z",
+      "vendorId": "v-amazecloset-atelier",
+      "department": "women",
+      "subcategory": "bridal-lehengas",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ]
     },
     {
       "id": "prod-festive-kurta-ensemble",
@@ -870,33 +993,816 @@
           "stockQty": 2,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "29\""
+          "length": "29\"",
+          "saleQty": 0
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "30\""
+          "length": "30\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "42\"",
           "waist": "36\"",
-          "length": "30.5\""
+          "length": "30.5\"",
+          "saleQty": 2
         },
         {
           "size": "XL",
           "stockQty": 1,
           "chest": "44\"",
           "waist": "38\"",
-          "length": "31\""
+          "length": "31\"",
+          "saleQty": 0
         }
       ],
       "rating": 4.8,
       "reviewsCount": 19,
-      "createdAt": "2026-11-10T10:00:00Z"
+      "createdAt": "2026-11-10T10:00:00Z",
+      "vendorId": "v-house-of-mewar",
+      "department": "men",
+      "subcategory": "wedding-wear",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 44000,
+      "mrp": 64000,
+      "audience": [
+        "GUEST"
+      ]
+    },
+    {
+      "id": "prod-rani-kundan-choker",
+      "slug": "rani-kundan-polki-choker",
+      "sku": "AC-J-501",
+      "name": "Rani Kundan Polki Choker",
+      "designer": "Kundan & Co. Jewels",
+      "gender": "WOMEN",
+      "category": "Necklaces",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Reception",
+        "Engagement"
+      ],
+      "description": "A bridal choker of uncut polki set in kundan, finished with emerald drops and three cascading strands of pearls.",
+      "craftNotes": "Each stone is handset in gold foil by Jaipur karigars over several weeks.",
+      "fabric": "Gold-plated brass, kundan polki, emerald-tone drops, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 4500,
+      "rentalPrice5Day": 5800,
+      "rentalPrice7Day": 7200,
+      "retailValue": 42000,
+      "securityDeposit": 15000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/jewellery-kundan-choker.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Choker with pearl strands",
+        "Velvet presentation case"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 2,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.9,
+      "reviewsCount": 21,
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "vendorId": "v-kundan-co",
+      "department": "jewellery",
+      "subcategory": "necklaces",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 38000,
+      "mrp": 42000,
+      "audience": [
+        "BRIDE"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated brass"
+        },
+        {
+          "label": "Stones",
+          "value": "Kundan polki, emerald-tone drops"
+        },
+        {
+          "label": "Closure",
+          "value": "Adjustable silk dori"
+        },
+        {
+          "label": "Weight",
+          "value": "Approx. 210 g"
+        }
+      ]
+    },
+    {
+      "id": "prod-meenakshi-jhumkas",
+      "slug": "meenakshi-temple-jhumkas",
+      "sku": "AC-J-502",
+      "name": "Meenakshi Temple Jhumkas",
+      "designer": "Thanjavur Temple Jewels",
+      "gender": "WOMEN",
+      "category": "Earrings",
+      "collectionTag": "The Wedding Guest",
+      "occasions": [
+        "Wedding",
+        "Mehendi",
+        "Sangeet",
+        "Engagement"
+      ],
+      "description": "Bell-shaped temple jhumkas with ruby-tone stones and swinging pearl drops.",
+      "craftNotes": "Cast and hand-finished in antique gold by Chennai temple jewellery artisans.",
+      "fabric": "Gold-plated silver alloy, ruby-tone stones, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 0,
+      "rentalPrice5Day": 0,
+      "rentalPrice7Day": 0,
+      "retailValue": 7500,
+      "securityDeposit": 0,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/jewellery-temple-jhumkas.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Pair of jhumkas",
+        "Jewellery pouch"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 0,
+          "saleQty": 6
+        }
+      ],
+      "rating": 4.8,
+      "reviewsCount": 46,
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "vendorId": "v-thanjavur-temple",
+      "department": "jewellery",
+      "subcategory": "earrings",
+      "modes": [
+        "BUY"
+      ],
+      "purchasePrice": 6800,
+      "mrp": 7500,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated silver alloy"
+        },
+        {
+          "label": "Stones",
+          "value": "Ruby-tone stones, pearls"
+        },
+        {
+          "label": "Closure",
+          "value": "Push-back"
+        },
+        {
+          "label": "Length",
+          "value": "6.5 cm"
+        }
+      ]
+    },
+    {
+      "id": "prod-gulnaar-bangles",
+      "slug": "gulnaar-meenakari-bangle-stack",
+      "sku": "AC-J-503",
+      "name": "Gulnaar Meenakari Bangle Stack",
+      "designer": "Kundan & Co. Jewels",
+      "gender": "WOMEN",
+      "category": "Bangles",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Mehendi",
+        "Sangeet",
+        "Haldi"
+      ],
+      "description": "A stack of six kundan bangles with red meenakari enamel and pearl borders.",
+      "craftNotes": "Enamel is hand-painted and kiln-fired before the kundan is set.",
+      "fabric": "Gold-plated brass, meenakari enamel, kundan, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 2200,
+      "rentalPrice5Day": 2900,
+      "rentalPrice7Day": 3500,
+      "retailValue": 16000,
+      "securityDeposit": 6000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/jewellery-meenakari-bangles.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Set of 6 bangles",
+        "Bangle box"
+      ],
+      "sizes": [
+        {
+          "size": "2.4",
+          "stockQty": 1,
+          "saleQty": 2
+        },
+        {
+          "size": "2.6",
+          "stockQty": 2,
+          "saleQty": 3
+        },
+        {
+          "size": "2.8",
+          "stockQty": 1,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.8,
+      "reviewsCount": 33,
+      "createdAt": "2026-12-22T10:00:00.000Z",
+      "vendorId": "v-kundan-co",
+      "department": "jewellery",
+      "subcategory": "bangles",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 14500,
+      "mrp": 16000,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated brass"
+        },
+        {
+          "label": "Finish",
+          "value": "Red meenakari enamel"
+        },
+        {
+          "label": "Pieces",
+          "value": "6 bangles"
+        },
+        {
+          "label": "Sizes",
+          "value": "2.4, 2.6, 2.8"
+        }
+      ]
+    },
+    {
+      "id": "prod-noor-maang-tikka",
+      "slug": "noor-polki-maang-tikka",
+      "sku": "AC-J-504",
+      "name": "Noor Polki Maang Tikka",
+      "designer": "Kundan & Co. Jewels",
+      "gender": "WOMEN",
+      "category": "Maang Tikka",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Engagement",
+        "Nikah"
+      ],
+      "description": "A round polki maang tikka with a single emerald drop on a fine pearl chain.",
+      "craftNotes": "Lightweight by design so it sits comfortably through a long ceremony.",
+      "fabric": "Gold-plated brass, polki, emerald-tone drop, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 1500,
+      "rentalPrice5Day": 1900,
+      "rentalPrice7Day": 2400,
+      "retailValue": 9900,
+      "securityDeposit": 4000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/jewellery-polki-maang-tikka.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Maang tikka",
+        "Velvet pouch"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 2,
+          "saleQty": 3
+        }
+      ],
+      "rating": 4.9,
+      "reviewsCount": 18,
+      "createdAt": "2026-12-23T10:00:00.000Z",
+      "vendorId": "v-kundan-co",
+      "department": "jewellery",
+      "subcategory": "maang-tikka",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 8900,
+      "mrp": 9900,
+      "audience": [
+        "BRIDE"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated brass"
+        },
+        {
+          "label": "Stones",
+          "value": "Polki, emerald-tone drop"
+        },
+        {
+          "label": "Chain",
+          "value": "Pearl, 18 cm with hook"
+        }
+      ]
+    },
+    {
+      "id": "prod-mayil-pendant-necklace",
+      "slug": "mayil-temple-pendant-necklace",
+      "sku": "AC-J-505",
+      "name": "Mayil Temple Pendant Necklace",
+      "designer": "Thanjavur Temple Jewels",
+      "gender": "WOMEN",
+      "category": "Necklaces",
+      "collectionTag": "The Wedding Guest",
+      "occasions": [
+        "Wedding",
+        "Reception",
+        "Engagement"
+      ],
+      "description": "A temple choker with a peacock (mayil) pendant in ruby and green stones, framed by long pearl strands.",
+      "craftNotes": "The peacock motif is cast in the Nagas style and finished by hand.",
+      "fabric": "Gold-plated silver alloy, ruby- and emerald-tone stones, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 2800,
+      "rentalPrice5Day": 3600,
+      "rentalPrice7Day": 4400,
+      "retailValue": 24000,
+      "securityDeposit": 9000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/jewellery-mayil-pendant-necklace.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Choker with peacock pendant",
+        "Long pearl strands",
+        "Velvet case"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 2,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.9,
+      "reviewsCount": 27,
+      "createdAt": "2026-12-24T10:00:00.000Z",
+      "vendorId": "v-thanjavur-temple",
+      "department": "jewellery",
+      "subcategory": "necklaces",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 21500,
+      "mrp": 24000,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated silver alloy"
+        },
+        {
+          "label": "Stones",
+          "value": "Ruby- and emerald-tone"
+        },
+        {
+          "label": "Closure",
+          "value": "Adjustable silk dori"
+        }
+      ]
+    },
+    {
+      "id": "prod-thilaka-nethi-chutti",
+      "slug": "thilaka-nethi-chutti",
+      "sku": "AC-J-506",
+      "name": "Thilaka Nethi Chutti",
+      "designer": "Thanjavur Temple Jewels",
+      "gender": "WOMEN",
+      "category": "Nathichutti",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Engagement"
+      ],
+      "description": "A South Indian bridal nethi chutti with a ruby centre pendant and pearl side chains, with matching sun and moon ornaments.",
+      "craftNotes": "Rented as a set so the sun, moon and centre chain match exactly.",
+      "fabric": "Gold-plated silver alloy, ruby-tone stones, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 1800,
+      "rentalPrice5Day": 2300,
+      "rentalPrice7Day": 2900,
+      "retailValue": 18000,
+      "securityDeposit": 5000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/jewellery-nethi-chutti.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Nethi chutti",
+        "Surya and chandra side ornaments",
+        "Velvet case"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 3,
+          "saleQty": 0
+        }
+      ],
+      "rating": 5,
+      "reviewsCount": 12,
+      "createdAt": "2026-12-25T10:00:00.000Z",
+      "vendorId": "v-thanjavur-temple",
+      "department": "jewellery",
+      "subcategory": "nathichutti",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated silver alloy"
+        },
+        {
+          "label": "Pieces",
+          "value": "3 (chutti, sun, moon)"
+        },
+        {
+          "label": "Fastening",
+          "value": "Hair hooks"
+        }
+      ]
+    },
+    {
+      "id": "prod-kalyani-bridal-set",
+      "slug": "kalyani-temple-bridal-set",
+      "sku": "AC-J-507",
+      "name": "Kalyani Temple Bridal Set",
+      "designer": "Thanjavur Temple Jewels",
+      "gender": "WOMEN",
+      "category": "Bridal Jewellery Sets",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Reception"
+      ],
+      "description": "The complete South Indian bridal set: long haram, choker, jhumkas and vanki armlet in ruby and emerald.",
+      "craftNotes": "Every piece is checked and polished between brides by the atelier.",
+      "fabric": "Gold-plated silver alloy, ruby- and emerald-tone stones",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 9500,
+      "rentalPrice5Day": 12400,
+      "rentalPrice7Day": 15200,
+      "retailValue": 98000,
+      "securityDeposit": 35000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/jewellery-temple-bridal-set.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Long haram",
+        "Choker",
+        "Jhumkas",
+        "Vanki armlet",
+        "Carved wooden case"
+      ],
+      "sizes": [
+        {
+          "size": "Free Size",
+          "stockQty": 2,
+          "saleQty": 0
+        }
+      ],
+      "rating": 5,
+      "reviewsCount": 9,
+      "createdAt": "2026-12-26T10:00:00.000Z",
+      "vendorId": "v-thanjavur-temple",
+      "department": "jewellery",
+      "subcategory": "bridal-sets",
+      "modes": [
+        "RENT"
+      ],
+      "audience": [
+        "BRIDE"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated silver alloy"
+        },
+        {
+          "label": "Pieces",
+          "value": "4"
+        },
+        {
+          "label": "Haram length",
+          "value": "Approx. 76 cm"
+        }
+      ]
+    },
+    {
+      "id": "prod-zehra-box-clutch",
+      "slug": "zehra-zardozi-box-clutch",
+      "sku": "AC-A-508",
+      "name": "Zehra Zardozi Box Clutch",
+      "designer": "Zari Lane Accessories",
+      "gender": "WOMEN",
+      "category": "Clutches",
+      "collectionTag": "The Wedding Guest",
+      "occasions": [
+        "Reception",
+        "Sangeet",
+        "Wedding",
+        "Special Celebrations"
+      ],
+      "description": "A structured box clutch in champagne silk, dense zardozi on one side and burgundy velvet on the other.",
+      "craftNotes": "Hand-embroidered with gold zari and sequins over two weeks.",
+      "fabric": "Silk, velvet, zardozi embroidery, metal frame",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Champagne Gold",
+      "colorHex": "#D8BF8F",
+      "rentalPrice3Day": 0,
+      "rentalPrice5Day": 0,
+      "rentalPrice7Day": 0,
+      "retailValue": 6200,
+      "securityDeposit": 0,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/accessory-zardozi-box-clutch.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Clutch",
+        "Detachable chain strap",
+        "Dust bag"
+      ],
+      "sizes": [
+        {
+          "size": "One Size",
+          "stockQty": 0,
+          "saleQty": 8
+        }
+      ],
+      "rating": 4.7,
+      "reviewsCount": 38,
+      "createdAt": "2026-12-27T10:00:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "clutches",
+      "modes": [
+        "BUY"
+      ],
+      "purchasePrice": 5400,
+      "mrp": 6200,
+      "audience": [
+        "GUEST",
+        "BRIDE"
+      ],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Silk and velvet"
+        },
+        {
+          "label": "Size",
+          "value": "20 × 12 × 5 cm"
+        },
+        {
+          "label": "Strap",
+          "value": "Detachable chain"
+        }
+      ]
+    },
+    {
+      "id": "prod-gulabo-potli",
+      "slug": "gulabo-velvet-potli",
+      "sku": "AC-A-509",
+      "name": "Gulabo Velvet Potli",
+      "designer": "Zari Lane Accessories",
+      "gender": "WOMEN",
+      "category": "Handbags",
+      "collectionTag": "The Celebration Edit",
+      "occasions": [
+        "Wedding",
+        "Mehendi",
+        "Sangeet",
+        "Haldi"
+      ],
+      "description": "A burgundy velvet potli with gold zardozi flowers, tassel drawstrings and a pearl handle.",
+      "craftNotes": "Embroidered by hand in Hyderabad; the pearl handle is strung to order.",
+      "fabric": "Velvet, zardozi embroidery, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Deep Burgundy",
+      "colorHex": "#5A1E2E",
+      "rentalPrice3Day": 900,
+      "rentalPrice5Day": 1200,
+      "rentalPrice7Day": 1500,
+      "retailValue": 4500,
+      "securityDeposit": 2000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/accessory-velvet-potli.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Potli bag",
+        "Dust bag"
+      ],
+      "sizes": [
+        {
+          "size": "One Size",
+          "stockQty": 3,
+          "saleQty": 10
+        }
+      ],
+      "rating": 4.8,
+      "reviewsCount": 52,
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "handbags",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 3900,
+      "mrp": 4500,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Velvet"
+        },
+        {
+          "label": "Size",
+          "value": "22 × 18 cm"
+        },
+        {
+          "label": "Closure",
+          "value": "Drawstring"
+        }
+      ]
+    },
+    {
+      "id": "prod-taara-cocktail-ring",
+      "slug": "taara-polki-cocktail-ring",
+      "sku": "AC-J-510",
+      "name": "Taara Polki Cocktail Ring",
+      "designer": "Kundan & Co. Jewels",
+      "gender": "WOMEN",
+      "category": "Rings",
+      "collectionTag": "The Wedding Guest",
+      "occasions": [
+        "Reception",
+        "Sangeet",
+        "Engagement",
+        "Birthday"
+      ],
+      "description": "A statement cocktail ring with a polki cluster, a ruby accent and a halo of pearls.",
+      "craftNotes": "Open-backed setting lets the polki catch the light.",
+      "fabric": "Gold-plated brass, polki, ruby-tone stone, shell pearls",
+      "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 0,
+      "rentalPrice5Day": 0,
+      "rentalPrice7Day": 0,
+      "retailValue": 4800,
+      "securityDeposit": 0,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/jewellery-polki-cocktail-ring.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Ring",
+        "Ring box"
+      ],
+      "sizes": [
+        {
+          "size": "12",
+          "stockQty": 0,
+          "saleQty": 3
+        },
+        {
+          "size": "14",
+          "stockQty": 0,
+          "saleQty": 4
+        },
+        {
+          "size": "16",
+          "stockQty": 0,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.7,
+      "reviewsCount": 29,
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "vendorId": "v-kundan-co",
+      "department": "jewellery",
+      "subcategory": "rings",
+      "modes": [
+        "BUY"
+      ],
+      "purchasePrice": 4200,
+      "mrp": 4800,
+      "audience": [
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Metal",
+          "value": "Gold-plated brass"
+        },
+        {
+          "label": "Stones",
+          "value": "Polki, ruby-tone accent"
+        },
+        {
+          "label": "Ring sizes",
+          "value": "12, 14, 16 (Indian)"
+        }
+      ]
     }
   ],
   "bookings": [
@@ -1051,5 +1957,242 @@
       "createdAt": "2026-12-01T08:00:00Z"
     }
   ],
-  "contacts": []
+  "contacts": [],
+  "vendors": [
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-amazecloset-atelier",
+      "slug": "amazecloset-couture-atelier",
+      "name": "AmazeCloset Couture Atelier",
+      "businessType": "House Atelier",
+      "city": "Chennai",
+      "description": "AmazeCloset's own couture archive: bridal lehengas and celebration wear, inspected and finished in-house.",
+      "dispatchDays": 2,
+      "returnPolicy": "Rentals are collected after your event. Purchases can be exchanged within 7 days if unworn."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-house-of-mewar",
+      "slug": "house-of-mewar-heritage",
+      "name": "House of Mewar Heritage",
+      "businessType": "Menswear Label",
+      "city": "Udaipur",
+      "description": "Raw silk sherwanis, Jodhpuris and kurta sets cut in the Rajputana tradition.",
+      "dispatchDays": 3,
+      "returnPolicy": "Purchases can be exchanged within 7 days if unworn with tags attached."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-varanasi-loom",
+      "slug": "varanasi-loom-collective",
+      "name": "Varanasi Loom Collective",
+      "businessType": "Handloom Collective",
+      "city": "Varanasi",
+      "description": "Handwoven Banarasi silk sarees from master weavers on the ghats of Varanasi.",
+      "dispatchDays": 4,
+      "returnPolicy": "Handwoven pieces can be exchanged within 7 days if unworn."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-maison-deva",
+      "slug": "maison-deva-studio",
+      "name": "Maison Deva Studio",
+      "businessType": "Designer Studio",
+      "city": "New Delhi",
+      "description": "Sculpted couture gowns and contemporary Indo-Western drapes for receptions and sangeets.",
+      "dispatchDays": 3,
+      "returnPolicy": "Purchases can be exchanged within 7 days if unworn."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-sartorial-noir",
+      "slug": "sartorial-noir-mumbai",
+      "name": "Sartorial Noir Mumbai",
+      "businessType": "Menswear Label",
+      "city": "Mumbai",
+      "description": "Velvet tuxedos and midnight bandhgalas for black-tie receptions.",
+      "dispatchDays": 3,
+      "returnPolicy": "Purchases can be exchanged within 7 days if unworn."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-kundan-co",
+      "slug": "kundan-and-co-jewels",
+      "name": "Kundan & Co. Jewels",
+      "businessType": "Jewellery House",
+      "city": "Jaipur",
+      "description": "Kundan, polki and meenakari pieces handset by karigars in Jaipur's Johari Bazaar.",
+      "dispatchDays": 3,
+      "returnPolicy": "Jewellery purchases can be returned within 7 days in original packaging."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-thanjavur-temple",
+      "slug": "thanjavur-temple-jewels",
+      "name": "Thanjavur Temple Jewels",
+      "businessType": "Temple Jewellery Atelier",
+      "city": "Chennai",
+      "description": "South Indian temple jewellery for brides: harams, nethi chuttis and complete bridal sets.",
+      "dispatchDays": 2,
+      "returnPolicy": "Jewellery purchases can be returned within 7 days in original packaging."
+    },
+    {
+      "status": "APPROVED",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-zari-lane",
+      "slug": "zari-lane-accessories",
+      "name": "Zari Lane Accessories",
+      "businessType": "Accessories Label",
+      "city": "Hyderabad",
+      "description": "Zardozi clutches and velvet potlis embroidered in the workshops of old Hyderabad.",
+      "dispatchDays": 2,
+      "returnPolicy": "Accessories can be returned within 7 days if unused."
+    },
+    {
+      "status": "PENDING",
+      "createdAt": "2026-12-28T09:00:00.000Z",
+      "id": "v-kanchi-silk",
+      "slug": "kanchi-silk-house",
+      "name": "Kanchi Silk House",
+      "businessType": "Saree Boutique",
+      "city": "Kanchipuram",
+      "description": "Applied to list Kanchipuram silk sarees. Awaiting approval.",
+      "dispatchDays": 4,
+      "returnPolicy": "To be confirmed on approval."
+    }
+  ],
+  "categories": [
+    {
+      "slug": "women",
+      "name": "Womenswear",
+      "description": "Bridal lehengas, heirloom sarees, couture gowns and celebration Anarkalis from India's finest ateliers.",
+      "image": "/images/bridal-burgundy-lehenga.jpg",
+      "order": 1,
+      "subcategories": [
+        {
+          "slug": "bridal-lehengas",
+          "name": "Bridal Lehengas"
+        },
+        {
+          "slug": "sarees",
+          "name": "Sarees"
+        },
+        {
+          "slug": "gowns",
+          "name": "Gowns"
+        },
+        {
+          "slug": "anarkalis",
+          "name": "Anarkalis"
+        },
+        {
+          "slug": "party-wear",
+          "name": "Party Wear"
+        },
+        {
+          "slug": "ethnic-wear",
+          "name": "Ethnic Wear"
+        }
+      ]
+    },
+    {
+      "slug": "men",
+      "name": "Menswear",
+      "description": "Raw silk sherwanis, royal Jodhpuris, velvet bandhgalas and kurta sets tailored for every ceremony.",
+      "image": "/images/groom-ivory-sherwani.jpg",
+      "order": 2,
+      "subcategories": [
+        {
+          "slug": "sherwanis",
+          "name": "Sherwanis"
+        },
+        {
+          "slug": "indo-western",
+          "name": "Indo-Western"
+        },
+        {
+          "slug": "kurta-sets",
+          "name": "Kurta Sets"
+        },
+        {
+          "slug": "wedding-wear",
+          "name": "Wedding Wear"
+        },
+        {
+          "slug": "formal-ethnic-wear",
+          "name": "Formal Ethnic Wear"
+        }
+      ]
+    },
+    {
+      "slug": "jewellery",
+      "name": "Jewellery",
+      "description": "Kundan, polki and South Indian temple jewellery to rent for the day or keep for a lifetime.",
+      "image": "/images/jewellery-kundan-choker.jpg",
+      "order": 3,
+      "subcategories": [
+        {
+          "slug": "necklaces",
+          "name": "Necklaces"
+        },
+        {
+          "slug": "earrings",
+          "name": "Earrings"
+        },
+        {
+          "slug": "bangles",
+          "name": "Bangles"
+        },
+        {
+          "slug": "rings",
+          "name": "Rings"
+        },
+        {
+          "slug": "maang-tikka",
+          "name": "Maang Tikka"
+        },
+        {
+          "slug": "nathichutti",
+          "name": "Nathichutti"
+        },
+        {
+          "slug": "bridal-sets",
+          "name": "Bridal Jewellery Sets"
+        }
+      ]
+    },
+    {
+      "slug": "accessories",
+      "name": "Accessories",
+      "description": "Zardozi clutches, velvet potlis and finishing pieces that complete the look.",
+      "image": "/images/accessory-zardozi-box-clutch.jpg",
+      "order": 4,
+      "subcategories": [
+        {
+          "slug": "handbags",
+          "name": "Handbags"
+        },
+        {
+          "slug": "clutches",
+          "name": "Clutches"
+        },
+        {
+          "slug": "fashion-accessories",
+          "name": "Fashion Accessories"
+        },
+        {
+          "slug": "occasion-accessories",
+          "name": "Other Occasion Accessories"
+        }
+      ]
+    }
+  ],
+  "marketplaceSeeded": true
 }

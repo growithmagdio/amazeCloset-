@@ -66,6 +66,8 @@ export function CatalogClient({
     const fetchFiltered = async () => {
       setLoading(true);
       const params = new URLSearchParams();
+      // The original collection pages show outfits only; jewellery lives in /shop
+      params.set("department", "apparel");
       if (gender !== "ALL") params.set("gender", gender);
       if (category !== "ALL") params.set("category", category);
       if (occasion !== "ALL") params.set("occasion", occasion);

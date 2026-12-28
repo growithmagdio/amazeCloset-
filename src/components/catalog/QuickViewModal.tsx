@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Heart, ShieldCheck, X } from "lucide-react";
-import { Product } from "@/lib/types";
+import { ListingMode, Product } from "@/lib/types";
+import { canBuy, canRent, discountPercent } from "@/lib/marketplace";
 import { formatINR, getMinSelectableEventDate } from "@/lib/format";
 import { useApp } from "@/components/providers/AppProvider";
 
@@ -17,7 +18,21 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const { addToCart, toggleWishlist, isWishlisted } = useApp();
 
-  const size = selectedSize || product?.sizes[0]?.size || "M";
+  const [modePick, setModePick] = useState<{ id: string; mode: ListingMode } | null>(null);
+
+  const rentable = product ? canRent(product) : true;
+  const buyable = product ? canBuy(product) : false;
+  const mode: ListingMode =
+    product && modePick?.id === product.id ? modePick.mode : rentable ? "RENT" : "BUY";
+  const sizeOptions = product
+    ? product.sizes.filter((s) => (mode === "BUY" ? (s.saleQty ?? 0) > 0 : true))
+    : [];
+  const size =
+    sizeOptions.find((s) => s.size === selectedSize)?.size ||
+    sizeOptions[0]?.size ||
+    product?.sizes[0]?.size ||
+    "M";
+  const discount = product ? discountPercent(product) : 0;
 
   return (
     <AnimatePresence>
@@ -65,6 +80,40 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   {product.designer}
                 </p>
 
+                {rentable && buyable && (
+                  <div className="grid grid-cols-2 border border-[#100D0D]/20" role="tablist" aria-label="Rent or buy">
+                    {(["RENT", "BUY"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        role="tab"
+                        aria-selected={mode === m}
+                        onClick={() => setModePick({ id: product.id, mode: m })}
+                        className={`py-2.5 text-[0.62rem] uppercase tracking-[0.24em] transition-colors cursor-pointer ${
+                          mode === m ? "bg-[#100D0D] text-[#F6F0E8]" : "text-[#100D0D] hover:bg-[#100D0D]/5"
+                        }`}
+                      >
+                        {m === "RENT" ? "Rent" : "Buy"}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {mode === "BUY" ? (
+                  <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
+                    <span className="font-editorial text-3xl text-[#100D0D]">
+                      {formatINR(product.purchasePrice ?? 0)}
+                    </span>
+                    {discount > 0 && (
+                      <span className="text-xs text-[#635B55] line-through">
+                        {formatINR(product.mrp ?? 0)}
+                      </span>
+                    )}
+                    <span className="ml-auto text-xs text-[#431A28]">
+                      {discount > 0 ? `${discount}% off` : "To keep"}
+                    </span>
+                  </div>
+                ) : (
                 <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
                   <span className="font-editorial text-3xl text-[#100D0D]">
                     {formatINR(product.rentalPrice3Day)}
@@ -74,6 +123,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                     Deposit: {formatINR(product.securityDeposit)}
                   </span>
                 </div>
+                )}
 
                 <p className="text-sm leading-relaxed text-[#423C38] font-light">
                   {product.description}
@@ -84,7 +134,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                     Select Size
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {product.sizes.map((s) => (
+                    {sizeOptions.map((s) => (
                       <button
                         key={s.size}
                         type="button"
@@ -106,8 +156,30 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                 <div className="flex gap-2.5">
                   <button
                     type="button"
+                    disabled={sizeOptions.length === 0}
                     onClick={() => {
+                      if (mode === "BUY") {
+                        addToCart({
+                          mode: "BUY",
+                          productId: product.id,
+                          slug: product.slug,
+                          name: product.name,
+                          designer: product.designer,
+                          image: product.images[0],
+                          category: product.category,
+                          size,
+                          eventDate: "",
+                          durationDays: 3,
+                          rentalPrice: 0,
+                          securityDeposit: 0,
+                          quantity: 1,
+                          purchasePrice: product.purchasePrice,
+                        });
+                        onClose();
+                        return;
+                      }
                       addToCart({
+                        mode: "RENT",
                         productId: product.id,
                         slug: product.slug,
                         name: product.name,
@@ -122,9 +194,9 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                       });
                       onClose();
                     }}
-                    className="flex-1 bg-[#100D0D] py-3.5 text-[0.68rem] uppercase tracking-[0.24em] text-[#F6F0E8] hover:bg-[#431A28] transition-colors cursor-pointer"
+                    className="flex-1 bg-[#100D0D] py-3.5 text-[0.68rem] uppercase tracking-[0.24em] text-[#F6F0E8] hover:bg-[#431A28] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    Add to Rental Bag
+                    {mode === "BUY" ? "Add to Bag" : "Add to Rental Bag"}
                   </button>
                   <button
                     type="button"
@@ -141,17 +213,19 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                 </div>
 
                 <Link
-                  href={`/products/${product.slug}`}
+                  href={`/products/${product.slug}${mode === "BUY" && rentable ? "?mode=buy" : ""}`}
                   onClick={onClose}
                   className="flex items-center justify-center gap-2 border border-[#100D0D]/25 py-3 text-[0.66rem] uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] hover:border-[#C6A36A] transition-colors"
                 >
-                  Check Event Date &amp; Full Details
+                  {mode === "BUY" ? "View Full Details" : "Check Event Date & Full Details"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
 
                 <p className="flex items-center justify-center gap-2 text-[0.68rem] text-[#635B55] pt-1">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#431A28]" />
-                  Professional cleaning &amp; safe alterations included
+                  {mode === "BUY"
+                    ? "Ships directly from the listing partner"
+                    : "Professional cleaning & safe alterations included"}
                 </p>
               </div>
             </div>

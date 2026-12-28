@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { OCCASIONS } from "@/lib/constants";
 import { readDb } from "@/lib/db/store";
+import { apparelOnly } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export default function OccasionCollectionsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
           {OCCASIONS.map((occ, idx) => {
-            const count = db.products.filter((p) => p.occasions.includes(occ)).length;
+            const count = apparelOnly(db.products).filter((p) => p.occasions.includes(occ)).length;
             return (
               <Link
                 key={occ}

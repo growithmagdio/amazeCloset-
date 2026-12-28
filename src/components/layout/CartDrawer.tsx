@@ -3,15 +3,19 @@
 import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Calendar, ShoppingBag, Trash2, X } from "lucide-react";
+import { ArrowRight, Calendar, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatINR, formatReadableDate } from "@/lib/format";
+import { bookingHref, cartTotals, isBuyItem, lineTotal } from "@/lib/cart";
 
 export function CartDrawer() {
-  const { cart, isCartOpen, closeCart, removeFromCart } = useApp();
+  const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity } = useApp();
 
-  const subtotal = cart.reduce((sum, item) => sum + item.rentalPrice, 0);
-  const deposits = cart.reduce((sum, item) => sum + item.securityDeposit, 0);
+  const totals = cartTotals(cart);
+  const subtotal = totals.rentalSubtotal;
+  const deposits = totals.deposits;
+  const hasPurchases = totals.purchases.length > 0;
+  const firstRental = totals.rentals[0];
 
   return (
     <AnimatePresence>
@@ -37,7 +41,7 @@ export function CartDrawer() {
           >
             <div className="flex items-center justify-between border-b border-[#F6F0E8]/10 px-6 py-5">
               <div>
-                <p className="eyebrow text-[#C6A36A]">Rental Wardrobe</p>
+                <p className="eyebrow text-[#C6A36A]">{hasPurchases ? "Your Bag" : "Rental Wardrobe"}</p>
                 <h2 className="font-editorial text-2xl mt-0.5">
                   Your Selected Looks ({cart.length})
                 </h2>
@@ -74,7 +78,7 @@ export function CartDrawer() {
               ) : (
                 cart.map((item) => (
                   <div
-                    key={`${item.productId}-${item.size}-${item.eventDate}`}
+                    key={`${item.mode ?? "RENT"}-${item.productId}-${item.size}-${item.eventDate}`}
                     className="flex gap-4 border-b border-[#F6F0E8]/10 pb-5"
                   >
                     <Link
@@ -102,7 +106,7 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              removeFromCart(item.productId, item.size, item.eventDate)
+                              removeFromCart(item.productId, item.size, item.eventDate, item.mode)
                             }
                             aria-label="Remove item"
                             className="text-[#BFB5A7] hover:text-red-300 transition-colors cursor-pointer"
@@ -110,15 +114,47 @@ export function CartDrawer() {
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
-                          Size {item.size} • {item.durationDays} Days
-                        </p>
-                        <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7] mt-1.5">
-                          <Calendar className="h-3 w-3 text-[#C6A36A]" />
-                          Event: {formatReadableDate(item.eventDate)}
-                        </p>
+                        {isBuyItem(item) ? (
+                          <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
+                            Buy • Size {item.size}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
+                              Size {item.size} • {item.durationDays} Days
+                            </p>
+                            <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7] mt-1.5">
+                              <Calendar className="h-3 w-3 text-[#C6A36A]" />
+                              Event: {formatReadableDate(item.eventDate)}
+                            </p>
+                          </>
+                        )}
                       </div>
 
+                      {isBuyItem(item) ? (
+                        <div className="flex items-center justify-between pt-2 text-xs">
+                          <div className="flex items-center border border-[#F6F0E8]/20">
+                            <button
+                              type="button"
+                              aria-label="Decrease quantity"
+                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) - 1)}
+                              className="flex h-8 w-8 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="font-numeral w-6 text-center text-[#F6F0E8]">{item.quantity ?? 1}</span>
+                            <button
+                              type="button"
+                              aria-label="Increase quantity"
+                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) + 1)}
+                              className="flex h-8 w-8 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                          <span className="text-[#F6F0E8] font-medium">{formatINR(lineTotal(item))}</span>
+                        </div>
+                      ) : (
                       <div className="flex items-baseline justify-between pt-2 text-xs">
                         <span className="text-[#F6F0E8] font-medium">
                           {formatINR(item.rentalPrice)}
@@ -127,6 +163,7 @@ export function CartDrawer() {
                           +{formatINR(item.securityDeposit)} deposit
                         </span>
                       </div>
+                      )}
                     </div>
                   </div>
                 ))
@@ -136,21 +173,31 @@ export function CartDrawer() {
             {cart.length > 0 && (
               <div className="border-t border-[#C6A36A]/25 bg-[#171313] px-6 py-6 space-y-4">
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between text-[#BFB5A7]">
-                    <span>Rental Fee Subtotal</span>
-                    <span className="text-[#F6F0E8]">{formatINR(subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between text-[#BFB5A7]">
-                    <span>Refundable Security Deposit</span>
-                    <span className="text-[#F6F0E8]">{formatINR(deposits)}</span>
-                  </div>
+                  {firstRental && (
+                    <>
+                      <div className="flex justify-between text-[#BFB5A7]">
+                        <span>Rental Fee Subtotal</span>
+                        <span className="text-[#F6F0E8]">{formatINR(subtotal)}</span>
+                      </div>
+                      <div className="flex justify-between text-[#BFB5A7]">
+                        <span>Refundable Security Deposit</span>
+                        <span className="text-[#F6F0E8]">{formatINR(deposits)}</span>
+                      </div>
+                    </>
+                  )}
+                  {hasPurchases && (
+                    <div className="flex justify-between text-[#BFB5A7]">
+                      <span>Purchases Subtotal</span>
+                      <span className="text-[#F6F0E8]">{formatINR(totals.purchaseSubtotal)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-[#F6F0E8]/10 pt-3 text-sm font-medium">
                     <span className="font-editorial text-lg">Estimated Total</span>
-                    <span className="text-[#C6A36A]">{formatINR(subtotal + deposits)}</span>
+                    <span className="text-[#C6A36A]">{formatINR(totals.total)}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className={firstRental ? "grid grid-cols-2 gap-3" : "grid grid-cols-1"}>
                   <Link
                     href="/cart"
                     onClick={closeCart}
@@ -158,14 +205,16 @@ export function CartDrawer() {
                   >
                     View Bag
                   </Link>
+                  {firstRental && (
                   <Link
-                    href={`/booking?product=${encodeURIComponent(cart[0].slug)}&size=${encodeURIComponent(cart[0].size)}&date=${encodeURIComponent(cart[0].eventDate)}&duration=${cart[0].durationDays}`}
+                    href={bookingHref(firstRental)}
                     onClick={closeCart}
                     className="flex items-center justify-center gap-2 bg-[#C6A36A] py-3 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#DEC292] transition-colors"
                   >
                     Book Now
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
+                  )}
                 </div>
               </div>
             )}

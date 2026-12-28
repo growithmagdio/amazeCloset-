@@ -1,5 +1,6 @@
 import React from "react";
 import { readDb } from "@/lib/db/store";
+import { canRent } from "@/lib/marketplace";
 import { BookingWizard } from "@/components/booking/BookingWizard";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function BookingPage({
 
   return (
     <BookingWizard
-      products={db.products}
+      products={db.products.filter(canRent)}
       initialSlug={params.product}
       initialSize={params.size}
       initialDate={params.date}

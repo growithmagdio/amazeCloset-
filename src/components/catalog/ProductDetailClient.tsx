@@ -10,46 +10,75 @@ import {
   Calendar,
   CheckCircle2,
   Heart,
+  Minus,
+  Plus,
   Ruler,
   ShieldCheck,
   Sparkles,
+  Store,
   Truck,
 } from "lucide-react";
-import { Product, RentalDuration } from "@/lib/types";
+import { ListingMode, Product, RentalDuration, Vendor } from "@/lib/types";
 import {
+  addDays,
   computeRentalWindow,
   formatINR,
   formatReadableDate,
   getMinSelectableEventDate,
   getRentalPrice,
+  toIsoDate,
 } from "@/lib/format";
+import {
+  APPAREL_DEPARTMENTS,
+  canBuy,
+  canRent,
+  departmentOf,
+  discountPercent,
+} from "@/lib/marketplace";
 import { useApp } from "@/components/providers/AppProvider";
 import { ProductCard } from "./ProductCard";
-
-interface UnavailableRange {
-  size: string;
-  startDate: string;
-  endDate: string;
-  reason?: string;
-  type: "booking" | "block";
-}
+import { AvailabilityCalendar, UnavailableRange } from "./AvailabilityCalendar";
 
 interface ProductDetailClientProps {
   product: Product;
   similar: Product[];
   unavailableRanges: UnavailableRange[];
+  /** Listing partner */
+  vendor?: Vendor;
+  moreFromVendor?: Product[];
+  vendorsById?: Record<string, Vendor>;
+  /** Shop / Department / Sub-category trail */
+  crumbs?: { label: string; href: string }[];
+  /** From ?mode=buy */
+  initialMode?: ListingMode;
 }
 
 export function ProductDetailClient({
   product,
   similar,
   unavailableRanges,
+  vendor,
+  moreFromVendor = [],
+  vendorsById = {},
+  crumbs,
+  initialMode,
 }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart, toggleWishlist, isWishlisted } = useApp();
 
+  const rentable = canRent(product);
+  const buyable = canBuy(product);
+  const isApparel = APPAREL_DEPARTMENTS.includes(departmentOf(product));
+  const firstSaleSize = product.sizes.find((s) => (s.saleQty ?? 0) > 0)?.size;
+  const [mode, setMode] = useState<ListingMode>(
+    initialMode === "BUY" && buyable ? "BUY" : rentable ? "RENT" : "BUY"
+  );
+  const [quantity, setQuantity] = useState(1);
+
   const [activeImage, setActiveImage] = useState(0);
-  const [size, setSize] = useState(product.sizes[0]?.size ?? "M");
+  const [size, setSize] = useState(
+    (mode === "BUY" ? firstSaleSize : undefined) ?? product.sizes[0]?.size ?? "M"
+  );
   const [duration, setDuration] = useState<RentalDuration>(3);
   const [eventDate, setEventDate] = useState(
     getMinSelectableEventDate(product.deliveryLeadDays + 7)
@@ -68,9 +97,44 @@ export function ProductDetailClient({
   const windowDates = computeRentalWindow(eventDate, duration);
   const saved = isWishlisted(product.id);
   const activeSizeMeta = product.sizes.find((s) => s.size === size);
+  const saleQty = activeSizeMeta?.saleQty ?? 0;
+  const discount = discountPercent(product);
+  const today = toIsoDate(new Date());
+  const dispatchDays = vendor?.dispatchDays ?? 3;
+  const deliveryFrom = addDays(today, dispatchDays + 2);
+  const deliveryTo = addDays(today, dispatchDays + 6);
+
+  const switchMode = (next: ListingMode) => {
+    setMode(next);
+    setQuantity(1);
+    if (next === "BUY" && saleQty <= 0 && firstSaleSize) setSize(firstSaleSize);
+  };
+
+  const addPurchase = (goToBag = false) => {
+    if (saleQty <= 0) return;
+    addToCart({
+      mode: "BUY",
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      designer: product.designer,
+      image: product.images[0],
+      category: product.category,
+      size,
+      eventDate: "",
+      durationDays: 3,
+      rentalPrice: 0,
+      securityDeposit: 0,
+      quantity: Math.min(quantity, saleQty),
+      maxQuantity: saleQty,
+      purchasePrice: product.purchasePrice,
+      vendorName: vendor?.name,
+    });
+    if (goToBag) router.push("/cart");
+  };
 
   useEffect(() => {
-    if (!eventDate || !size) return;
+    if (mode !== "RENT" || !eventDate || !size) return;
     let cancelled = false;
     const check = async () => {
       setAvailability((prev) => ({ ...prev, checking: true }));
@@ -95,7 +159,7 @@ export function ProductDetailClient({
     return () => {
       cancelled = true;
     };
-  }, [product.id, size, eventDate, duration]);
+  }, [product.id, size, eventDate, duration, mode]);
 
   const handleReserve = () => {
     if (!availability.available) return;
@@ -108,13 +172,31 @@ export function ProductDetailClient({
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8] pt-24 pb-24">
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] py-6">
-          <Link href="/collections" className="inline-flex items-center gap-1.5 hover:text-[#C6A36A]">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Collection
-          </Link>
-          <span>/</span>
-          <span className="text-[#C6A36A]">{product.category}</span>
+        <div className="flex flex-wrap items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] py-6">
+          {crumbs && crumbs.length > 0 ? (
+            <>
+              {crumbs.map((c, i) => (
+                <React.Fragment key={c.href}>
+                  {i > 0 && <span>/</span>}
+                  <Link href={c.href} className="inline-flex items-center gap-1.5 hover:text-[#C6A36A]">
+                    {i === 0 && <ArrowLeft className="h-3.5 w-3.5" />}
+                    {c.label}
+                  </Link>
+                </React.Fragment>
+              ))}
+              <span>/</span>
+              <span className="text-[#C6A36A]">{product.name}</span>
+            </>
+          ) : (
+            <>
+              <Link href="/collections" className="inline-flex items-center gap-1.5 hover:text-[#C6A36A]">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Collection
+              </Link>
+              <span>/</span>
+              <span className="text-[#C6A36A]">{product.category}</span>
+            </>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -178,9 +260,63 @@ export function ProductDetailClient({
                 {product.name}
               </h1>
               <p className="text-xs uppercase tracking-[0.2em] text-[#BFB5A7]">
-                By {product.designer}
+                By{" "}
+                {vendor ? (
+                  <Link href={`/designers/${vendor.slug}`} className="text-[#F6F0E8] hover:text-[#C6A36A]">
+                    {product.designer}
+                  </Link>
+                ) : (
+                  product.designer
+                )}
+                {vendor && <span className="text-[#BFB5A7]/70"> · {vendor.city}</span>}
               </p>
 
+              {rentable && buyable && (
+                <div className="mt-5 grid grid-cols-2 border border-[#F6F0E8]/15" role="tablist" aria-label="Rent or buy">
+                  {(["RENT", "BUY"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === m}
+                      onClick={() => switchMode(m)}
+                      className={`py-3 text-[0.65rem] uppercase tracking-[0.26em] transition-colors cursor-pointer ${
+                        mode === m
+                          ? "bg-[#C6A36A] text-[#100D0D] font-medium"
+                          : "text-[#BFB5A7] hover:text-[#F6F0E8]"
+                      }`}
+                    >
+                      {m === "RENT" ? "Rent" : "Buy"}
+                      <span className="ml-2 font-numeral normal-case tracking-normal opacity-80">
+                        {m === "RENT"
+                          ? `from ${formatINR(product.rentalPrice3Day)}`
+                          : formatINR(product.purchasePrice ?? 0)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!rentable && buyable && (
+                <p className="pt-3 text-[0.62rem] uppercase tracking-[0.24em] text-[#DEC292]">Available to buy</p>
+              )}
+
+              {mode === "BUY" ? (
+                <>
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4">
+                    <span className="font-numeral text-[2.4rem] text-[#DEC292]">
+                      {formatINR(product.purchasePrice ?? 0)}
+                    </span>
+                    {discount > 0 && (
+                      <>
+                        <span className="text-xs text-[#BFB5A7] line-through">{formatINR(product.mrp ?? 0)}</span>
+                        <span className="text-xs uppercase tracking-[0.18em] text-[#C6A36A]">{discount}% off</span>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#BFB5A7]">Price for one piece. Yours to keep.</p>
+                </>
+              ) : (
+              <>
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4">
                 <span className="font-numeral text-[2.4rem] text-[#DEC292]">
                   {formatINR(rentalPrice)}
@@ -199,7 +335,116 @@ export function ProductDetailClient({
                 </span>{" "}
                 (returned after atelier inspection)
               </p>
+              </>
+              )}
             </div>
+
+            {mode === "BUY" ? (
+              <div className="space-y-6">
+                {/* Size (purchase stock) */}
+                <div className="space-y-2.5">
+                  <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">Select Size</p>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => {
+                      const soldOut = (s.saleQty ?? 0) <= 0;
+                      return (
+                        <button
+                          key={s.size}
+                          type="button"
+                          disabled={soldOut}
+                          onClick={() => {
+                            setSize(s.size);
+                            setQuantity(1);
+                          }}
+                          className={`min-w-12 border px-4 py-2.5 text-xs uppercase tracking-wider transition-colors ${
+                            size === s.size
+                              ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D] font-medium cursor-pointer"
+                              : soldOut
+                              ? "border-[#F6F0E8]/10 text-[#BFB5A7]/40 line-through cursor-not-allowed"
+                              : "border-[#F6F0E8]/20 text-[#F6F0E8] hover:border-[#C6A36A] cursor-pointer"
+                          }`}
+                        >
+                          {s.size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quantity + stock */}
+                <div className="flex flex-wrap items-center justify-between gap-4 border border-[#C6A36A]/25 bg-[#181414] p-5">
+                  <div className="space-y-2">
+                    <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">Quantity</p>
+                    <div className="flex items-center border border-[#F6F0E8]/20">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1}
+                        className="flex h-11 w-11 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] disabled:opacity-30 cursor-pointer"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-numeral w-10 text-center text-sm" aria-live="polite">{quantity}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => setQuantity((q) => Math.min(saleQty, q + 1))}
+                        disabled={quantity >= saleQty}
+                        className="flex h-11 w-11 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] disabled:opacity-30 cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  {saleQty > 0 ? (
+                    <p className="flex items-center gap-2 text-xs text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      In stock: <span className="font-numeral">{saleQty}</span> left in {size}
+                    </p>
+                  ) : (
+                    <p className="flex items-center gap-2 text-xs text-red-300">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      Sold out in this size
+                    </p>
+                  )}
+                </div>
+
+                {/* Delivery estimate */}
+                <div className="flex items-start gap-3 text-xs text-[#BFB5A7]">
+                  <Truck className="h-4 w-4 shrink-0 mt-0.5 text-[#C6A36A]" />
+                  <p className="leading-relaxed">
+                    Ships from {vendor?.city ?? "the partner atelier"} within{" "}
+                    <span className="font-numeral text-[#F6F0E8]">{dispatchDays}</span> working days.
+                    Estimated delivery{" "}
+                    <span className="text-[#F6F0E8]">
+                      {formatReadableDate(deliveryFrom)} – {formatReadableDate(deliveryTo)}
+                    </span>
+                    .
+                  </p>
+                </div>
+
+                <div className="space-y-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => addPurchase(false)}
+                    disabled={saleQty <= 0}
+                    className="w-full bg-[#C6A36A] py-4 text-[0.72rem] font-medium uppercase tracking-[0.26em] text-[#100D0D] hover:bg-[#DEC292] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {saleQty > 0 ? "Add to Bag" : "Sold Out"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => addPurchase(true)}
+                    disabled={saleQty <= 0}
+                    className="w-full border border-[#F6F0E8]/30 py-3.5 text-[0.68rem] uppercase tracking-[0.24em] text-[#F6F0E8] hover:border-[#C6A36A] hover:text-[#C6A36A] transition-colors disabled:opacity-40 cursor-pointer"
+                  >
+                    Buy Now
+                  </button>
+                </div>
+              </div>
+            ) : (
+            <>
 
             {/* Duration Selector */}
             <div className="space-y-2.5">
@@ -233,10 +478,12 @@ export function ProductDetailClient({
                 <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">
                   Select Size
                 </p>
-                <span className="inline-flex items-center gap-1 text-[0.65rem] text-[#BFB5A7]">
-                  <Ruler className="h-3 w-3 text-[#C6A36A]" />
-                  Safe alteration included
-                </span>
+                {isApparel && (
+                  <span className="inline-flex items-center gap-1 text-[0.65rem] text-[#BFB5A7]">
+                    <Ruler className="h-3 w-3 text-[#C6A36A]" />
+                    Safe alteration included
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((s) => (
@@ -281,6 +528,17 @@ export function ProductDetailClient({
                 <span>Window: {formatReadableDate(windowDates.rentalStartDate)}</span>
                 <span>→ {formatReadableDate(windowDates.rentalEndDate)}</span>
               </div>
+
+              <AvailabilityCalendar
+                key={`${size}-${duration}`}
+                ranges={unavailableRanges}
+                size={size}
+                stockQty={activeSizeMeta?.stockQty ?? 0}
+                duration={duration}
+                minDate={getMinSelectableEventDate(product.deliveryLeadDays)}
+                selected={eventDate}
+                onSelect={setEventDate}
+              />
 
               {availability.checking ? (
                 <p className="text-xs text-[#C6A36A] pt-1">Checking live calendar...</p>
@@ -355,6 +613,27 @@ export function ProductDetailClient({
                 Add to Rental Bag
               </button>
             </div>
+            </>
+            )}
+
+            {vendor && (
+              <Link
+                href={`/designers/${vendor.slug}`}
+                className="group flex items-center gap-4 border border-[#F6F0E8]/12 p-4 transition-colors hover:border-[#C6A36A]/50"
+              >
+                <Store className="h-5 w-5 shrink-0 text-[#C6A36A]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.6rem] uppercase tracking-[0.22em] text-[#BFB5A7]">Listed by</span>
+                  <span className="block truncate font-editorial text-xl text-[#F6F0E8] group-hover:text-[#DEC292]">
+                    {vendor.name}
+                  </span>
+                  <span className="block text-[0.68rem] text-[#BFB5A7]">
+                    {vendor.businessType} · {vendor.city}
+                  </span>
+                </span>
+                <span className="text-[0.6rem] uppercase tracking-[0.22em] text-[#C6A36A]">View all</span>
+              </Link>
+            )}
 
             {/* Editorial Info Tabs */}
             <div className="pt-4">
@@ -371,11 +650,17 @@ export function ProductDetailClient({
                     }`}
                   >
                     {tab === "details"
-                      ? "Story & Fabric"
+                      ? isApparel
+                        ? "Story & Fabric"
+                        : "Story & Details"
                       : tab === "care"
                       ? "Care & Hygiene"
                       : tab === "delivery"
-                      ? "Delivery / Pickup"
+                      ? mode === "BUY"
+                        ? "Delivery"
+                        : "Delivery / Pickup"
+                      : mode === "BUY"
+                      ? "Returns"
                       : "Rental Terms"}
                   </button>
                 ))}
@@ -387,12 +672,28 @@ export function ProductDetailClient({
                     <p>{product.description}</p>
                     <p className="text-[#DEC292]/90 italic">{product.craftNotes}</p>
                     <p className="text-xs">
-                      <span className="text-[#F6F0E8] font-medium">Fabric:</span>{" "}
+                      <span className="text-[#F6F0E8] font-medium">
+                        {isApparel ? "Fabric:" : "Materials:"}
+                      </span>{" "}
                       {product.fabric}
                     </p>
+                    {product.specifications && product.specifications.length > 0 && (
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 border-y border-[#F6F0E8]/10 py-3 text-xs">
+                        {product.specifications.map((spec) => (
+                          <React.Fragment key={spec.label}>
+                            <dt className="text-[#BFB5A7]">{spec.label}</dt>
+                            <dd className="text-[#F6F0E8]">{spec.value}</dd>
+                          </React.Fragment>
+                        ))}
+                        <dt className="text-[#BFB5A7]">Colour</dt>
+                        <dd className="text-[#F6F0E8]">{product.color}</dd>
+                        <dt className="text-[#BFB5A7]">SKU</dt>
+                        <dd className="font-numeral text-[#F6F0E8]">{product.sku}</dd>
+                      </dl>
+                    )}
                     <div>
                       <p className="text-xs text-[#F6F0E8] font-medium mb-1.5">
-                        Included in Garment Vault:
+                        {isApparel ? "Included in Garment Vault:" : "Included:"}
                       </p>
                       <ul className="space-y-1 text-xs">
                         {product.includes.map((inc) => (
@@ -419,7 +720,20 @@ export function ProductDetailClient({
                   </div>
                 )}
 
-                {activeTab === "delivery" && (
+                {activeTab === "delivery" && mode === "BUY" && (
+                  <div className="space-y-2.5">
+                    <p className="flex items-start gap-2.5">
+                      <Truck className="h-4 w-4 text-[#C6A36A] shrink-0 mt-0.5" />
+                      Packed and shipped by {vendor?.name ?? "the listing partner"} from{" "}
+                      {vendor?.city ?? "their atelier"} within {dispatchDays} working days of your order.
+                    </p>
+                    <p className="text-xs text-[#BFB5A7]">
+                      Delivery times and charges are confirmed at checkout for your pincode.
+                    </p>
+                  </div>
+                )}
+
+                {activeTab === "delivery" && mode === "RENT" && (
                   <div className="space-y-2.5">
                     <p className="flex items-start gap-2.5">
                       <Truck className="h-4 w-4 text-[#C6A36A] shrink-0 mt-0.5" />
@@ -433,7 +747,20 @@ export function ProductDetailClient({
                   </div>
                 )}
 
-                {activeTab === "terms" && (
+                {activeTab === "terms" && mode === "BUY" && (
+                  <div className="space-y-2 text-xs text-[#BFB5A7]">
+                    <p>• {vendor?.returnPolicy ?? "Returns are handled by the listing partner."}</p>
+                    <p>
+                      • Purchases are sold by the listing partner through AmazeCloset. See our{" "}
+                      <Link href="/policies/terms" className="text-[#C6A36A] underline">
+                        Terms
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                {activeTab === "terms" && mode === "RENT" && (
                   <div className="space-y-2 text-xs text-[#BFB5A7]">
                     <p>
                       • Refundable security deposit ({formatINR(product.securityDeposit)})
@@ -467,7 +794,36 @@ export function ProductDetailClient({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
               {similar.map((item, idx) => (
-                <ProductCard key={item.id} product={item} index={idx} />
+                <ProductCard
+                  key={item.id}
+                  product={item}
+                  index={idx}
+                  vendor={!isApparel && item.vendorId ? vendorsById[item.vendorId] : undefined}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {vendor && moreFromVendor.length > 0 && (
+          <section className="pt-16 pb-20 lg:pb-0 border-t border-[#C6A36A]/20">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow text-[#C6A36A] mb-2">Designer Collection</p>
+                <h2 className="font-editorial text-3xl md:text-5xl font-light">
+                  More from <span className="italic text-[#DEC292]">{vendor.name}</span>
+                </h2>
+              </div>
+              <Link
+                href={`/designers/${vendor.slug}`}
+                className="text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292]"
+              >
+                View the collection
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+              {moreFromVendor.map((item, idx) => (
+                <ProductCard key={item.id} product={item} index={idx} vendor={isApparel ? undefined : vendor} />
               ))}
             </div>
           </section>
@@ -480,10 +836,27 @@ export function ProductDetailClient({
           <p className="truncate font-editorial text-lg leading-tight text-[#F6F0E8]">
             {product.name}
           </p>
-          <p className="text-xs text-[#C6A36A]">
-            {formatINR(rentalPrice)} <span className="text-[#BFB5A7]">/ {duration}d</span>
-          </p>
+          {mode === "BUY" ? (
+            <p className="text-xs text-[#C6A36A]">
+              {formatINR((product.purchasePrice ?? 0) * quantity)}
+              {quantity > 1 && <span className="text-[#BFB5A7]"> · {quantity} pcs</span>}
+            </p>
+          ) : (
+            <p className="text-xs text-[#C6A36A]">
+              {formatINR(rentalPrice)} <span className="text-[#BFB5A7]">/ {duration}d</span>
+            </p>
+          )}
         </div>
+        {mode === "BUY" ? (
+          <button
+            type="button"
+            onClick={() => addPurchase(false)}
+            disabled={saleQty <= 0}
+            className="shrink-0 min-h-[44px] bg-[#C6A36A] px-5 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-[#100D0D] disabled:opacity-45 cursor-pointer"
+          >
+            {saleQty > 0 ? "Add to Bag" : "Sold Out"}
+          </button>
+        ) : (
         <button
           type="button"
           onClick={handleReserve}
@@ -492,6 +865,7 @@ export function ProductDetailClient({
         >
           {availability.available ? "Reserve" : "Unavailable"}
         </button>
+        )}
       </div>
     </div>
   );

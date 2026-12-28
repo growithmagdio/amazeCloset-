@@ -17,6 +17,44 @@ export type PaymentStatus = "PENDING" | "PAID" | "PARTIAL" | "REFUNDED" | "FAILE
 
 export type EnquiryStatus = "NEW" | "IN_REVIEW" | "PROPOSAL_SENT" | "APPROVED" | "DECLINED";
 
+/* ---------------------------------------------------------------
+ * Marketplace (multi-vendor, Rent / Buy)
+ * ------------------------------------------------------------- */
+
+/** How a product can be taken home. Never assume both. */
+export type ListingMode = "RENT" | "BUY";
+
+/** Who the piece is for (used by filters and personalised discovery) */
+export type Audience = "BRIDE" | "GROOM" | "GUEST";
+
+export type VendorStatus = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+
+export interface Vendor {
+  id: string;
+  slug: string;
+  name: string;
+  /** e.g. Bridal Boutique, Jewellery Shop, Designer Label */
+  businessType: string;
+  city: string;
+  description: string;
+  establishedYear?: number;
+  status: VendorStatus;
+  /** Working days the vendor needs to dispatch a purchase */
+  dispatchDays: number;
+  /** Short return / exchange note shown on purchase items */
+  returnPolicy: string;
+  createdAt: string;
+}
+
+export interface CategoryNode {
+  slug: string;
+  name: string;
+  description: string;
+  image?: string;
+  order: number;
+  subcategories: { slug: string; name: string }[];
+}
+
 export interface ProductSizeInventory {
   size: string;
   stockQty: number;
@@ -24,6 +62,8 @@ export interface ProductSizeInventory {
   waist?: string;
   hip?: string;
   length?: string;
+  /** Units available to buy in this size (purchase stock, separate from rental units) */
+  saleQty?: number;
 }
 
 export interface Product {
@@ -57,6 +97,21 @@ export interface Product {
   rating: number;
   reviewsCount: number;
   createdAt: string;
+
+  /* Marketplace fields (optional so older records still load) */
+  vendorId?: string;
+  /** Category tree slug, e.g. "women", "jewellery" */
+  department?: string;
+  /** Sub-category slug within the department, e.g. "necklaces" */
+  subcategory?: string;
+  /** Defaults to ["RENT"] when missing */
+  modes?: ListingMode[];
+  /** Selling price when BUY is enabled */
+  purchasePrice?: number;
+  /** Original price (MRP) shown struck through when there is a discount */
+  mrp?: number;
+  audience?: Audience[];
+  specifications?: { label: string; value: string }[];
 }
 
 export interface Measurements {
@@ -168,6 +223,8 @@ export interface ContactMessage {
 }
 
 export interface CartItem {
+  /** RENT when missing (older bags) */
+  mode?: ListingMode;
   productId: string;
   slug: string;
   name: string;
@@ -180,6 +237,12 @@ export interface CartItem {
   rentalPrice: number;
   securityDeposit: number;
   occasion?: string;
+  /** BUY items */
+  quantity?: number;
+  /** Purchase stock for this size when it was added */
+  maxQuantity?: number;
+  purchasePrice?: number;
+  vendorName?: string;
 }
 
 export interface DatabaseSchema {
@@ -189,4 +252,8 @@ export interface DatabaseSchema {
   b2bEnquiries: B2BEnquiry[];
   newsletter: NewsletterSubscriber[];
   contacts: ContactMessage[];
+  vendors: Vendor[];
+  categories: CategoryNode[];
+  /** Set once the demo marketplace catalogue has been added */
+  marketplaceSeeded?: boolean;
 }

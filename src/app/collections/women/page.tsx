@@ -1,5 +1,6 @@
 import React from "react";
 import { readDb } from "@/lib/db/store";
+import { apparelOnly } from "@/lib/marketplace";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export const metadata = {
 
 export default function WomenCollectionPage() {
   const db = readDb();
-  const women = db.products.filter((p) => p.gender === "WOMEN");
+  const women = apparelOnly(db.products).filter((p) => p.gender === "WOMEN");
 
   return (
     <CatalogClient

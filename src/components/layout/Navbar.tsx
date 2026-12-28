@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,6 +10,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useApp } from "@/components/providers/AppProvider";
 import { cn } from "@/lib/format";
 import { MEN_CATEGORIES, OCCASIONS, WOMEN_CATEGORIES } from "@/lib/constants";
+import { CategoryNode } from "@/lib/types";
 
 type MenuColumn = { title: string; links: { label: string; href: string }[] };
 type MenuFeature = { image: string; title: string; note: string; href: string };
@@ -169,7 +170,47 @@ const CATEGORY_MENU: MenuItem[] = [
   { label: "Our Story", href: "/about" },
 ];
 
+/** The marketplace "Shop" panel, built from the managed category tree */
+function buildShopItem(categories: CategoryNode[]): MenuItem {
+  const linksFor = (slug: string, viewAll: string) => {
+    const c = categories.find((x) => x.slug === slug);
+    if (!c) return [];
+    return [
+      ...c.subcategories.map((s) => ({ label: s.name, href: `/shop/${c.slug}/${s.slug}` })),
+      { label: viewAll, href: `/shop/${c.slug}` },
+    ];
+  };
+  return {
+    label: "Shop",
+    href: "/shop",
+    columns: [
+      {
+        title: "The Marketplace",
+        links: [
+          { label: "Shop All", href: "/shop" },
+          { label: "Latest Collections", href: "/shop?sort=newest" },
+          { label: "Trending Products", href: "/shop?sort=popular" },
+          { label: "Designer Collections", href: "/designers" },
+          { label: "Pieces to Rent", href: "/shop?mode=rent" },
+          { label: "Pieces to Buy", href: "/shop?mode=buy" },
+        ],
+      },
+      { title: "Jewellery", links: linksFor("jewellery", "View all jewellery") },
+      { title: "Accessories", links: linksFor("accessories", "View all accessories") },
+    ].filter((col) => col.links.length > 0),
+    features: [
+      {
+        image: "/images/jewellery-temple-bridal-set.jpg",
+        title: "The Jewellery Edit",
+        note: "Kundan and temple jewellery to rent or keep",
+        href: "/shop/jewellery",
+      },
+    ],
+  };
+}
+
 const DRAWER_SECONDARY = [
+  { label: "Designer Collections", href: "/designers" },
   { label: "Bridal Couture", href: "/collections/bridal" },
   { label: "The Groom Edit", href: "/collections/groom" },
   { label: "My Bookings", href: "/bookings" },
@@ -182,6 +223,7 @@ const DRAWER_SECONDARY = [
 /** Links used by the fullscreen drawer */
 const NAV_LINKS = [
   { label: "Collections", href: "/collections" },
+  { label: "Shop All", href: "/shop" },
   { label: "Women", href: "/collections/women" },
   { label: "Men", href: "/collections/men" },
   { label: "Occasions", href: "/collections/occasions" },
@@ -191,7 +233,11 @@ const NAV_LINKS = [
 const iconBtn =
   "relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#F6F0E8]/90 hover:text-[#C6A36A] transition-colors cursor-pointer";
 
-export function Navbar() {
+export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
+  const menu = useMemo(
+    () => [CATEGORY_MENU[0], buildShopItem(categories), ...CATEGORY_MENU.slice(1)],
+    [categories]
+  );
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
@@ -265,7 +311,7 @@ export function Navbar() {
     return path !== "/collections" && (pathname === path || pathname.startsWith(`${path}/`));
   };
 
-  const panel = CATEGORY_MENU.find((m) => m.label === openPanel && m.columns);
+  const panel = menu.find((m) => m.label === openPanel && m.columns);
   const solidHeader = scrolled || !isHome || !!panel || searchOpen;
 
   return (
@@ -400,7 +446,7 @@ export function Navbar() {
         <nav aria-label="Categories" className="border-t border-[#F6F0E8]/10">
           {/* Desktop: centred, with dropdown panels */}
           <ul className="mx-auto hidden max-w-[1440px] items-center justify-center gap-x-[clamp(1.25rem,2.6vw,2.75rem)] px-14 lg:flex">
-            {CATEGORY_MENU.map((item) => {
+            {menu.map((item) => {
               const active = isActive(item.href);
               const hasPanel = !!item.columns;
               const expanded = openPanel === item.label && hasPanel;
@@ -444,7 +490,7 @@ export function Navbar() {
             ref={stripRef}
             className="no-scrollbar flex gap-6 overflow-x-auto px-4 sm:px-6 md:px-10 lg:hidden [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-28px),transparent)]"
           >
-            {CATEGORY_MENU.map((item) => {
+            {menu.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
@@ -478,7 +524,16 @@ export function Navbar() {
               className="absolute inset-x-0 top-full hidden lg:block border-t border-[#C6A36A]/40 bg-[#F6F0E8] text-[#100D0D] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)]"
             >
               <div className="mx-auto grid max-w-[1440px] grid-cols-12 gap-10 px-14 py-10">
-                <div className={cn("grid gap-10", panel.columns!.length > 1 ? "col-span-5 grid-cols-2" : "col-span-4")}>
+                <div
+                  className={cn(
+                    "grid gap-10",
+                    panel.columns!.length > 2
+                      ? "col-span-8 grid-cols-3"
+                      : panel.columns!.length > 1
+                      ? "col-span-5 grid-cols-2"
+                      : "col-span-4"
+                  )}
+                >
                   {panel.columns!.map((col) => (
                     <div key={col.title}>
                       <p className="eyebrow text-[#431A28]">{col.title}</p>
@@ -506,7 +561,11 @@ export function Navbar() {
                 <div
                   className={cn(
                     "grid gap-6",
-                    panel.columns!.length > 1 ? "col-span-7 grid-cols-2" : "col-span-8 grid-cols-2"
+                    panel.columns!.length > 2
+                      ? "col-span-4 grid-cols-1"
+                      : panel.columns!.length > 1
+                      ? "col-span-7 grid-cols-2"
+                      : "col-span-8 grid-cols-2"
                   )}
                 >
                   {panel.features!.map((f, i) => (
@@ -516,7 +575,11 @@ export function Navbar() {
                       onClick={() => setOpenPanel(null)}
                       className={cn(
                         "group relative block overflow-hidden bg-[#D9CBBB] editorial-image-zoom",
-                        panel.features!.length === 1 ? "col-span-2 aspect-[16/7]" : "aspect-[5/4]",
+                        panel.columns!.length > 2
+                          ? "aspect-[4/3]"
+                          : panel.features!.length === 1
+                          ? "col-span-2 aspect-[16/7]"
+                          : "aspect-[5/4]",
                         i === 1 && "hidden xl:block"
                       )}
                     >

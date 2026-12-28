@@ -2,6 +2,13 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { readDb } from "@/lib/db/store";
 import { ProductDetailClient } from "@/components/catalog/ProductDetailClient";
+import {
+  APPAREL_DEPARTMENTS,
+  departmentOf,
+  publicProducts,
+  subcategoryOf,
+  vendorMap,
+} from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 
@@ -22,22 +29,54 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const db = readDb();
-  const product = db.products.find((p) => p.slug === slug || p.id === slug);
+  const listed = publicProducts(db);
+  const product = listed.find((p) => p.slug === slug || p.id === slug);
 
   if (!product) notFound();
 
-  const similar = db.products
-    .filter(
-      (p) =>
-        p.id !== product.id &&
-        (p.gender === product.gender || p.category === product.category)
-    )
-    .slice(0, 4);
+  const vendorsById = vendorMap(db.vendors);
+  const vendor = product.vendorId ? vendorsById[product.vendorId] : undefined;
+  const dept = departmentOf(product);
+  const sub = subcategoryOf(product);
+  const isApparel = APPAREL_DEPARTMENTS.includes(dept);
+
+  // Outfits keep their original pairing rule; marketplace pieces pair within their department
+  const similar = (
+    isApparel
+      ? listed.filter(
+          (p) =>
+            p.id !== product.id &&
+            APPAREL_DEPARTMENTS.includes(departmentOf(p)) &&
+            (p.gender === product.gender || p.category === product.category)
+        )
+      : listed
+          .filter((p) => p.id !== product.id && departmentOf(p) === dept)
+          .sort((a, b) => Number(subcategoryOf(b) === sub) - Number(subcategoryOf(a) === sub))
+  ).slice(0, 4);
+
+  const shown = new Set([product.id, ...similar.map((p) => p.id)]);
+  const moreFromVendor = vendor
+    ? listed.filter((p) => p.vendorId === vendor.id && !shown.has(p.id)).slice(0, 4)
+    : [];
+
+  const category = db.categories.find((c) => c.slug === dept);
+  const subName = category?.subcategories.find((x) => x.slug === sub)?.name;
+  const crumbs =
+    !isApparel && category
+      ? [
+          { label: "Shop", href: "/shop" },
+          { label: category.name, href: `/shop/${category.slug}` },
+          ...(subName ? [{ label: subName, href: `/shop/${category.slug}/${sub}` }] : []),
+        ]
+      : undefined;
 
   const reservedDates = db.bookings
     .filter(
@@ -65,9 +104,15 @@ export default async function ProductDetailPage({
 
   return (
     <ProductDetailClient
+      key={product.id}
       product={product}
       similar={similar}
       unavailableRanges={[...reservedDates, ...blockedDates]}
+      vendor={vendor}
+      moreFromVendor={moreFromVendor}
+      vendorsById={vendorsById}
+      crumbs={crumbs}
+      initialMode={sp.mode === "buy" ? "BUY" : undefined}
     />
   );
 }

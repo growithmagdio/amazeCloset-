@@ -30,7 +30,7 @@ const STEP_LABELS = [
   "Size & Fit",
   "Guest Details",
   "Review",
-  "Confirmed",
+  "Received",
 ];
 
 interface BookingWizardProps {
@@ -183,7 +183,7 @@ export function BookingWizard({
       setConfirmedBooking(data.booking);
       clearCart();
       setStep(5);
-      showToast(`Reservation ${data.booking.bookingRef} confirmed!`);
+      showToast(`Request ${data.booking.bookingRef} received. Payment pending.`);
     } catch {
       setSubmitError("Network error while creating reservation.");
     } finally {
@@ -251,7 +251,7 @@ export function BookingWizard({
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#C6A36A] bg-[#C6A36A]/15 text-[#C6A36A]">
               <Sparkles className="h-7 w-7" />
             </div>
-            <p className="eyebrow text-[#C6A36A]">Reservation Confirmed</p>
+            <p className="eyebrow text-[#C6A36A]">Reservation Request Received</p>
             <h2 className="font-editorial text-4xl md:text-5xl font-light text-[#F6F0E8]">
               Your Masterpiece Awaits
             </h2>
@@ -284,9 +284,22 @@ export function BookingWizard({
                 </p>
               </div>
               <div>
-                <p className="text-[#BFB5A7] uppercase tracking-[0.18em]">Total Recorded</p>
+                <p className="text-[#BFB5A7] uppercase tracking-[0.18em]">Total Due</p>
                 <p className="text-[#C6A36A] mt-1 font-medium">
-                  {formatINR(confirmedBooking.totalAmount)} ({confirmedBooking.paymentStatus})
+                  {formatINR(confirmedBooking.totalAmount)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 border border-[#C6A36A]/40 bg-[#100D0D] p-4 text-left">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#C6A36A]" />
+              <div className="space-y-1">
+                <p className="text-[0.65rem] uppercase tracking-[0.22em] text-[#C6A36A]">
+                  Payment Pending – Gateway Not Connected
+                </p>
+                <p className="text-xs font-light leading-relaxed text-[#BFB5A7]">
+                  No payment has been taken. Your dates are held while our concierge
+                  contacts you to complete payment.
                 </p>
               </div>
             </div>
@@ -684,19 +697,17 @@ export function BookingWizard({
                   <div className="space-y-2.5">
                     <p className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#C6A36A]">
                       <CreditCard className="h-3.5 w-3.5" />
-                      Payment Method (Demo Mode — Razorpay Ready)
+                      Preferred Payment Method
                     </p>
                     <p className="text-[0.7rem] text-[#BFB5A7] font-light">
-                      Live Razorpay gateway activates automatically once{" "}
-                      <code className="text-[#C6A36A]">RAZORPAY_KEY_ID</code> and{" "}
-                      <code className="text-[#C6A36A]">RAZORPAY_KEY_SECRET</code> are
-                      supplied in <code className="text-[#C6A36A]">.env.local</code>.
+                      Payment Pending – Gateway Not Connected. Your preference is
+                      recorded with the request; no money is taken online yet.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       {[
-                        { id: "RAZORPAY_DEMO", label: "Razorpay Checkout (Demo)" },
-                        { id: "UPI_DEMO", label: "UPI Transfer (Demo)" },
-                        { id: "CARD_DEMO", label: "Credit / Debit Card (Demo)" },
+                        { id: "RAZORPAY_DEMO", label: "Razorpay (Not Connected)" },
+                        { id: "UPI_DEMO", label: "UPI (Not Connected)" },
+                        { id: "CARD_DEMO", label: "Credit / Debit Card (Not Connected)" },
                         { id: "PAY_AT_SHOWROOM", label: "Pay at Showroom Fitting" },
                       ].map((pm) => (
                         <button
@@ -784,7 +795,7 @@ export function BookingWizard({
                     disabled={submitting || !availability.available}
                     className="inline-flex items-center gap-2 bg-[#C6A36A] px-8 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#DEC292] disabled:opacity-50 cursor-pointer"
                   >
-                    {submitting ? "Confirming..." : "Confirm Reservation"}
+                    {submitting ? "Sending..." : "Request Reservation"}
                     <Check className="h-4 w-4" />
                   </button>
                 )}

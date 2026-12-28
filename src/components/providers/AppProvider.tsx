@@ -1,7 +1,8 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { CartItem, CustomerAccount } from "@/lib/types";
+import { CartItem, CustomerAccount, ListingMode } from "@/lib/types";
+import { sameLine } from "@/lib/cart";
 import { Check, X } from "lucide-react";
 
 interface ToastMessage {
@@ -17,7 +18,9 @@ interface AppContextValue {
   openCart: () => void;
   closeCart: () => void;
   addToCart: (item: CartItem) => void;
-  removeFromCart: (productId: string, size: string, eventDate: string) => void;
+  removeFromCart: (productId: string, size: string, eventDate: string, mode?: ListingMode) => void;
+  /** Purchase lines only */
+  updateQuantity: (productId: string, size: string, quantity: number) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string, label?: string) => void;
   isWishlisted: (productId: string) => boolean;
@@ -96,12 +99,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addToCart = useCallback(
     (item: CartItem) => {
       setCart((prev) => {
-        const idx = prev.findIndex(
-          (i) =>
-            i.productId === item.productId &&
-            i.size === item.size &&
-            i.eventDate === item.eventDate
-        );
+        const idx = prev.findIndex((i) => sameLine(i, item));
         if (idx >= 0) {
           const updated = [...prev];
           updated[idx] = item;
@@ -110,27 +108,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return [item, ...prev];
       });
       setIsCartOpen(true);
-      showToast(`${item.name} added to your rental bag.`);
+      showToast(
+        item.mode === "BUY"
+          ? `${item.name} added to your bag.`
+          : `${item.name} added to your rental bag.`
+      );
     },
     [showToast]
   );
 
   const removeFromCart = useCallback(
-    (productId: string, size: string, eventDate: string) => {
-      setCart((prev) =>
-        prev.filter(
-          (i) =>
-            !(
-              i.productId === productId &&
-              i.size === size &&
-              i.eventDate === eventDate
-            )
-        )
-      );
-      showToast("Removed from rental bag.");
+    (productId: string, size: string, eventDate: string, mode: ListingMode = "RENT") => {
+      setCart((prev) => prev.filter((i) => !sameLine(i, { productId, size, eventDate, mode })));
+      showToast(mode === "BUY" ? "Removed from your bag." : "Removed from rental bag.");
     },
     [showToast]
   );
+
+  const updateQuantity = useCallback((productId: string, size: string, quantity: number) => {
+    setCart((prev) =>
+      prev.map((i) =>
+        sameLine(i, { productId, size, eventDate: "", mode: "BUY" })
+          ? { ...i, quantity: Math.min(Math.max(1, quantity), i.maxQuantity ?? 10) }
+          : i
+      )
+    );
+  }, []);
 
   const clearCart = useCallback(() => setCart([]), []);
 
@@ -172,6 +175,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         closeCart: () => setIsCartOpen(false),
         addToCart,
         removeFromCart,
+        updateQuantity,
         clearCart,
         toggleWishlist,
         isWishlisted,

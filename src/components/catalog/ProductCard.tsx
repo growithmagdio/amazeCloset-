@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Eye, Heart } from "lucide-react";
 import { motion } from "framer-motion";
-import { Product } from "@/lib/types";
+import { Product, Vendor } from "@/lib/types";
 import { formatINR, cn } from "@/lib/format";
+import { canBuy, canRent, discountPercent, isInStock, modeLabel } from "@/lib/marketplace";
 import { useApp } from "@/components/providers/AppProvider";
 
 interface ProductCardProps {
@@ -16,6 +17,10 @@ interface ProductCardProps {
   index?: number;
   /** Fade the card up as it scrolls into view (off for cards on the rail) */
   reveal?: boolean;
+  /** Marketplace cards: show the listing partner and Rent / Buy pricing */
+  vendor?: Vendor;
+  /** Which price to lead with when the shopper filtered to Rent or Buy */
+  view?: "ALL" | "RENT" | "BUY";
 }
 
 export function ProductCard({
@@ -24,10 +29,19 @@ export function ProductCard({
   onQuickView,
   index = 0,
   reveal = true,
+  vendor,
+  view = "ALL",
 }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useApp();
   const saved = isWishlisted(product.id);
-  const totalUnits = product.sizes.reduce((sum, s) => sum + s.stockQty, 0);
+  const available = isInStock(product);
+  const marketplace = Boolean(vendor);
+  const rentable = canRent(product);
+  const buyable = canBuy(product);
+  /** Lead with the purchase price for Buy-only pieces or when filtered to Buy */
+  const leadBuy = buyable && (!rentable || view === "BUY");
+  const discount = discountPercent(product);
+  const href = `/products/${product.slug}${leadBuy && rentable ? "?mode=buy" : ""}`;
 
   return (
     <motion.article
@@ -45,7 +59,7 @@ export function ProductCard({
           tone === "dark" ? "bg-[#1B1717]" : "bg-[#E9DFD2]"
         )}
       >
-        <Link href={`/products/${product.slug}`} className="relative block h-full w-full">
+        <Link href={href} className="relative block h-full w-full">
           <Image
             src={product.images[0]}
             alt={product.name}
@@ -65,8 +79,18 @@ export function ProductCard({
               New
             </span>
           )}
-          {totalUnits > 0 ? (
-            <span className="bg-[#100D0D]/70 px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.2em] text-[#F6F0E8]/90 backdrop-blur-sm">
+          {marketplace && (
+            <span className="bg-[#100D0D]/80 px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.2em] text-[#DEC292] backdrop-blur-sm">
+              {modeLabel(product)}
+            </span>
+          )}
+          {marketplace && buyable && discount > 0 && (
+            <span className="bg-[#431A28]/90 px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.2em] text-[#F6F0E8] backdrop-blur-sm">
+              Save {discount}%
+            </span>
+          )}
+          {available ? (
+            !marketplace && <span className="bg-[#100D0D]/70 px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.2em] text-[#F6F0E8]/90 backdrop-blur-sm">
               Available
             </span>
           ) : (
@@ -94,7 +118,7 @@ export function ProductCard({
         {/* Quick Actions Bar on Hover */}
         <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-2 translate-y-2 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100">
           <Link
-            href={`/products/${product.slug}`}
+            href={href}
             className="flex-1 inline-flex items-center justify-center min-h-[44px] bg-[#F6F0E8]/95 text-center text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] transition-colors"
           >
             View Details
@@ -124,7 +148,7 @@ export function ProductCard({
         </div>
 
         <Link
-          href={`/products/${product.slug}`}
+          href={href}
           className={cn(
             "block font-editorial text-[1.4rem] leading-tight transition-colors",
             tone === "dark"
@@ -135,6 +159,37 @@ export function ProductCard({
           {product.name}
         </Link>
 
+        {vendor && (
+          <p
+            className={cn(
+              "text-[0.62rem] uppercase tracking-[0.18em]",
+              tone === "dark" ? "text-[#BFB5A7]" : "text-[#635B55]"
+            )}
+          >
+            {vendor.name} <span className="opacity-60">· {vendor.city}</span>
+          </p>
+        )}
+
+        {leadBuy ? (
+          <div className="flex items-baseline justify-between pt-1">
+            <p className={cn("text-sm", tone === "dark" ? "text-[#F6F0E8]" : "text-[#1C1818]")}>
+              <span className="font-medium">{formatINR(product.purchasePrice ?? 0)}</span>
+              {discount > 0 && (
+                <span
+                  className={cn(
+                    "ml-2 text-[0.7rem] font-light line-through",
+                    tone === "dark" ? "text-[#BFB5A7]/75" : "text-[#635B55]"
+                  )}
+                >
+                  {formatINR(product.mrp ?? 0)}
+                </span>
+              )}
+            </p>
+            <p className="text-[0.68rem] font-light text-[#C6A36A]">
+              {discount > 0 ? `${discount}% off` : "To buy"}
+            </p>
+          </div>
+        ) : (
         <div className="flex items-baseline justify-between pt-1">
           <p className={cn("text-sm", tone === "dark" ? "text-[#F6F0E8]" : "text-[#1C1818]")}>
             <span className="font-medium">{formatINR(product.rentalPrice3Day)}</span>
@@ -153,9 +208,12 @@ export function ProductCard({
               tone === "dark" ? "text-[#BFB5A7]/75" : "text-[#635B55]"
             )}
           >
-            Retail {formatINR(product.retailValue)}
+            {marketplace && buyable
+              ? `Buy ${formatINR(product.purchasePrice ?? 0)}`
+              : `Retail ${formatINR(product.retailValue)}`}
           </p>
         </div>
+        )}
       </div>
     </motion.article>
   );

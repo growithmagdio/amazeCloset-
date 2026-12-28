@@ -7,6 +7,7 @@ import { CustomCursor } from "@/components/motion/CustomCursor";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
+import { readDb } from "@/lib/db/store";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -53,6 +54,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The header's Shop panel is built from the managed category tree
+  const categories = [...readDb().categories].sort((a, b) => a.order - b.order);
   return (
     <html
       lang="en"
@@ -62,7 +65,7 @@ export default function RootLayout({
         <AppProvider>
           <SmoothScroll>
             <CustomCursor />
-            <Navbar />
+            <Navbar categories={categories} />
             <CartDrawer />
             <main className="relative min-h-screen">{children}</main>
             <Footer />

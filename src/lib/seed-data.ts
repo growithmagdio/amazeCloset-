@@ -670,4 +670,6 @@ export const INITIAL_DATABASE: DatabaseSchema = {
     },
   ],
   contacts: [],
+  vendors: [],
+  categories: [],
 };

@@ -1,5 +1,6 @@
 import React from "react";
 import { readDb } from "@/lib/db/store";
+import { apparelOnly } from "@/lib/marketplace";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function CollectionsPage({
   return (
     <CatalogClient
       key={JSON.stringify(params)}
-      initialProducts={db.products}
+      initialProducts={apparelOnly(db.products)}
       eyebrow="The AmazeCloset Archive"
       title="Curated Couture Rentals"
       description="Filter by occasion, silhouette, size, palette, or live event-date availability. Every piece arrives restored, steamed, and ready for your celebration."

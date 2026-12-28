@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { computeRentalWindow, datesOverlap, getRentalPrice } from "../format";
 import { INITIAL_DATABASE } from "../seed-data";
+import { migrateDatabase } from "../marketplace";
 import {
   AvailabilityBlock,
   B2BEnquiry,
@@ -20,18 +21,21 @@ function ensureDatabaseFile(): DatabaseSchema {
       fs.mkdirSync(DB_DIR, { recursive: true });
     }
     if (!fs.existsSync(DB_PATH)) {
-      fs.writeFileSync(DB_PATH, JSON.stringify(INITIAL_DATABASE, null, 2), "utf-8");
-      return structuredClone(INITIAL_DATABASE);
+      const seeded = migrateDatabase(structuredClone(INITIAL_DATABASE));
+      fs.writeFileSync(DB_PATH, JSON.stringify(seeded, null, 2), "utf-8");
+      return seeded;
     }
     const raw = fs.readFileSync(DB_PATH, "utf-8");
     const parsed = JSON.parse(raw) as DatabaseSchema;
     if (!parsed.products || parsed.products.length === 0) {
-      fs.writeFileSync(DB_PATH, JSON.stringify(INITIAL_DATABASE, null, 2), "utf-8");
-      return structuredClone(INITIAL_DATABASE);
+      const seeded = migrateDatabase(structuredClone(INITIAL_DATABASE));
+      fs.writeFileSync(DB_PATH, JSON.stringify(seeded, null, 2), "utf-8");
+      return seeded;
     }
-    return parsed;
+    // Older demo files gain vendors, categories and Rent/Buy fields in memory
+    return parsed.marketplaceSeeded ? parsed : migrateDatabase(parsed);
   } catch {
-    return structuredClone(INITIAL_DATABASE);
+    return migrateDatabase(structuredClone(INITIAL_DATABASE));
   }
 }
 
@@ -217,12 +221,11 @@ export function createBookingRecord(input: {
     securityDeposit,
     totalAmount,
     paymentMethod: input.paymentMethod,
-    paymentStatus: input.paymentMethod === "PAY_AT_SHOWROOM" ? "PENDING" : "PAID",
-    paymentRef:
-      input.paymentMethod === "PAY_AT_SHOWROOM"
-        ? undefined
-        : `pay_demo_${Date.now().toString().slice(-6)}`,
-    bookingStatus: input.paymentMethod === "PAY_AT_SHOWROOM" ? "PENDING_PAYMENT" : "CONFIRMED",
+    // No payment gateway is connected: never record a payment as taken.
+    // The backend sets PAID / CONFIRMED only after the gateway verifies payment.
+    paymentStatus: "PENDING",
+    paymentRef: undefined,
+    bookingStatus: "PENDING_PAYMENT",
     notes: input.notes,
     createdAt: now,
     updatedAt: now,
