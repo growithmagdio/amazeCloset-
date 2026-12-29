@@ -12,6 +12,8 @@ import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthForms } from "@/components/account/AuthForms";
 import { AddressForm, emptyAddress, formatAddress } from "@/components/account/AddressForm";
+import { DeliveryEstimate } from "@/components/checkout/DeliveryEstimate";
+import { BagDateNotice, EventDateChip } from "@/components/event/EventDate";
 import { PaymentPendingNotice } from "@/components/account/OrderView";
 import { Field, inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 
@@ -19,7 +21,7 @@ const STEPS = ["Bag", "Account", "Delivery", "Review"];
 
 type LineCheck = { ok: boolean; message?: string };
 
-export function CheckoutClient() {
+export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: Record<string, { name: string; dispatchDays: number }> }) {
   const router = useRouter();
   const { cart, cartReady, clearCart, showToast } = useApp();
   const { user, ready, saveAddress } = useAuth();
@@ -82,7 +84,8 @@ export function CheckoutClient() {
             const d = await r.json();
             next[key] = d.available ? { ok: true } : { ok: false, message: d.conflictReason ?? "No longer available for these dates." };
           } catch {
-            next[key] = { ok: true };
+            // Never treat a rental as available when the check did not run
+            next[key] = { ok: false, message: "Availability could not be checked right now. Please refresh to try again." };
           }
         })
       );
@@ -252,6 +255,12 @@ export function CheckoutClient() {
           {step === 0 && (
             <div className={cn(panelCls, "p-6 md:p-9 space-y-8")}>
               {rentals.length > 0 && (
+                <div className="space-y-4">
+                  <EventDateChip />
+                  <BagDateNotice cart={cart} />
+                </div>
+              )}
+              {rentals.length > 0 && (
                 <section className="space-y-5">
                   <h2 className="font-editorial text-2xl">To Rent ({rentals.length})</h2>
                   {rentals.map((i) => (
@@ -396,6 +405,9 @@ export function CheckoutClient() {
                   <button type="button" onClick={() => setAddingAddress(true)} className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292] cursor-pointer">
                     <Plus className="h-3.5 w-3.5" /> Add a new address
                   </button>
+                )}
+                {address && !addingAddress && (
+                  <DeliveryEstimate address={address} cart={cart} products={products} dispatchByVendor={dispatchByVendor} pickup={fulfilment === "SHOWROOM_PICKUP"} />
                 )}
               </section>
 

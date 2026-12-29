@@ -1,13 +1,11 @@
 # AmazeCloset — demo guide
 
-This branch (`marketplace-dev`) is a **frontend demonstration**. There is no
+This project (branch `main`) is a **frontend demonstration**. There is no
 real backend, database, sign-in provider or payment gateway. Everything a
 customer creates is kept in the browser, and every payment and reservation
 stays **pending**. Nothing on the site claims a successful payment.
 
-Preview: https://amazecloset-git-marketplace-dev-growithmagdio-3889s-projects.vercel.app
-(the Vercel project asks for a Vercel sign-in or a share link).
-Live site (unchanged, `main`): https://amazecloset-mauve.vercel.app
+Live site (`main`): https://amazecloset-mauve.vercel.app
 
 ## What is in the demo
 
@@ -18,8 +16,11 @@ Live site (unchanged, `main`): https://amazecloset-mauve.vercel.app
 | Partners (designers, boutiques, jewellers) | `/designers`, `/designers/[slug]` | Only approved partners are public |
 | Product page | `/products/[slug]` | Rent or Buy, availability calendar, partner, Add to Lookbook |
 | Wishlist, bag, checkout | `/wishlist`, `/cart`, `/checkout` | Mixed rent + buy bag; payment pending |
-| Customer account | `/login`, `/account` | Demo sign-in; orders, rentals, wishlist, lookbooks, addresses, profile |
-| Lookbook | `/lookbook`, `/lookbook/[id]`, `/lookbook/[id]/compare` | Build, compare, add a look to the bag |
+| Create account | `/register` | Welcome → details → personalisation (all optional) → account created. Google is a demo notice only |
+| Customer account | `/login`, `/account` | Demo sign-in; orders, rentals, wishlist, lookbooks, addresses, profile and preferences |
+| Lookbook | `/lookbook`, `/lookbook/[id]`, `/lookbook/[id]/compare` | Create (name, occasion, date, notes), duplicate, build, compare up to 4, save, share, add a look to the bag |
+| Phone bottom bar | Shop, partners, Lookbook, wishlist, bag, account | Home · Discover · Lookbook · Bag · Account. Not shown on the approved homepage, collections, product pages or checkout |
+| Shared look | `/lookbook/shared?d=…` | Read-only view of a shared look with "Save a copy" |
 | My Wardrobe, styling requests | `/lookbook/wardrobe`, `/lookbook/requests` | Owned pieces at ₹0; optional appointment requests |
 | Reservation desk | `/booking`, `/bookings` | Original single-piece reservation flow |
 | B2B (bulk renters) | `/b2b` | Enquiry form |
@@ -30,7 +31,7 @@ Live site (unchanged, `main`): https://amazecloset-mauve.vercel.app
 | Role | How to enter |
 |---|---|
 | Guest | Just browse. Bag, wishlist and lookbooks work without signing in |
-| Customer | `/login` → **Continue with Demo Account** (demo@amazecloset.in, saved address included), or create an account with any email |
+| Customer | `/login` → **Continue with Demo Account** (demo@amazecloset.in, saved address included), or `/register` with any email and Indian mobile number |
 | Partner (vendor) | Customer-facing partner storefronts only (`/designers`). Partner registration and the partner dashboard are not part of this demo |
 | Admin | `/admin` (no sign-in in the demo) |
 
@@ -43,6 +44,8 @@ Live site (unchanged, `main`): https://amazecloset-mauve.vercel.app
 | Bag, wishlist, profile | Browser localStorage (`ac_cart`, `ac_wishlist`, `ac_account`) | Clear site data |
 | Customer accounts, addresses, orders | Browser (`ac_demo_users`, `ac_demo_session`, `ac_demo_orders`) | Clear site data |
 | Lookbooks, wardrobe, styling requests | Browser (`ac_lookbooks`, `ac_wardrobe`, `ac_look_requests`) | Clear site data |
+| Saved event date, recently viewed | Browser (`ac_event_plan`, `ac_recently_viewed`) | Clear site data |
+| Account preferences | Inside the customer record in `ac_demo_users` | Clear site data |
 
 To start a demo from a clean state, open the preview in a private window, or
 clear the site's data in the browser settings.
@@ -64,8 +67,13 @@ clear the site's data in the browser settings.
 - Server-side demo writes on Vercel are temporary.
 - No partner registration, partner dashboard, subscriptions or admin partner
   approvals (planned, not built in this demo).
-- No real sign-in, email/OTP verification, payments, payouts, notifications,
-  delivery tracking or image uploads to a server.
+- No real sign-in, Google sign-in, email/OTP verification, payments, payouts,
+  notifications, delivery tracking or image uploads to a server.
+- Share links carry the look inside the URL. Wardrobe photos are not shared
+  (names only), and the viewer sees current prices.
+- PIN code lookup uses a demo prefix table: the ten demo cities get city and
+  state; other valid PINs get the state where it is unambiguous; delivery
+  estimates are shown only for the demo cities.
 - `/admin` is open to anyone with the link in the demo.
 - Footer contact details are placeholders (address, phone).
 

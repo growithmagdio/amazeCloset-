@@ -251,6 +251,36 @@ belongs to the signed-in customer. Guests can keep using browser storage
 and call the claim endpoint after signing in. Wardrobe photos must be stored
 privately (not public URLs) and deleted with the item.
 
+## Customer journey: accounts, event date, lookbook additions
+
+### New pages
+| Route | What it is |
+|---|---|
+| `/register` | Guided sign-up: Welcome → Account details → Personalisation (optional) → Account created. `?step=personalise` edits preferences for a signed-in customer; `?next=` is honoured |
+| `/lookbook/shared?d=…` | Read-only shared look with "Save a copy" |
+
+`/login?mode=register` now forwards to `/register`. The short register form is
+still used inside checkout (with Terms consent and a password toggle).
+
+### Data (DEMO, browser)
+- `CustomerUser.preferences: CustomerPreferences` (`shoppingFor`, `role`,
+  `occasions[]`, `categories[]`, `city`, `updatedAt`) and `consentAt`.
+- Duplicate accounts are refused by email and by the last 10 digits of the mobile.
+- `ac_event_plan` `{eventDate, durationDays}`: asked once (Shop chip,
+  personalise step, product page) and used as the default on product pages,
+  quick view, new lookbooks and new looks. A saved date never overwrites a date
+  the customer chose; the bag offers "Move to {date}" instead.
+- `ac_recently_viewed`: last 12 product ids (Shop and Bag only).
+- `Lookbook.notes`; `duplicateLookbook`; `saveNow`.
+- Share links carry the look in the URL (base64url JSON, `src/lib/lookbook/share.ts`).
+  The backend should replace this with a share token and a server copy.
+- PIN code lookup (`src/lib/pincode.ts`) is a demo prefix table; replace with a
+  courier/serviceability API.
+
+### Google sign-in
+"Continue with Google" opens a notice that it is not connected in the demo and
+offers email instead. No Google account is contacted.
+
 ## Still for the backend
 
 Real authentication and verification, server-side orders and payments

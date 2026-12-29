@@ -18,6 +18,15 @@ data), with a phone or the browser's device mode ready for the mobile part.
       Accessories, Lookbook Builder). Other menus unchanged.
 - [ ] Collections → Women: approved grid and filters, outfits only.
 
+## 1b. Create an account (3 min)
+
+- [ ] `/register`: benefits, **Continue with Google** shows the demo notice.
+- [ ] **Continue with Email**: show validation (empty, weak password,
+      mismatch, Terms), password eye toggle.
+- [ ] Personalise: A wedding · Bride · Wedding + Sangeet · Womenswear ·
+      Chennai (or **Skip for now**). **Start Exploring** opens the filtered Shop.
+- [ ] My Account → Profile: preferences panel → **Edit**.
+
 ## 2. Marketplace discovery (4 min)
 
 - [ ] Shop → **Shop All**: Rent / Buy tabs with counts, filters, sorting.
@@ -36,7 +45,11 @@ data), with a phone or the browser's device mode ready for the mobile part.
 
 ## 4. Lookbook (6 min)
 
-- [ ] On a lehenga page click **Add to Lookbook** → new lookbook "Wedding Week".
+- [ ] `/lookbook` → **New lookbook**: tap "Reception Look", add occasion,
+      event date and notes.
+- [ ] Zohra lehenga page → **Complete the Look** → add the outfit and
+      jewellery to that lookbook in one step.
+- [ ] Or: on a lehenga page click **Add to Lookbook** → new lookbook "Wedding Week".
 - [ ] Open it: rename the look, set the event date and 3 / 5 / 7 days.
 - [ ] Fill Necklace, Earrings, Bangles, Maang Tikka and Bag from the picker
       (wishlisted pieces appear first).
@@ -46,6 +59,9 @@ data), with a phone or the browser's device mode ready for the mobile part.
       separate (never in the estimated spend).
 - [ ] **Check availability** → time-stamped result, "nothing is reserved".
 - [ ] Duplicate the look, replace the outfit → **Compare looks**, set a budget.
+- [ ] **Share** → copy the link, open it in another window → **Save a copy**.
+- [ ] Back on `/lookbook`: card shows date, products and estimated total;
+      duplicate and delete a lookbook.
 
 ## 5. Bag and checkout (5 min)
 

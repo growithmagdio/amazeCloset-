@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { Audience } from "@/lib/types";
-import { cn } from "@/lib/format";
+import { Audience, RentalDuration } from "@/lib/types";
+import { cn, formatReadableDate } from "@/lib/format";
+import { minEventDate, saveEventPlan, useEventPlan } from "@/lib/event-plan";
 import { MarketFilters } from "@/lib/marketplace";
 
 interface DiscoveryModalProps {
@@ -31,7 +32,7 @@ const WHO: { value: Audience; label: string; note: string }[] = [
   { value: "GUEST", label: "Wedding Guest", note: "Anarkalis, sarees, clutches and more" },
 ];
 
-const STEPS = ["Who are you shopping for?", "Where is the celebration?", "Which occasion?", "What are you looking for?"];
+const STEPS = ["Who are you shopping for?", "Where is the celebration?", "Which occasion?", "When is the celebration?", "What are you looking for?"];
 
 export function DiscoveryModal({ open, onClose, onApply, cities, occasions }: DiscoveryModalProps) {
   const [step, setStep] = useState(0);
@@ -39,9 +40,18 @@ export function DiscoveryModal({ open, onClose, onApply, cities, occasions }: Di
   const [city, setCity] = useState("ALL");
   const [occasion, setOccasion] = useState("ALL");
   const [look, setLook] = useState<string>("ALL");
+  const { plan } = useEventPlan();
+  const min = minEventDate();
+  const [date, setDate] = useState(plan && plan.eventDate >= min ? plan.eventDate : "");
+  const [days, setDays] = useState<RentalDuration>(plan?.durationDays ?? 3);
+  const [dateError, setDateError] = useState("");
+  /** Only a date the shopper confirmed with "Use this date" is saved */
+  const [dateConfirmed, setDateConfirmed] = useState(false);
 
   const finish = (lookLabel = look) => {
     const picked = LOOKS.find((l) => l.label === lookLabel);
+    // Saved once here, then reused on product pages, the Lookbook, bag and checkout
+    if (dateConfirmed && date && date >= min) saveEventPlan({ eventDate: date, durationDays: days });
     onApply({
       audience: who,
       city,
@@ -58,7 +68,18 @@ export function DiscoveryModal({ open, onClose, onApply, cities, occasions }: Di
       active ? "border-[#100D0D] bg-[#100D0D] text-[#F6F0E8]" : "border-[#100D0D]/15 text-[#100D0D] hover:border-[#431A28]"
     );
 
-  const next = () => (step < STEPS.length - 1 ? setStep(step + 1) : finish());
+  const next = () => {
+    if (step === 3) setDateConfirmed(false);
+    return step < STEPS.length - 1 ? setStep(step + 1) : finish();
+  };
+
+  const confirmDate = () => {
+    if (!date) return setDateError("Choose a date, or skip this step.");
+    if (date < min) return setDateError(`Rentals need at least 3 days for delivery. Choose ${formatReadableDate(min)} or later.`);
+    setDateError("");
+    setDateConfirmed(true);
+    setStep(4);
+  };
 
   return (
     <AnimatePresence>
@@ -135,6 +156,49 @@ export function DiscoveryModal({ open, onClose, onApply, cities, occasions }: Di
               )}
 
               {step === 3 && (
+                <div className="space-y-5">
+                  <p className="text-sm font-light text-[#635B55]">
+                    We&apos;ll use it on every piece you rent, in your Lookbook, bag and checkout. You can change it any time.
+                  </p>
+                  <div className="space-y-1.5">
+                    <label htmlFor="disc-date" className="text-[0.62rem] uppercase tracking-[0.22em] text-[#431A28]">
+                      Event date
+                    </label>
+                    <input
+                      id="disc-date"
+                      type="date"
+                      min={min}
+                      value={date}
+                      onChange={(e) => {
+                        setDate(e.target.value);
+                        setDateError("");
+                      }}
+                      className="w-full border border-[#100D0D]/20 bg-white/60 px-4 py-3 text-sm text-[#100D0D] focus:border-[#431A28] focus:outline-none"
+                    />
+                    {dateError && (
+                      <p role="alert" className="text-xs text-[#9b2c2c]">
+                        {dateError}
+                      </p>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2.5" role="group" aria-label="Rental length">
+                    {([3, 5, 7] as RentalDuration[]).map((d) => (
+                      <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={option(days === d)}>
+                        <span className="text-sm">{d} days</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={confirmDate}
+                    className="w-full bg-[#431A28] py-3.5 text-[0.62rem] uppercase tracking-[0.22em] text-[#F6F0E8] hover:bg-[#100D0D] cursor-pointer"
+                  >
+                    Use this date
+                  </button>
+                </div>
+              )}
+
+              {step === 4 && (
                 <div className="grid grid-cols-2 gap-2.5">
                   {[...LOOKS.map((l) => l.label), "ALL"].map((l) => (
                     <button key={l} type="button" onClick={() => { setLook(l); finish(l); }} className={option(look === l)}>

@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Look, LookItem, Lookbook, LookRequest, RentalDuration, WardrobeItem } from "@/lib/types";
 import { EMPTY_STATE, LookbookState, loadState, newId, newRequestRef, saveState } from "@/lib/lookbook/store";
 import { LookCheck, MAX_LOOKS, lookLetter, lookSignature } from "@/lib/lookbook";
+import { currentPlan } from "@/lib/event-plan";
 import { useApp } from "./AppProvider";
 import { useAuth } from "./AuthProvider";
 
@@ -20,9 +21,13 @@ interface LookbookContextValue {
   savedAt: string | null;
   saveError: boolean;
 
-  createLookbook: (name: string, occasion?: string, firstLook?: Partial<Look>) => { lookbookId: string; lookId: string };
-  updateLookbook: (id: string, patch: Partial<Pick<Lookbook, "name" | "occasion" | "budgetTarget">>) => void;
+  createLookbook: (name: string, occasion?: string, firstLook?: Partial<Look>, notes?: string) => { lookbookId: string; lookId: string };
+  updateLookbook: (id: string, patch: Partial<Pick<Lookbook, "name" | "occasion" | "budgetTarget" | "notes">>) => void;
   deleteLookbook: (id: string) => void;
+  /** Copies a lookbook with all its looks; returns the new id */
+  duplicateLookbook: (id: string) => string | null;
+  /** Writes everything to this browser now; false if storage is full */
+  saveNow: () => boolean;
 
   addLook: (lookbookId: string, name?: string) => string | null;
   updateLook: (lookbookId: string, lookId: string, patch: LookPatch) => void;
@@ -137,13 +142,18 @@ export function LookbookProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createLookbook: LookbookContextValue["createLookbook"] = useCallback(
-    (name, occasion, firstLook) => {
-      const look = emptyLook(firstLook?.name || lookLetter(0), firstLook);
+    (name, occasion, firstLook, notes) => {
+      const plan = currentPlan();
+      const look = emptyLook(firstLook?.name || lookLetter(0), {
+        ...(plan ? { eventDate: plan.eventDate, durationDays: plan.durationDays } : {}),
+        ...firstLook,
+      });
       const t = now();
       const book: Lookbook = {
         id: newId("lb"),
         name: name.trim() || "My Lookbook",
         occasion: occasion?.trim() || undefined,
+        notes: notes?.trim() || undefined,
         looks: [look],
         budgetTarget: null,
         ownerUserId: owner,
@@ -167,14 +177,46 @@ export function LookbookProvider({ children }: { children: React.ReactNode }) {
     createLookbook,
     updateLookbook: (id, patch) => mutateBook(id, (b) => ({ ...b, ...patch })),
     deleteLookbook: (id) => setState((s) => ({ ...s, lookbooks: s.lookbooks.filter((b) => b.id !== id) })),
+    duplicateLookbook: (id) => {
+      const src = state.lookbooks.find((b) => b.id === id);
+      if (!src) return null;
+      const t = now();
+      const copy: Lookbook = {
+        ...src,
+        id: newId("lb"),
+        name: `${src.name} (copy)`,
+        looks: src.looks.map((l) => ({ ...l, id: newId("look"), items: l.items.map((i) => ({ ...i, id: newId("li") })), createdAt: t, updatedAt: t })),
+        createdAt: t,
+        updatedAt: t,
+      };
+      setState((s) => {
+        const idx = s.lookbooks.findIndex((b) => b.id === id);
+        const list = [...s.lookbooks];
+        list.splice(idx + 1, 0, copy);
+        return { ...s, lookbooks: list };
+      });
+      return copy.id;
+    },
+    saveNow: () => {
+      try {
+        saveState(state);
+        setSavedAt(now());
+        setSaveError(false);
+        return true;
+      } catch {
+        setSaveError(true);
+        return false;
+      }
+    },
 
     addLook: (bookId, name) => {
       const book = state.lookbooks.find((b) => b.id === bookId);
       if (!book || book.looks.length >= MAX_LOOKS) return null;
       const last = book.looks[book.looks.length - 1];
+      const plan = currentPlan();
       const look = emptyLook(name?.trim() || lookLetter(book.looks.length), {
-        eventDate: last?.eventDate,
-        durationDays: last?.durationDays ?? 3,
+        eventDate: last?.eventDate ?? plan?.eventDate,
+        durationDays: last?.durationDays ?? plan?.durationDays ?? 3,
       });
       mutateBook(bookId, (b) => ({ ...b, looks: [...b.looks, look] }));
       return look.id;

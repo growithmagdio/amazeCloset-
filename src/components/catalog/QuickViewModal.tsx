@@ -6,7 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Heart, ShieldCheck, X } from "lucide-react";
 import { ListingMode, Product } from "@/lib/types";
 import { canBuy, canRent, discountPercent } from "@/lib/marketplace";
-import { formatINR, getMinSelectableEventDate } from "@/lib/format";
+import { formatINR, formatReadableDate, getMinSelectableEventDate, getRentalPrice } from "@/lib/format";
+import { useEventPlan } from "@/lib/event-plan";
 import { useApp } from "@/components/providers/AppProvider";
 import { AddToLookbook } from "@/components/lookbook/AddToLookbook";
 
@@ -18,6 +19,7 @@ interface QuickViewModalProps {
 export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const { addToCart, toggleWishlist, isWishlisted } = useApp();
+  const { plan, expired } = useEventPlan();
 
   const [modePick, setModePick] = useState<{ id: string; mode: ListingMode } | null>(null);
 
@@ -188,9 +190,13 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                         image: product.images[0],
                         category: product.category,
                         size,
-                        eventDate: getMinSelectableEventDate(product.deliveryLeadDays + 7),
-                        durationDays: 3,
-                        rentalPrice: product.rentalPrice3Day,
+                        // The customer's saved event date when it suits this piece; otherwise the earliest sensible date
+                        eventDate:
+                          plan && !expired && plan.eventDate >= getMinSelectableEventDate(product.deliveryLeadDays)
+                            ? plan.eventDate
+                            : getMinSelectableEventDate(product.deliveryLeadDays + 7),
+                        durationDays: plan && !expired ? plan.durationDays : 3,
+                        rentalPrice: getRentalPrice(product, plan && !expired ? plan.durationDays : 3),
                         securityDeposit: product.securityDeposit,
                       });
                       onClose();
@@ -222,6 +228,13 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
 
+                {mode !== "BUY" && (
+                  <p className="text-center text-[0.68rem] text-[#635B55]" data-testid="qv-date-note">
+                    {plan && !expired && plan.eventDate >= getMinSelectableEventDate(product.deliveryLeadDays)
+                      ? `Adds a rental for your event on ${formatReadableDate(plan.eventDate)}, ${plan.durationDays} days.`
+                      : `Adds a rental for ${formatReadableDate(getMinSelectableEventDate(product.deliveryLeadDays + 7))}, 3 days. Choose your exact date on the product page.`}
+                  </p>
+                )}
                 <AddToLookbook product={product} mode={mode} size={size} tone="light" />
 
                 <p className="flex items-center justify-center gap-2 text-[0.68rem] text-[#635B55] pt-1">

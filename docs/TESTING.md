@@ -1,7 +1,47 @@
-# Test report (Phases 2–5)
+# Test report (Phases 2–5 and the customer journey update)
 
-Tested on 28 Dec 2026 against a production build of `marketplace-dev`
-(Chrome, automated with Playwright). Demo data reset after testing.
+Latest run: 29 Dec 2026, production build of local `main` (Chrome,
+Playwright), demo data reset after testing. Earlier sections were run on
+`marketplace-dev` on 28 Dec 2026 and have been re-run on `main`.
+
+## Customer journey update (account creation, lookbook, journey polish)
+
+New journey suite `j6`, run at three widths:
+
+| Width | Result |
+|---|---|
+| Desktop 1440 | 51 / 51 passed |
+| Tablet 820 | 53 / 53 passed |
+| Phone 390 | 53 / 53 passed |
+
+Checks: guest browsing; protected account pages; `/login?mode=register`
+forwards; welcome benefits; Google demo notice; empty, weak-password,
+mismatch and consent validation; password toggles; account created;
+personalisation saved, persisted, edited; Start Exploring uses preferences;
+duplicate email and duplicate mobile refused; sign out and sign in; lookbook
+created with example name, occasion, date and notes; Complete the Look adds
+outfit + jewellery; pieces grouped (Outfit, Jewellery, From my wardrobe);
+rental and purchase subtotals, deposit separate; share link → read-only view →
+Save a copy; broken share link; dashboard card date / products / estimated
+total; duplicate and delete lookbook; wardrobe piece added to a look at ₹0;
+compare rows (outfit, jewellery, accessories, Rent/Buy, duration, deposit);
+add look to bag (owned piece excluded); bag Rental / Purchase views and
+totals; checkout opens; category circles; phone bottom bar on Shop and not on
+the homepage; phone account menu; no horizontal overflow; no console errors.
+
+Re-run of earlier suites on the same build: Phase 5 QA 29/29, Phase 3
+journeys 38/38 (now including Terms consent), Phase 3 responsive 36/36,
+Phase 4 journeys 39/39, Phase 4 responsive 36/36, Phase 2 scripts and the
+event-date smoke test clean, link crawl 92 pages (only the deliberate 404).
+Pixel comparison against the live production build: homepage, collections,
+about, B2B and FAQ identical below the header on desktop and phone (the only
+header difference is the Shop menu added in Phase 2). TypeScript clean; lint
+unchanged (3 existing errors in files not touched by this work).
+
+Test updates for intended changes: Terms checkbox in the checkout register
+form, "PIN Code" label and message, the new "When is the celebration?" step in
+personalised discovery, renamed totals (Estimated total, Rental/Purchase
+subtotal, Rental Total / Purchase Total in the bag).
 
 ## Customer journeys — 37 / 37 passed
 

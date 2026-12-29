@@ -18,6 +18,8 @@ import {
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { QuickViewModal } from "@/components/catalog/QuickViewModal";
 import { DiscoveryModal } from "./DiscoveryModal";
+import { EventDateChip } from "@/components/event/EventDate";
+import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 
 const PAGE_SIZE = 9;
 const NO_FILTERS: Partial<MarketFilters> = {};
@@ -437,16 +439,19 @@ export function MarketplaceClient({
               </button>
             ))}
           </div>
-          {showDiscovery && bannerHidden && (
-            <button
-              type="button"
-              onClick={() => setDiscoveryOpen(true)}
-              className="inline-flex items-center gap-2 self-start text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292] cursor-pointer md:self-auto"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Personalise my edit
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            {filters.mode !== "BUY" && <EventDateChip />}
+            {showDiscovery && bannerHidden && (
+              <button
+                type="button"
+                onClick={() => setDiscoveryOpen(true)}
+                className="inline-flex items-center gap-2 self-start text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292] cursor-pointer md:self-auto"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Personalise my edit
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Search, count, sort */}
@@ -582,6 +587,8 @@ export function MarketplaceClient({
             )}
           </div>
         </div>
+
+        <RecentlyViewed className="mt-20" />
       </div>
 
       {/* Mobile filter drawer */}

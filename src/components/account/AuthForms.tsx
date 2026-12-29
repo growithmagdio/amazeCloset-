@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Eye, EyeOff, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/format";
 import { Field, inputCls, primaryBtn } from "./ui";
@@ -14,12 +16,18 @@ export function AuthForms({
   initialMode = "signin",
   onDone,
   compact = false,
+  registerHref,
 }: {
   initialMode?: "signin" | "register";
   onDone?: () => void;
   compact?: boolean;
+  /** When set, "Create Account" opens the full guided sign-up instead of the short form */
+  registerHref?: string;
 }) {
+  const router = useRouter();
   const { login, register, loginDemo } = useAuth();
+  const [showPw, setShowPw] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [mode, setMode] = useState(initialMode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,6 +45,7 @@ export function AuthForms({
       if (form.phone.replace(/\D/g, "").length < 10) errs.phone = "Please enter a 10-digit mobile number.";
       if (form.password.length < 8) errs.password = "Use at least 8 characters.";
       if (form.confirm !== form.password) errs.confirm = "Passwords don't match.";
+      if (!consent) errs.consent = "Please accept the Terms and Privacy Policy.";
     } else if (!form.password) {
       errs.password = "Please enter your password.";
     }
@@ -51,7 +60,7 @@ export function AuthForms({
     setBusy(true);
     try {
       if (mode === "register") {
-        await register({ name: form.name, email: form.email, phone: form.phone, password: form.password });
+        await register({ name: form.name, email: form.email, phone: form.phone, password: form.password, consent });
       } else {
         await login(form.email, form.password);
       }
@@ -73,6 +82,10 @@ export function AuthForms({
             role="tab"
             aria-selected={mode === m}
             onClick={() => {
+              if (m === "register" && registerHref) {
+                router.push(registerHref);
+                return;
+              }
               setMode(m);
               setError("");
               setFieldErrors({});
@@ -103,21 +116,56 @@ export function AuthForms({
         )}
         <div className={cn("grid gap-4", mode === "register" && !compact && "sm:grid-cols-2")}>
           <Field label="Password" htmlFor="auth-password" error={fieldErrors.password}>
-            <input
-              id="auth-password"
-              type="password"
-              autoComplete={mode === "register" ? "new-password" : "current-password"}
-              value={form.password}
-              onChange={set("password")}
-              className={inputCls}
-            />
+            <div className="relative">
+              <input
+                id="auth-password"
+                type={showPw ? "text" : "password"}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                value={form.password}
+                onChange={set("password")}
+                className={cn(inputCls, "pr-12")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                aria-label={showPw ? "Hide password" : "Show password"}
+                aria-pressed={showPw}
+                className="absolute right-0 top-0 flex h-full w-12 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
+              >
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </Field>
           {mode === "register" && (
             <Field label="Confirm Password" htmlFor="auth-confirm" error={fieldErrors.confirm}>
-              <input id="auth-confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={set("confirm")} className={inputCls} />
+              <input id="auth-confirm" type={showPw ? "text" : "password"} autoComplete="new-password" value={form.confirm} onChange={set("confirm")} className={inputCls} />
             </Field>
           )}
         </div>
+
+        {mode === "register" && (
+          <div className="space-y-1">
+            <label className="flex cursor-pointer items-start gap-3 text-[0.75rem] text-[#CFC6B8]">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#C6A36A]" />
+              <span>
+                I agree to the{" "}
+                <Link href="/policies/terms" target="_blank" className="text-[#C6A36A] hover:underline">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/policies/privacy" target="_blank" className="text-[#C6A36A] hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+            {fieldErrors.consent && (
+              <p role="alert" className="text-[0.7rem] text-red-300">
+                {fieldErrors.consent}
+              </p>
+            )}
+          </div>
+        )}
 
         {error && (
           <p role="alert" className="flex items-start gap-2 border border-red-400/40 bg-red-950/30 p-3 text-xs text-red-200">

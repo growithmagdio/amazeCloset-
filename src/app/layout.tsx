@@ -5,6 +5,7 @@ import { AppProvider } from "@/components/providers/AppProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { CustomCursor } from "@/components/motion/CustomCursor";
 import { Navbar } from "@/components/layout/Navbar";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { readDb } from "@/lib/db/store";
@@ -69,6 +70,7 @@ export default function RootLayout({
             <CartDrawer />
             <main className="relative min-h-screen">{children}</main>
             <Footer />
+            <MobileTabBar />
           </SmoothScroll>
         </AppProvider>
       </body>

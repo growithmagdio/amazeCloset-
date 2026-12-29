@@ -2,6 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { readDb } from "@/lib/db/store";
 import { ProductDetailClient } from "@/components/catalog/ProductDetailClient";
+import { completeLookFor } from "@/lib/lookbook";
 import {
   APPAREL_DEPARTMENTS,
   departmentOf,
@@ -113,6 +114,7 @@ export default async function ProductDetailPage({
       vendorsById={vendorsById}
       crumbs={crumbs}
       initialMode={sp.mode === "buy" ? "BUY" : undefined}
+      completeLook={completeLookFor(product, listed)}
     />
   );
 }

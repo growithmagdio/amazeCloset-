@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,6 +39,9 @@ import { useApp } from "@/components/providers/AppProvider";
 import { ProductCard } from "./ProductCard";
 import { AvailabilityCalendar, UnavailableRange } from "./AvailabilityCalendar";
 import { AddToLookbook } from "@/components/lookbook/AddToLookbook";
+import { CompleteTheLook } from "./CompleteTheLook";
+import { useEventPlan } from "@/lib/event-plan";
+import { recordView } from "@/lib/recently-viewed";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -50,6 +53,8 @@ interface ProductDetailClientProps {
   vendorsById?: Record<string, Vendor>;
   /** Shop / Department / Sub-category trail */
   crumbs?: { label: string; href: string }[];
+  /** Jewellery and accessories suggested for an outfit */
+  completeLook?: Product[];
   /** From ?mode=buy */
   initialMode?: ListingMode;
 }
@@ -63,9 +68,16 @@ export function ProductDetailClient({
   vendorsById = {},
   crumbs,
   initialMode,
+  completeLook = [],
 }: ProductDetailClientProps) {
   const router = useRouter();
-  const { addToCart, toggleWishlist, isWishlisted } = useApp();
+  const { addToCart, toggleWishlist, isWishlisted, showToast } = useApp();
+  const { plan, expired: planExpired, setPlan } = useEventPlan();
+  /** Set once the customer picks a date or length here, so the saved date never overrides their choice */
+  const dateTouched = useRef(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLDivElement>(null);
+  const [actionsVisible, setActionsVisible] = useState(false);
 
   const rentable = canRent(product);
   const buyable = canBuy(product);
@@ -96,6 +108,43 @@ export function ProductDetailClient({
 
   const rentalPrice = getRentalPrice(product, duration);
   const windowDates = computeRentalWindow(eventDate, duration);
+  const productMinDate = getMinSelectableEventDate(product.deliveryLeadDays);
+
+  // Remember that this piece was viewed (Recently viewed on Shop and the bag)
+  useEffect(() => {
+    recordView(product.id);
+  }, [product.id]);
+
+  // Start from the customer's saved event date, unless they already chose one here
+  useEffect(() => {
+    if (!plan || planExpired || dateTouched.current) return;
+    if (plan.eventDate < productMinDate) return;
+    const t = setTimeout(() => {
+      setEventDate(plan.eventDate);
+      setDuration(plan.durationDays);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [plan, planExpired, productMinDate]);
+
+  // The phone bar steps aside while the page's own buttons are on screen
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setActionsVisible(e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const pickDate = (d: string) => {
+    dateTouched.current = true;
+    setEventDate(d);
+  };
+  const pickDuration = (d: RentalDuration) => {
+    dateTouched.current = true;
+    setDuration(d);
+  };
+  const usingSavedDate = !!plan && !planExpired && plan.eventDate === eventDate && plan.durationDays === duration;
+  const savedTooSoon = !!plan && !planExpired && plan.eventDate < productMinDate;
   const saved = isWishlisted(product.id);
   const activeSizeMeta = product.sizes.find((s) => s.size === size);
   const saleQty = activeSizeMeta?.saleQty ?? 0;
@@ -167,6 +216,23 @@ export function ProductDetailClient({
       cancelled = true;
     };
   }, [product.id, size, eventDate, duration, mode]);
+
+  const addRental = () => {
+    if (!availability.available || availability.checking) return;
+    addToCart({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      designer: product.designer,
+      image: product.images[0],
+      category: product.category,
+      size,
+      eventDate,
+      durationDays: duration,
+      rentalPrice,
+      securityDeposit: product.securityDeposit,
+    });
+  };
 
   const handleReserve = () => {
     if (!availability.available) return;
@@ -463,7 +529,7 @@ export function ProductDetailClient({
                   <button
                     key={days}
                     type="button"
-                    onClick={() => setDuration(days)}
+                    onClick={() => pickDuration(days)}
                     className={`border py-3 text-center transition-colors cursor-pointer ${
                       duration === days
                         ? "border-[#C6A36A] bg-[#C6A36A]/15 text-[#F6F0E8]"
@@ -519,7 +585,7 @@ export function ProductDetailClient({
             </div>
 
             {/* Event Date & Live Availability Check */}
-            <div className="space-y-2.5 border border-[#C6A36A]/25 bg-[#181414] p-5">
+            <div ref={dateRef} className="scroll-mt-32 space-y-2.5 border border-[#C6A36A]/25 bg-[#181414] p-5">
               <label className="flex items-center gap-2 text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">
                 <Calendar className="h-3.5 w-3.5" />
                 Select Event Date
@@ -528,12 +594,37 @@ export function ProductDetailClient({
                 type="date"
                 min={getMinSelectableEventDate(product.deliveryLeadDays)}
                 value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
+                onChange={(e) => pickDate(e.target.value)}
                 className="w-full border border-[#F6F0E8]/20 bg-[#100D0D] px-4 py-3 text-sm text-[#F6F0E8] focus:border-[#C6A36A] focus:outline-none [color-scheme:dark]"
               />
               <div className="flex items-center justify-between text-[0.7rem] text-[#BFB5A7] pt-1">
                 <span>Window: {formatReadableDate(windowDates.rentalStartDate)}</span>
                 <span>→ {formatReadableDate(windowDates.rentalEndDate)}</span>
+              </div>
+              <div className="text-[0.7rem]" data-testid="pdp-date-note">
+                {usingSavedDate ? (
+                  <p className="text-[#C6A36A]">Using your saved event date. Change it here for this piece only.</p>
+                ) : savedTooSoon ? (
+                  <p className="text-[#DEC292]">
+                    Your saved event date ({formatReadableDate(plan!.eventDate)}) is too soon for this piece; the earliest is {formatReadableDate(productMinDate)}.
+                  </p>
+                ) : (
+                  <p className="text-[#BFB5A7]">
+                    {plan && !planExpired
+                      ? `Your saved event date is ${formatReadableDate(plan.eventDate)}, ${plan.durationDays} days. `
+                      : "Shopping for one occasion? "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlan(eventDate, duration);
+                        showToast(`${formatReadableDate(eventDate)}, ${duration} days saved as your event date. It will be used for your other rentals too.`);
+                      }}
+                      className="text-[#C6A36A] underline-offset-4 hover:underline cursor-pointer"
+                    >
+                      {plan && !planExpired ? "Use this date instead" : "Save this as my event date"}
+                    </button>
+                  </p>
+                )}
               </div>
 
               <AvailabilityCalendar
@@ -544,7 +635,7 @@ export function ProductDetailClient({
                 duration={duration}
                 minDate={getMinSelectableEventDate(product.deliveryLeadDays)}
                 selected={eventDate}
-                onSelect={setEventDate}
+                onSelect={pickDate}
               />
 
               {availability.checking ? (
@@ -600,21 +691,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 disabled={!availability.available}
-                onClick={() =>
-                  addToCart({
-                    productId: product.id,
-                    slug: product.slug,
-                    name: product.name,
-                    designer: product.designer,
-                    image: product.images[0],
-                    category: product.category,
-                    size,
-                    eventDate,
-                    durationDays: duration,
-                    rentalPrice,
-                    securityDeposit: product.securityDeposit,
-                  })
-                }
+                onClick={addRental}
                 className="w-full border border-[#F6F0E8]/30 py-3.5 text-[0.68rem] uppercase tracking-[0.24em] text-[#F6F0E8] hover:border-[#C6A36A] hover:text-[#C6A36A] transition-colors disabled:opacity-40 cursor-pointer"
               >
                 Add to Rental Bag
@@ -623,7 +700,7 @@ export function ProductDetailClient({
             </>
             )}
 
-            <div className="-mt-2 border-b border-[#F6F0E8]/10 pb-1">
+            <div ref={actionsRef} className="-mt-2 border-b border-[#F6F0E8]/10 pb-1">
               <AddToLookbook
                 product={product}
                 vendor={vendor}
@@ -803,6 +880,10 @@ export function ProductDetailClient({
           </div>
         </div>
 
+        {isApparel && completeLook.length > 0 && (
+          <CompleteTheLook outfit={product} outfitVendor={vendor} pieces={completeLook} vendorsById={vendorsById} mode={mode} size={size} eventDate={eventDate} durationDays={duration} />
+        )}
+
         {/* Similar Outfits */}
         {similar.length > 0 && (
           <section className="mt-24 pt-16 pb-20 lg:pb-0 border-t border-[#C6A36A]/20">
@@ -848,41 +929,57 @@ export function ProductDetailClient({
         )}
       </div>
 
-      {/* Sticky Mobile Bottom Booking Bar (safe-area aware, 44px+ touch target) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-[#C6A36A]/30 bg-[#100D0D]/95 px-4 pt-3 backdrop-blur-md safe-pb lg:hidden">
+      {/* Sticky phone bar: price + Add to Bag; steps aside while the page's own buttons are on screen */}
+      <div
+        data-testid="pdp-sticky-bar"
+        aria-hidden={actionsVisible}
+        className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-[#C6A36A]/30 bg-[#100D0D]/95 px-4 pt-3 backdrop-blur-md safe-pb transition-transform duration-300 lg:hidden ${
+          actionsVisible ? "pointer-events-none translate-y-full" : "translate-y-0"
+        }`}
+      >
         <div className="min-w-0">
-          <p className="truncate font-editorial text-lg leading-tight text-[#F6F0E8]">
-            {product.name}
-          </p>
+          <p className="truncate font-editorial text-lg leading-tight text-[#F6F0E8]">{product.name}</p>
           {mode === "BUY" ? (
             <p className="text-xs text-[#C6A36A]">
               {formatINR((product.purchasePrice ?? 0) * quantity)}
               {quantity > 1 && <span className="text-[#BFB5A7]"> · {quantity} pcs</span>}
+              {size && <span className="text-[#BFB5A7]"> · Size {size}</span>}
             </p>
           ) : (
             <p className="text-xs text-[#C6A36A]">
-              {formatINR(rentalPrice)} <span className="text-[#BFB5A7]">/ {duration}d</span>
+              {formatINR(rentalPrice)} <span className="text-[#BFB5A7]">/ {duration} days · {formatReadableDate(eventDate)}</span>
+              <span className="block text-[0.65rem] text-[#BFB5A7]">+ {formatINR(product.securityDeposit)} refundable deposit</span>
             </p>
           )}
         </div>
         {mode === "BUY" ? (
           <button
             type="button"
+            tabIndex={actionsVisible ? -1 : 0}
             onClick={() => addPurchase(false)}
             disabled={saleQty <= 0}
             className="shrink-0 min-h-[44px] bg-[#C6A36A] px-5 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-[#100D0D] disabled:opacity-45 cursor-pointer"
           >
             {saleQty > 0 ? "Add to Bag" : "Sold Out"}
           </button>
+        ) : availability.available && !availability.checking ? (
+          <button
+            type="button"
+            tabIndex={actionsVisible ? -1 : 0}
+            onClick={addRental}
+            className="shrink-0 min-h-[44px] bg-[#C6A36A] px-5 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-[#100D0D] cursor-pointer"
+          >
+            Add to Bag
+          </button>
         ) : (
-        <button
-          type="button"
-          onClick={handleReserve}
-          disabled={!availability.available || availability.checking}
-          className="shrink-0 min-h-[44px] bg-[#C6A36A] px-5 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-[#100D0D] disabled:opacity-45 cursor-pointer"
-        >
-          {availability.available ? "Reserve" : "Unavailable"}
-        </button>
+          <button
+            type="button"
+            tabIndex={actionsVisible ? -1 : 0}
+            onClick={() => dateRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="shrink-0 min-h-[44px] border border-[#C6A36A] px-5 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-[#C6A36A] cursor-pointer"
+          >
+            {availability.checking ? "Checking…" : "Change date"}
+          </button>
         )}
       </div>
     </div>

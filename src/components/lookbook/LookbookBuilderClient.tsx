@@ -13,6 +13,8 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Save,
+  Share2,
   ShoppingBag,
   Trash2,
 } from "lucide-react";
@@ -36,12 +38,14 @@ import {
 } from "@/lib/lookbook";
 import { useApp } from "@/components/providers/AppProvider";
 import { useLookbooks } from "@/components/providers/LookbookProvider";
+import { useEventPlan } from "@/lib/event-plan";
 import { inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 import { LoadingFrame, LookbookFrame } from "./LookbookFrame";
 import { LookBoard, PieceImage } from "./LookBoard";
 import { PiecePicker } from "./PiecePicker";
 import { AddLookToBagDialog } from "./AddLookToBagDialog";
 import { RequestDialog } from "./RequestDialog";
+import { ShareLookDialog } from "./ShareLook";
 import { ConfirmDialog, LookbookNameDialog, LookNameDialog } from "./Dialogs";
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -71,8 +75,9 @@ export function LookbookBuilderClient({
   const look = book?.looks.find((l) => l.id === lookId) ?? book?.looks[0];
 
   const [picker, setPicker] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<null | "book" | "look" | "delete-look" | "bag" | "request">(null);
+  const [dialog, setDialog] = useState<null | "book" | "look" | "delete-look" | "bag" | "request" | "share">(null);
   const [checking, setChecking] = useState(false);
+  const { plan, expired: planExpired } = useEventPlan();
 
   if (!ready) return <LoadingFrame />;
   if (!book) {
@@ -168,12 +173,13 @@ export function LookbookBuilderClient({
         <>
           {book.occasion && <span className="text-[#DEC292]">{book.occasion} · </span>}
           Combine outfits, jewellery and accessories into complete looks, then add a look to your bag.
+          {book.notes && <span className="mt-2 block text-[0.8rem] italic text-[#BFB5A7]" data-testid="lookbook-notes">“{book.notes}”</span>}
         </>
       }
       actions={
         <>
           <button type="button" onClick={() => setDialog("book")} className={secondaryBtn}>
-            <Pencil className="h-3.5 w-3.5" /> Rename
+            <Pencil className="h-3.5 w-3.5" /> Edit
           </button>
           <Link href={`/lookbook/${book.id}/compare`} className={primaryBtn}>
             <Columns2 className="h-3.5 w-3.5" /> Compare looks
@@ -254,6 +260,25 @@ export function LookbookBuilderClient({
             </div>
 
             <LookBoard look={look} slots={slots} products={productsById} wardrobe={wardrobeById} onSlot={setPicker} />
+            <div className="mt-4 grid grid-cols-3 border border-[#F6F0E8]/12" role="group" aria-label="Look actions">
+              <Link href={`/lookbook/${book.id}/compare`} className="flex flex-col items-center gap-1.5 py-3 text-[0.58rem] uppercase tracking-[0.2em] text-[#CFC6B8] hover:text-[#C6A36A]">
+                <Columns2 className="h-4 w-4" aria-hidden /> Compare
+              </Link>
+              <button
+                type="button"
+                data-testid="save-lookbook"
+                onClick={() => {
+                  const ok = lb.saveNow();
+                  showToast(ok ? "Lookbook saved in this browser." : "Not saved: this browser's storage is full.", ok ? "gold" : "error");
+                }}
+                className="flex flex-col items-center gap-1.5 border-x border-[#F6F0E8]/12 py-3 text-[0.58rem] uppercase tracking-[0.2em] text-[#CFC6B8] hover:text-[#C6A36A] cursor-pointer"
+              >
+                <Save className="h-4 w-4" aria-hidden /> Save
+              </button>
+              <button type="button" data-testid="share-look" onClick={() => setDialog("share")} className="flex flex-col items-center gap-1.5 py-3 text-[0.58rem] uppercase tracking-[0.2em] text-[#CFC6B8] hover:text-[#C6A36A] cursor-pointer">
+                <Share2 className="h-4 w-4" aria-hidden /> Share
+              </button>
+            </div>
             <p className="mt-3 text-[0.68rem] text-[#BFB5A7]">Tap any tile to add or replace that piece. A styling board, not a virtual try-on.</p>
           </div>
 
@@ -270,6 +295,21 @@ export function LookbookBuilderClient({
                 onChange={(e) => lb.updateLook(book.id, look.id, { eventDate: e.target.value || undefined })}
                 className={inputCls}
               />
+              {plan && !planExpired && (look.eventDate !== plan.eventDate || look.durationDays !== plan.durationDays) && (
+                <p className="text-[0.7rem] text-[#BFB5A7]" data-testid="look-date-offer">
+                  Your saved event date is {formatReadableDate(plan.eventDate)}, {plan.durationDays} days.{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      lb.updateLook(book.id, look.id, { eventDate: plan.eventDate, durationDays: plan.durationDays });
+                      showToast(`${look.name} now uses ${formatReadableDate(plan.eventDate)}, ${plan.durationDays} days.`);
+                    }}
+                    className="text-[#C6A36A] underline-offset-4 hover:underline cursor-pointer"
+                  >
+                    Use it for this look
+                  </button>
+                </p>
+              )}
               {look.eventDate && look.eventDate < minDate && (
                 <p className="text-[0.7rem] text-red-300">This date is too soon for rental delivery. Choose {formatReadableDate(minDate)} or later.</p>
               )}
@@ -329,8 +369,12 @@ export function LookbookBuilderClient({
                 </button>
               </div>
             ) : (
+              <div>
+                {groupItems(items, (id) => slots.find((x) => x.id === id)?.group).map(([group, groupList]) => (
+                  <div key={group} data-testid={`piece-group-${group.toLowerCase().replace(/\s+/g, "-")}`}>
+                    <p className="border-b border-[#F6F0E8]/10 bg-[#100D0D]/50 px-5 py-2 text-[0.56rem] uppercase tracking-[0.24em] text-[#C6A36A] md:px-6">{group}</p>
               <ul className="divide-y divide-[#F6F0E8]/10">
-                {items.map((item) => (
+                {groupList.map((item) => (
                   <PieceRow
                     key={item.id}
                     item={item}
@@ -350,6 +394,9 @@ export function LookbookBuilderClient({
                   />
                 ))}
               </ul>
+                  </div>
+                ))}
+              </div>
             )}
 
             {emptySlots.length > 0 && items.length > 0 && (
@@ -368,21 +415,21 @@ export function LookbookBuilderClient({
             {/* Totals */}
             <div className="border-t border-[#F6F0E8]/10 px-5 py-5 md:px-6">
               <dl className="space-y-2 text-sm">
-                <TotalRow label={`Rental charges (${look.durationDays} days)`} value={formatINR(totals.rental)} />
-                <TotalRow label="Purchase charges" value={formatINR(totals.purchase)} />
-                {totals.ownedCount > 0 && <TotalRow label={`From your wardrobe (${totals.ownedCount})`} value={formatINR(0)} />}
+                <TotalRow label={`Rental subtotal (${totals.rentCount} piece${totals.rentCount === 1 ? "" : "s"}, ${look.durationDays} days)`} value={formatINR(totals.rental)} testId="rental-subtotal" />
+                <TotalRow label={`Purchase subtotal (${totals.buyCount} piece${totals.buyCount === 1 ? "" : "s"})`} value={formatINR(totals.purchase)} testId="purchase-subtotal" />
+                {totals.ownedCount > 0 && <TotalRow label={`From your wardrobe (${totals.ownedCount}, not charged)`} value={formatINR(0)} testId="owned-subtotal" />}
               </dl>
               <div className="mt-4 border-t border-[#F6F0E8]/10 pt-4">
-                <p className="text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated spend</p>
+                <p className="text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated total</p>
                 <p className="font-numeral text-4xl text-[#F6F0E8]" data-testid="estimated-spend">
                   {formatINR(totals.estimatedSpend)}
                 </p>
               </div>
               <dl className="mt-3 text-sm">
-                <TotalRow label="Refundable deposits (separate)" value={formatINR(totals.deposits)} testId="deposits" />
+                <TotalRow label="Refundable deposit (separate)" value={formatINR(totals.deposits)} testId="deposits" />
               </dl>
               <p className="mt-2 text-[0.68rem] text-[#BFB5A7]">
-                Deposits are not part of the estimated spend; they are refunded after the rental is returned. Delivery is confirmed at checkout.
+                The deposit is not part of the estimated total; it is refunded after the rental is returned. Delivery is confirmed at checkout.
               </p>
             </div>
 
@@ -438,7 +485,7 @@ export function LookbookBuilderClient({
       {/* Phone: totals stay in reach */}
       <div className="fixed inset-x-0 bottom-0 z-[90] flex items-center justify-between gap-4 border-t border-[#C6A36A]/25 bg-[#100D0D]/95 px-5 py-3 backdrop-blur lg:hidden">
         <span>
-          <span className="block text-[0.55rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated spend</span>
+          <span className="block text-[0.55rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated total</span>
           <span className="font-numeral text-xl">{formatINR(totals.estimatedSpend)}</span>
           {totals.deposits > 0 && <span className="block text-[0.6rem] text-[#BFB5A7]">+ {formatINR(totals.deposits)} refundable deposit</span>}
         </span>
@@ -478,11 +525,23 @@ export function LookbookBuilderClient({
           showToast("Look deleted.");
         }}
       />
+      {dialog === "share" && <ShareLookDialog onClose={() => setDialog(null)} book={book} look={look} />}
       {dialog === "bag" && <AddLookToBagDialog open onClose={() => setDialog(null)} look={look} products={productsById} wardrobe={wardrobeById} />}
       {dialog === "request" && <RequestDialog open onClose={() => setDialog(null)} book={book} look={look} wardrobe={wardrobeById} />}
       <div className="h-20 lg:hidden" aria-hidden />
     </LookbookFrame>
   );
+}
+
+const GROUP_LABEL: Record<string, string> = { OUTFIT: "Outfit", JEWELLERY: "Jewellery", ACCESSORY: "Accessories", OTHER: "Accessories" };
+const GROUP_ORDER = ["Outfit", "Jewellery", "Accessories", "From my wardrobe"];
+function groupItems(items: LookItem[], groupOf: (slotId: string) => string | undefined): [string, LookItem[]][] {
+  const map = new Map<string, LookItem[]>();
+  for (const i of items) {
+    const g = i.source === "WARDROBE" ? "From my wardrobe" : GROUP_LABEL[groupOf(i.slotId) ?? ""] ?? (i.slotId === "outfit" ? "Outfit" : "Accessories");
+    map.set(g, [...(map.get(g) ?? []), i]);
+  }
+  return GROUP_ORDER.filter((g) => map.has(g)).map((g) => [g, map.get(g)!]);
 }
 
 function IconBtn({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {

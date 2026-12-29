@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Address } from "@/lib/types";
 import { cn } from "@/lib/format";
+import { PinLookup, lookupPincode } from "@/lib/pincode";
 import { Field, inputCls, primaryBtn, secondaryBtn } from "./ui";
 
 export const INDIAN_STATES = [
@@ -49,6 +50,30 @@ export function AddressForm({
 }) {
   const [a, setA] = useState<AddressInput>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [pin, setPin] = useState<PinLookup | null>(null);
+  /** Fields the PIN lookup filled, so it may refill them but never overwrites what the customer typed */
+  const [autoFilled, setAutoFilled] = useState<{ city?: string; state?: string }>({});
+
+  const onPin = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 6);
+    if (value.length < 6) {
+      setA((p) => ({ ...p, pincode: value }));
+      setPin(null);
+      return;
+    }
+    const r = lookupPincode(value);
+    const cityFree = !a.city.trim() || a.city === autoFilled.city;
+    const stateFree = a.state === initial.state || a.state === autoFilled.state;
+    setPin(r);
+    setA({
+      ...a,
+      pincode: value,
+      city: r.city && cityFree ? r.city : a.city,
+      state: r.state && stateFree ? r.state : a.state,
+    });
+    setAutoFilled({ city: r.city && cityFree ? r.city : undefined, state: r.state && stateFree ? r.state : undefined });
+  };
+
   const set = (k: keyof AddressInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setA((prev) => ({ ...prev, [k]: e.target.value }));
 
@@ -59,7 +84,7 @@ export function AddressForm({
     if (a.phone.replace(/\D/g, "").length < 10) errs.phone = "Please enter a 10-digit mobile number.";
     if (a.line1.trim().length < 4) errs.line1 = "Please enter the house / street.";
     if (a.city.trim().length < 2) errs.city = "Please enter the city.";
-    if (!/^\d{6}$/.test(a.pincode.trim())) errs.pincode = "Please enter a 6-digit pincode.";
+    if (!/^[1-9]\d{5}$/.test(a.pincode.trim())) errs.pincode = "Please enter a valid 6-digit PIN code.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     onSave({ ...a, pincode: a.pincode.trim() });
@@ -102,11 +127,32 @@ export function AddressForm({
         <Field label="Landmark (optional)" htmlFor={id("landmark")}>
           <input id={id("landmark")} value={a.landmark ?? ""} onChange={set("landmark")} className={inputCls} />
         </Field>
+        <Field label="PIN Code" htmlFor={id("pin")} error={errors.pincode}>
+          <input
+            id={id("pin")}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            maxLength={6}
+            value={a.pincode}
+            onChange={onPin}
+            aria-describedby={id("pin-note")}
+            className={inputCls}
+          />
+          <p
+            id={id("pin-note")}
+            aria-live="polite"
+            data-testid="pin-note"
+            className={cn("text-[0.7rem]", pin?.status === "CITY" ? "text-[#C6A36A]" : pin ? "text-[#DEC292]" : "text-[#BFB5A7]")}
+          >
+            {pin?.status === "CITY"
+              ? `${pin.message}. Filled in for you; edit if needed.`
+              : pin
+                ? pin.message
+                : "Enter your PIN code first and we'll fill in the city and state."}
+          </p>
+        </Field>
         <Field label="City" htmlFor={id("city")} error={errors.city}>
           <input id={id("city")} autoComplete="address-level2" value={a.city} onChange={set("city")} className={inputCls} />
-        </Field>
-        <Field label="Pincode" htmlFor={id("pin")} error={errors.pincode}>
-          <input id={id("pin")} inputMode="numeric" autoComplete="postal-code" maxLength={6} value={a.pincode} onChange={set("pincode")} className={inputCls} />
         </Field>
         <Field label="State" htmlFor={id("state")} className="sm:col-span-2">
           <select id={id("state")} value={a.state} onChange={set("state")} className={inputCls}>

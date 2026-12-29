@@ -67,6 +67,13 @@ export function AddToLookbook({
   );
 }
 
+export interface LookbookPick {
+  product: Product;
+  vendor?: Vendor;
+  mode: ListingMode;
+  size?: string;
+}
+
 function AddDialog({
   product,
   vendor,
@@ -86,19 +93,58 @@ function AddDialog({
   onClose: () => void;
   onAdded?: () => void;
 }) {
+  return (
+    <AddToLookbookDialog
+      picks={[{ product, vendor, mode, size }]}
+      eventDate={eventDate}
+      durationDays={durationDays}
+      onClose={onClose}
+      onAdded={onAdded}
+    />
+  );
+}
+
+/**
+ * Places one or more pieces into a look (each in its own slot, replacing
+ * what was there). The look's event date is filled only if it has none.
+ */
+export function AddToLookbookDialog({
+  picks,
+  eventDate,
+  durationDays,
+  onClose,
+  onAdded,
+}: {
+  picks: LookbookPick[];
+  eventDate?: string;
+  durationDays?: RentalDuration;
+  onClose: () => void;
+  onAdded?: () => void;
+}) {
   const { showToast } = useApp();
   const lb = useLookbooks();
-  const lp = useMemo(() => toLookProduct(product, vendor ? { [vendor.id]: vendor } : {}), [product, vendor]);
+  const items = useMemo(
+    () =>
+      picks.map(({ product, vendor, mode, size }) => {
+        const lp = toLookProduct(product, vendor ? { [vendor.id]: vendor } : {});
+        const m = defaultMode(lp, mode);
+        return { lp, mode: m, size: fitSize(lp, m, size) };
+      }),
+    [picks]
+  );
   const [bookId, setBookId] = useState<string>(lb.lookbooks[0]?.id ?? NEW);
   const book = lb.lookbooks.find((b) => b.id === bookId);
   const [lookId, setLookId] = useState<string>(book?.looks[0]?.id ?? NEW);
   const [newBookName, setNewBookName] = useState("My Lookbook");
-  const [done, setDone] = useState<{ bookId: string; lookId: string; lookName: string; replaced?: string } | null>(null);
+  const [done, setDone] = useState<{ bookId: string; lookId: string; lookName: string; replaced: string[] } | null>(null);
 
   const look = book?.looks.find((l) => l.id === lookId);
-  const existing = look?.items.find((i) => i.slotId === lp.slotId);
-  const finalMode = defaultMode(lp, mode);
-  const finalSize = fitSize(lp, finalMode, size);
+  const replaced = items
+    .map((it) => look?.items.find((i) => i.slotId === it.lp.slotId && i.productId !== it.lp.id))
+    .filter(Boolean)
+    .map((i) => i!.snapshot.name);
+  const single = items.length === 1;
+  const sameAlready = single && look?.items.some((i) => i.productId === items[0].lp.id);
 
   const add = () => {
     let targetBook = bookId;
@@ -118,20 +164,22 @@ function AddDialog({
       targetLook = id;
       lookName = `Look ${String.fromCharCode(65 + (book?.looks.length ?? 0))}`;
     }
-    lb.placeItem(targetBook, targetLook, {
-      slotId: lp.slotId,
-      source: "CATALOGUE",
-      productId: lp.id,
-      mode: finalMode,
-      size: finalSize,
-      snapshot: { name: lp.name, designer: lp.designer, vendorName: lp.vendorName, image: lp.image },
-    });
+    for (const it of items) {
+      lb.placeItem(targetBook, targetLook, {
+        slotId: it.lp.slotId,
+        source: "CATALOGUE",
+        productId: it.lp.id,
+        mode: it.mode,
+        size: it.size,
+        snapshot: { name: it.lp.name, designer: it.lp.designer, vendorName: it.lp.vendorName, image: it.lp.image },
+      });
+    }
     const target = lb.lookbooks.find((b) => b.id === targetBook)?.looks.find((l) => l.id === targetLook);
-    if (finalMode === "RENT" && eventDate && !target?.eventDate) {
+    if (eventDate && items.some((i) => i.mode === "RENT") && !target?.eventDate) {
       lb.updateLook(targetBook, targetLook, { eventDate, durationDays: durationDays ?? 3 });
     }
-    setDone({ bookId: targetBook, lookId: targetLook, lookName, replaced: existing && existing.productId !== lp.id ? existing.snapshot.name : undefined });
-    showToast(`${lp.name} added to ${lookName}.`);
+    setDone({ bookId: targetBook, lookId: targetLook, lookName, replaced });
+    showToast(single ? `${items[0].lp.name} added to ${lookName}.` : `${items.length} pieces added to ${lookName}.`);
     onAdded?.();
   };
 
@@ -140,7 +188,7 @@ function AddDialog({
       open
       onClose={onClose}
       eyebrow="Lookbook"
-      title={done ? "Added to your look" : "Add to Lookbook"}
+      title={done ? "Added to your look" : single ? "Add to Lookbook" : `Add ${items.length} pieces to a look`}
       footer={
         done ? (
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -167,15 +215,20 @@ function AddDialog({
         <p className="flex items-start gap-3 text-sm font-light text-[#CFC6B8]">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A36A]" />
           <span>
-            {lp.name} is in “{done.lookName}”{done.replaced ? `, replacing ${done.replaced}` : ""}. Nothing is reserved until you add the look to your bag and place the order.
+            {single ? items[0].lp.name : `${items.length} pieces`} {single ? "is" : "are"} in “{done.lookName}”
+            {done.replaced.length ? `, replacing ${done.replaced.join(", ")}` : ""}. Nothing is reserved until you add the look to your bag and place the order.
           </span>
         </p>
       ) : (
         <div className="space-y-4">
-          <p className="text-sm text-[#CFC6B8]">
-            <span className="text-[#F6F0E8]">{lp.name}</span> · {finalMode === "BUY" ? "Buy" : "Rent"}
-            {finalSize ? ` · ${finalSize}` : " · size chosen in the lookbook"}
-          </p>
+          <ul className="space-y-1 text-sm text-[#CFC6B8]">
+            {items.map((it) => (
+              <li key={it.lp.id}>
+                <span className="text-[#F6F0E8]">{it.lp.name}</span> · {it.mode === "BUY" ? "Buy" : "Rent"}
+                {it.size ? ` · ${it.size}` : " · size chosen in the lookbook"}
+              </li>
+            ))}
+          </ul>
           {lb.lookbooks.length > 0 && (
             <Field label="Lookbook" htmlFor="atl-book">
               <select
@@ -213,10 +266,8 @@ function AddDialog({
               </select>
             </Field>
           )}
-          {existing && existing.productId !== lp.id && (
-            <p className="text-[0.75rem] text-[#DEC292]">This replaces {existing.snapshot.name} in that look.</p>
-          )}
-          {existing && existing.productId === lp.id && <p className="text-[0.75rem] text-[#BFB5A7]">This piece is already in that look; your choice of Rent or Buy and size will be updated.</p>}
+          {replaced.length > 0 && <p className="text-[0.75rem] text-[#DEC292]">This replaces {replaced.join(", ")} in that look.</p>}
+          {sameAlready && <p className="text-[0.75rem] text-[#BFB5A7]">This piece is already in that look; your choice of Rent or Buy and size will be updated.</p>}
         </div>
       )}
     </Modal>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CalendarHeart,
+  ChevronRight,
   Heart,
   Layers,
   LayoutGrid,
@@ -15,6 +16,8 @@ import {
   Pencil,
   Plus,
   Ruler,
+  Settings,
+  Shirt,
   Trash2,
   User,
 } from "lucide-react";
@@ -25,6 +28,7 @@ import { listOrders } from "@/lib/demo-store";
 import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLookbooks } from "@/components/providers/LookbookProvider";
+import { exploreHref } from "@/app/register/RegisterClient";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { AddressForm, emptyAddress, formatAddress } from "@/components/account/AddressForm";
 import { RentalLineCard, StatusBadge } from "@/components/account/OrderView";
@@ -108,7 +112,7 @@ export function AccountDashboard() {
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Tabs: sidebar on desktop, sliding strip on mobile */}
-        <nav aria-label="Account sections" className="lg:col-span-3">
+        <nav aria-label="Account sections" className={cn("lg:col-span-3", tab === "overview" && "hidden lg:block")}>
           <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 no-scrollbar md:mx-0 md:px-0 lg:sticky lg:top-32 lg:flex-col lg:gap-1">
             {TABS.map((t) => (
               <li key={t.id} className="shrink-0">
@@ -135,6 +139,42 @@ export function AccountDashboard() {
         <div className="min-w-0 lg:col-span-9 space-y-6">
           {tab === "overview" && (
             <>
+              <section className="lg:hidden" data-testid="account-menu" aria-label="My account menu">
+                <button type="button" onClick={() => setTab("profile")} className="mb-4 flex w-full items-center gap-4 text-left cursor-pointer">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#C6A36A]/60 bg-[#1C1818] font-editorial text-xl text-[#DEC292]">
+                    {user.name
+                      .split(" ")
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-base text-[#F6F0E8]">{user.name}</span>
+                    <span className="block text-[0.6rem] uppercase tracking-[0.2em] text-[#C6A36A]">View profile ›</span>
+                  </span>
+                </button>
+                <ul className="divide-y divide-[#F6F0E8]/10 border-y border-[#F6F0E8]/10">
+                  {[
+                    { label: "My Orders", icon: Package, go: () => setTab("orders"), count: openOrders },
+                    { label: "My Rentals", icon: CalendarHeart, go: () => setTab("rentals"), count: activeRentals },
+                    { label: "My Lookbooks", icon: Layers, go: () => setTab("lookbooks") },
+                    { label: "My Wardrobe", icon: Shirt, go: () => router.push("/lookbook/wardrobe") },
+                    { label: "Saved Items", icon: Heart, go: () => setTab("wishlist"), count: wishlist.length },
+                    { label: "Addresses", icon: MapPin, go: () => setTab("addresses") },
+                    { label: "Settings & preferences", icon: Settings, go: () => setTab("profile") },
+                  ].map((m) => (
+                    <li key={m.label}>
+                      <button type="button" onClick={m.go} className="flex w-full items-center gap-4 py-4 text-left text-sm text-[#F6F0E8] cursor-pointer">
+                        <m.icon className="h-4 w-4 text-[#C6A36A]" aria-hidden />
+                        <span className="flex-1">{m.label}</span>
+                        {!!m.count && <span className="font-numeral text-[#BFB5A7]">{m.count}</span>}
+                        <ChevronRight className="h-4 w-4 text-[#BFB5A7]" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
               <div className="grid grid-cols-2 gap-px bg-[#F6F0E8]/10 md:grid-cols-4">
                 {[
                   { label: "Orders", value: openOrders, tab: "orders" as TabId },
@@ -238,7 +278,12 @@ export function AccountDashboard() {
           {tab === "lookbooks" && <LookbooksTab />}
 
           {tab === "addresses" && <AddressBook />}
-          {tab === "profile" && <ProfileForm />}
+          {tab === "profile" && (
+            <div className="space-y-10">
+              <PreferencesPanel />
+              <ProfileForm />
+            </div>
+          )}
         </div>
       </div>
     </Frame>
@@ -441,6 +486,51 @@ function AddressBook() {
 }
 
 /** The original profile & measurements form, now tied to the signed-in customer */
+function PreferencesPanel() {
+  const { user } = useAuth();
+  const p = user?.preferences;
+  const roleLabel: Record<string, string> = { BRIDE: "Bride", GROOM: "Groom", GUEST: "Guest" };
+  const forLabel: Record<string, string> = { MYSELF: "Myself", WEDDING: "A wedding", FAMILY: "Family or a friend" };
+  const catLabel: Record<string, string> = { women: "Womenswear", men: "Menswear", jewellery: "Jewellery", accessories: "Accessories" };
+  const rows: [string, string | undefined][] = [
+    ["Shopping for", p?.shoppingFor ? forLabel[p.shoppingFor] : undefined],
+    ["Role", p?.role ? roleLabel[p.role] : undefined],
+    ["Occasions", p?.occasions.length ? p.occasions.join(", ") : undefined],
+    ["Shopping preferences", p?.categories.length ? p.categories.map((c) => catLabel[c]).join(", ") : undefined],
+    ["Preferred city", p?.city],
+  ];
+  const any = rows.some(([, v]) => v);
+  return (
+    <section className={cn(panelCls, "p-6 md:p-8")} data-testid="preferences-panel">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="font-editorial text-2xl">Your preferences</h2>
+        <span className="flex gap-5 text-[0.62rem] uppercase tracking-[0.22em]">
+          {any && (
+            <Link href={exploreHref(p)} className="text-[#C6A36A] hover:text-[#DEC292]">
+              Shop my edit
+            </Link>
+          )}
+          <Link href="/register?step=personalise" className="text-[#BFB5A7] hover:text-[#C6A36A]">
+            {any ? "Edit" : "Add preferences"}
+          </Link>
+        </span>
+      </div>
+      {any ? (
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[0.58rem] uppercase tracking-[0.2em] text-[#C6A36A]">{k}</dt>
+              <dd className="mt-1 text-[#F6F0E8]">{v ?? <span className="text-[#BFB5A7]">Not set</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-sm font-light text-[#BFB5A7]">Tell us your role, occasions and city and we&apos;ll tailor your edit.</p>
+      )}
+    </section>
+  );
+}
+
 function ProfileForm() {
   const { user, updateProfile } = useAuth();
   const [form, setForm] = useState(() => ({

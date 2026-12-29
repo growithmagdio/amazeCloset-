@@ -9,11 +9,11 @@ interface AuthContextValue {
   user: CustomerUser | null;
   /** False until the browser session has been read */
   ready: boolean;
-  register: (input: { name: string; email: string; phone: string; password: string }) => Promise<CustomerUser>;
+  register: (input: { name: string; email: string; phone: string; password: string; consent?: boolean }) => Promise<CustomerUser>;
   login: (email: string, password: string) => Promise<CustomerUser>;
   loginDemo: () => CustomerUser;
   logout: () => void;
-  updateProfile: (patch: Partial<Pick<CustomerUser, "name" | "phone" | "city" | "measurements">>) => void;
+  updateProfile: (patch: Partial<Pick<CustomerUser, "name" | "phone" | "city" | "measurements" | "preferences">>) => void;
   /** Returns the updated customer so callers can pick the saved address */
   saveAddress: (address: Omit<Address, "id"> & { id?: string }) => CustomerUser | null;
   deleteAddress: (id: string) => void;
@@ -79,7 +79,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     updateProfile: (patch) => {
       if (!user) return;
       adopt(store.updateProfile(user.id, patch));
-      showToast("Profile & measurements saved.");
+      const onlyPrefs = Object.keys(patch).every((k) => k === "preferences" || k === "city");
+      showToast(onlyPrefs ? "Your preferences are saved." : "Profile & measurements saved.");
     },
     saveAddress: (address) => {
       if (!user) return null;

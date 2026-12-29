@@ -19,10 +19,12 @@ export function LoginClient() {
   const next = safeNext(params.get("next"));
   const { user, ready } = useAuth();
 
-  // Already signed in: go straight on
+  // Already signed in: go straight on. Account creation has its own guided flow.
+  const wantsRegister = params.get("mode") === "register";
   useEffect(() => {
     if (ready && user) router.replace(next);
-  }, [ready, user, next, router]);
+    else if (ready && wantsRegister) router.replace(`/register${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`);
+  }, [ready, user, next, router, wantsRegister, params]);
 
   return (
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8] pt-28 pb-24">
@@ -40,7 +42,8 @@ export function LoginClient() {
             </p>
           </header>
           <AuthForms
-            initialMode={params.get("mode") === "register" ? "register" : "signin"}
+            initialMode="signin"
+            registerHref={`/register${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
             onDone={() => router.replace(next)}
           />
           <p className="mt-8 text-xs text-[#BFB5A7]">

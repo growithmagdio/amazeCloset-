@@ -85,11 +85,16 @@ export async function register(input: {
   email: string;
   phone: string;
   password: string;
+  consent?: boolean;
 }): Promise<CustomerUser> {
   const email = input.email.trim().toLowerCase();
+  const digits = input.phone.replace(/\D/g, "").slice(-10);
   const all = users();
   if (all.some((u) => u.email === email)) {
     throw new DemoStoreError("An account with this email already exists. Please sign in.");
+  }
+  if (digits && all.some((u) => !u.isDemo && u.phone.replace(/\D/g, "").slice(-10) === digits)) {
+    throw new DemoStoreError("An account with this mobile number already exists. Please sign in.");
   }
   const user: StoredUser = {
     id: uid("cus"),
@@ -100,6 +105,7 @@ export async function register(input: {
     measurements: {},
     addresses: [],
     createdAt: new Date().toISOString(),
+    consentAt: input.consent ? new Date().toISOString() : undefined,
     passwordHash: await hashPassword(email, input.password),
   };
   write(USERS_KEY, [...all, user]);
@@ -174,7 +180,7 @@ function updateStored(userId: string, fn: (u: StoredUser) => StoredUser): Custom
 
 export function updateProfile(
   userId: string,
-  patch: Partial<Pick<CustomerUser, "name" | "phone" | "city" | "measurements">>
+  patch: Partial<Pick<CustomerUser, "name" | "phone" | "city" | "measurements" | "preferences">>
 ): CustomerUser {
   return updateStored(userId, (u) => ({ ...u, ...patch }));
 }

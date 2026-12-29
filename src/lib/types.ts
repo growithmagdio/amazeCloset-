@@ -289,6 +289,22 @@ export interface CustomerUser {
   createdAt: string;
   /** True for the one-click demo account */
   isDemo?: boolean;
+  /** Personalisation chosen when the account was created (all optional) */
+  preferences?: CustomerPreferences;
+  /** When the customer accepted the Terms and Privacy Policy */
+  consentAt?: string;
+}
+
+export type ShoppingFor = "MYSELF" | "WEDDING" | "FAMILY";
+export type PreferredCategory = "women" | "men" | "jewellery" | "accessories";
+
+export interface CustomerPreferences {
+  shoppingFor?: ShoppingFor;
+  role?: Audience;
+  occasions: string[];
+  categories: PreferredCategory[];
+  city?: string;
+  updatedAt: string;
 }
 
 export type PurchaseStatus =
@@ -409,6 +425,8 @@ export interface Lookbook {
   id: string;
   name: string;
   occasion?: string;
+  /** Optional notes from the customer (venue, theme, colours) */
+  notes?: string;
   looks: Look[];
   /** Optional budget used by Compare (₹, estimated spend, deposits excluded) */
   budgetTarget?: number | null;

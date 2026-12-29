@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { CartItem, CustomerAccount, ListingMode } from "@/lib/types";
-import { sameLine } from "@/lib/cart";
+import { isBuyItem, sameLine } from "@/lib/cart";
 import { AuthProvider } from "./AuthProvider";
 import { LookbookProvider } from "./LookbookProvider";
 import { Check, X } from "lucide-react";
@@ -24,6 +24,8 @@ interface AppContextValue {
   addToCart: (item: CartItem) => void;
   /** Adds several lines at once (a whole look) with one message */
   addItemsToCart: (items: CartItem[], message?: string) => void;
+  /** Moves every rental line to one event date (rental lengths and prices unchanged) */
+  retimeRentals: (eventDate: string) => void;
   removeFromCart: (productId: string, size: string, eventDate: string, mode?: ListingMode) => void;
   /** Purchase lines only */
   updateQuantity: (productId: string, size: string, quantity: number) => void;
@@ -142,6 +144,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const retimeRentals = useCallback((eventDate: string) => {
+    setCart((prev) => {
+      const next: CartItem[] = [];
+      for (const item of prev) {
+        const moved = isBuyItem(item) ? item : { ...item, eventDate };
+        const idx = next.findIndex((i) => sameLine(i, moved));
+        if (idx >= 0) next[idx] = moved;
+        else next.push(moved);
+      }
+      return next;
+    });
+  }, []);
+
   const removeFromCart = useCallback(
     (productId: string, size: string, eventDate: string, mode: ListingMode = "RENT") => {
       setCart((prev) => prev.filter((i) => !sameLine(i, { productId, size, eventDate, mode })));
@@ -205,6 +220,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         closeCart: () => setIsCartOpen(false),
         addToCart,
         addItemsToCart,
+        retimeRentals,
         removeFromCart,
         updateQuantity,
         clearCart,
@@ -223,7 +239,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {/* Minimal Luxury Toast Stack */}
       <div
         aria-live="polite"
-        className="fixed bottom-6 right-6 z-[120] flex flex-col gap-3 max-w-sm pointer-events-none"
+        className="fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-[120] flex flex-col gap-3 max-w-sm pointer-events-none"
       >
         {toasts.map((t) => (
           <div

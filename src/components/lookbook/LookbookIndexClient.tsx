@@ -3,9 +3,9 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Copy, Heart, Pencil, Plus, Trash2 } from "lucide-react";
 import { CategoryNode, LookItem, Lookbook } from "@/lib/types";
-import { cn, formatINR } from "@/lib/format";
+import { cn, formatINR, formatReadableDate } from "@/lib/format";
 import { LookProduct, defaultMode, fitSize, lookTotals, visibleSlots } from "@/lib/lookbook";
 import { newId } from "@/lib/lookbook/store";
 import { useApp } from "@/components/providers/AppProvider";
@@ -20,7 +20,7 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
   const router = useRouter();
   const { wishlist, showToast } = useApp();
   const { user } = useAuth();
-  const { ready, lookbooks, wardrobe, createLookbook, deleteLookbook } = useLookbooks();
+  const { ready, lookbooks, wardrobe, createLookbook, deleteLookbook, duplicateLookbook } = useLookbooks();
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Lookbook | null>(null);
   const [deleting, setDeleting] = useState<Lookbook | null>(null);
@@ -103,6 +103,10 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
               const slots = visibleSlots(categories, products, used);
               const pieces = b.looks.reduce((s, l) => s + l.items.length, 0);
               const spends = b.looks.map((l) => lookTotals(l, productsById).estimatedSpend).filter((v) => v > 0);
+              const dates = [...new Set(b.looks.map((l) => l.eventDate).filter((d): d is string => !!d))].sort();
+              const productCount = b.looks.reduce((s, l) => s + l.items.filter((i) => i.source !== "WARDROBE").length, 0);
+              const lo = spends.length ? Math.min(...spends) : 0;
+              const hi = spends.length ? Math.max(...spends) : 0;
               return (
                 <li key={b.id} className={cn(panelCls, "flex flex-col")} data-testid="lookbook-card">
                   <Link href={`/lookbook/${b.id}`} className="block p-4 pb-0" aria-label={`Open ${b.name}`}>
@@ -117,16 +121,44 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
                     <Link href={`/lookbook/${b.id}`} className="font-editorial text-2xl leading-tight hover:text-[#DEC292]">
                       {b.name}
                     </Link>
+                    <p className="flex items-center gap-1.5 text-[0.72rem] text-[#CFC6B8]" data-testid="lookbook-card-date">
+                      <CalendarDays className="h-3.5 w-3.5 text-[#C6A36A]" aria-hidden />
+                      {dates.length === 0 ? "No event date yet" : dates.length === 1 ? formatReadableDate(dates[0]) : `${formatReadableDate(dates[0])} – ${formatReadableDate(dates[dates.length - 1])}`}
+                    </p>
                     <p className="text-[0.72rem] text-[#BFB5A7]">
-                      {b.looks.length} look{b.looks.length === 1 ? "" : "s"} · {pieces} piece{pieces === 1 ? "" : "s"}
-                      {spends.length > 0 && ` · from ${formatINR(Math.min(...spends))}`}
+                      {b.looks.length} look{b.looks.length === 1 ? "" : "s"} · {productCount} product{productCount === 1 ? "" : "s"}
+                      {pieces > productCount && ` + ${pieces - productCount} owned`}
+                    </p>
+                    <p className="text-[0.72rem] text-[#BFB5A7]" data-testid="lookbook-card-total">
+                      {spends.length === 0 ? (
+                        "Estimated total appears once you add pieces"
+                      ) : (
+                        <>
+                          Estimated total{" "}
+                          <span className="font-numeral text-[#F6F0E8]">
+                            {lo === hi ? formatINR(lo) : `${formatINR(lo)} – ${formatINR(hi)}`}
+                          </span>
+                          {b.looks.length > 1 && lo !== hi && " per look"}
+                        </>
+                      )}
                     </p>
                     <div className="mt-auto flex items-center justify-between pt-4">
                       <Link href={`/lookbook/${b.id}`} className="text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292]">
                         Open lookbook
                       </Link>
                       <span className="flex gap-1">
-                        <button type="button" aria-label={`Rename ${b.name}`} onClick={() => setRenaming(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer">
+                        <button
+                          type="button"
+                          aria-label={`Duplicate ${b.name}`}
+                          onClick={() => {
+                            const id = duplicateLookbook(b.id);
+                            if (id) showToast(`“${b.name}” duplicated.`);
+                          }}
+                          className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
+                        >
+                          <Copy className="h-4 w-4" />
+                        </button>
+                        <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setRenaming(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer">
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button type="button" aria-label={`Delete ${b.name}`} onClick={() => setDeleting(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-red-300 cursor-pointer">

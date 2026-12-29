@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Info, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatINR, formatReadableDate } from "@/lib/format";
 import { bookingHref, cartTotals, lineTotal } from "@/lib/cart";
+import { BagDateNotice, EventDateChip } from "@/components/event/EventDate";
+import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity } = useApp();
@@ -14,19 +16,27 @@ export default function CartPage() {
   const deposits = totals.deposits;
   const rentals = totals.rentals;
   const purchases = totals.purchases;
+  const [view, setView] = useState<"ALL" | "RENT" | "BUY">("ALL");
+  const showRent = view !== "BUY";
+  const showBuy = view !== "RENT";
 
   return (
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8] pt-28 pb-24">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <header className="pb-10 border-b border-[#C6A36A]/20 mb-10">
-          <p className="eyebrow text-[#C6A36A] mb-2">
-            {purchases.length > 0 ? "Rent & Buy" : "Rental Wardrobe"}
-          </p>
-          <h1 className="font-editorial text-4xl md:text-6xl font-light">
-            Your {purchases.length > 0 ? "" : "Rental "}
-            <span className="italic text-[#DEC292]">Bag</span>
-          </h1>
+        <header className="pb-10 border-b border-[#C6A36A]/20 mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow text-[#C6A36A] mb-2">
+              {purchases.length > 0 ? "Rent & Buy" : "Rental Wardrobe"}
+            </p>
+            <h1 className="font-editorial text-4xl md:text-6xl font-light">
+              Your {purchases.length > 0 ? "" : "Rental "}
+              <span className="italic text-[#DEC292]">Bag</span>
+            </h1>
+          </div>
+          {rentals.length > 0 && <EventDateChip className="self-start md:self-auto" />}
         </header>
+
+        <BagDateNotice cart={cart} className="mb-8" />
 
         {cart.length === 0 ? (
           <div className="border border-[#F6F0E8]/12 bg-[#161212] p-16 text-center space-y-5">
@@ -47,9 +57,31 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-8 space-y-5">
               {rentals.length > 0 && purchases.length > 0 && (
+                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Show in bag" data-testid="bag-view">
+                  {([
+                    ["ALL", `All (${cart.length})`],
+                    ["RENT", `Rental (${rentals.length})`],
+                    ["BUY", `Purchase (${purchases.length})`],
+                  ] as const).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="tab"
+                      aria-selected={view === v}
+                      onClick={() => setView(v)}
+                      className={`rounded-full border px-4 py-2 text-[0.62rem] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+                        view === v ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D]" : "border-[#F6F0E8]/20 text-[#BFB5A7] hover:border-[#C6A36A]/60"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {showRent && rentals.length > 0 && purchases.length > 0 && (
                 <p className="eyebrow text-[#C6A36A]">To Rent ({rentals.length})</p>
               )}
-              {rentals.map((item) => (
+              {showRent && rentals.map((item) => (
                 <div
                   key={`${item.productId}-${item.size}-${item.eventDate}`}
                   className="flex flex-col sm:flex-row gap-5 border border-[#F6F0E8]/12 bg-[#161212] p-5"
@@ -119,12 +151,12 @@ export default function CartPage() {
                 </div>
               ))}
 
-              {purchases.length > 0 && (
-                <p className={`eyebrow text-[#C6A36A] ${rentals.length > 0 ? "pt-6" : ""}`}>
+              {showBuy && purchases.length > 0 && (
+                <p className={`eyebrow text-[#C6A36A] ${rentals.length > 0 && showRent ? "pt-6" : ""}`}>
                   To Buy ({purchases.length})
                 </p>
               )}
-              {purchases.map((item) => (
+              {showBuy && purchases.map((item) => (
                 <div
                   key={`buy-${item.productId}-${item.size}`}
                   className="flex flex-col sm:flex-row gap-5 border border-[#F6F0E8]/12 bg-[#161212] p-5"
@@ -203,21 +235,21 @@ export default function CartPage() {
                 </h2>
                 <div className="space-y-2.5 text-xs border-b border-[#F6F0E8]/12 pb-4">
                   {rentals.length > 0 && (
-                    <>
-                      <div className="flex justify-between text-[#BFB5A7]">
-                        <span>Rental Subtotal</span>
-                        <span className="text-[#F6F0E8]">{formatINR(subtotal)}</span>
-                      </div>
-                      <div className="flex justify-between text-[#BFB5A7]">
-                        <span>Refundable Deposits</span>
-                        <span className="text-[#F6F0E8]">{formatINR(deposits)}</span>
-                      </div>
-                    </>
+                    <div className="flex justify-between text-[#BFB5A7]">
+                      <span>Rental Total</span>
+                      <span className="text-[#F6F0E8]">{formatINR(subtotal)}</span>
+                    </div>
                   )}
                   {purchases.length > 0 && (
                     <div className="flex justify-between text-[#BFB5A7]">
-                      <span>Purchases Subtotal</span>
+                      <span>Purchase Total</span>
                       <span className="text-[#F6F0E8]">{formatINR(totals.purchaseSubtotal)}</span>
+                    </div>
+                  )}
+                  {rentals.length > 0 && (
+                    <div className="flex justify-between text-[#BFB5A7]">
+                      <span>Refundable Deposit</span>
+                      <span className="text-[#F6F0E8]">{formatINR(deposits)}</span>
                     </div>
                   )}
                 </div>
@@ -225,6 +257,7 @@ export default function CartPage() {
                   <span className="font-editorial text-xl">Total Estimate</span>
                   <span className="text-[#C6A36A] font-medium">{formatINR(totals.total)}</span>
                 </div>
+                {deposits > 0 && <p className="-mt-3 text-[0.68rem] text-[#BFB5A7]">Includes the {formatINR(deposits)} refundable deposit, returned after the rental comes back.</p>}
                 <Link
                   href="/checkout"
                   className="flex w-full items-center justify-center gap-2 bg-[#C6A36A] py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-[#100D0D] hover:bg-[#DEC292]"
@@ -240,6 +273,8 @@ export default function CartPage() {
             </aside>
           </div>
         )}
+
+        <RecentlyViewed excludeIds={cart.map((i) => i.productId)} className="mt-20" />
       </div>
     </div>
   );

@@ -163,7 +163,7 @@ export function LookbookCompareClient({
                 <p className="eyebrow text-[#C6A36A]">Look {String.fromCharCode(65 + idx)}</p>
                 <h2 className="mb-4 font-editorial text-2xl leading-tight">{look.name}</h2>
                 <LookBoard look={look} slots={slots} products={productsById} wardrobe={wardrobeById} compact />
-                <p className="mt-5 text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated spend</p>
+                <p className="mt-5 text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated total</p>
                 <p className="font-numeral text-3xl">{formatINR(totals.estimatedSpend)}</p>
                 <div className="min-h-[1.25rem] text-[0.72rem]">
                   {delta !== null &&
@@ -172,14 +172,30 @@ export function LookbookCompareClient({
                     ) : (
                       <span className="text-red-300">{formatINR(-delta)} over budget</span>
                     ))}
-                  {lowest !== null && totals.estimatedSpend === lowest && totals.pieces > 0 && <span className="ml-2 text-[#BFB5A7]">· Lowest spend</span>}
+                  {lowest !== null && totals.estimatedSpend === lowest && totals.pieces > 0 && <span className="ml-2 text-[#BFB5A7]">· Lowest total</span>}
                 </div>
                 <dl className="mt-3 divide-y divide-[#F6F0E8]/10 border-y border-[#F6F0E8]/10 text-[0.8rem]">
+                  {(["OUTFIT", "JEWELLERY", "ACCESSORY"] as const).map((g) => {
+                    const names = look.items
+                      .filter((i) => {
+                        if (i.source === "WARDROBE") return false;
+                        const grp = slots.find((x) => x.id === i.slotId)?.group ?? (i.slotId === "outfit" ? "OUTFIT" : "ACCESSORY");
+                        return g === "ACCESSORY" ? grp === "ACCESSORY" || grp === "OTHER" : grp === g;
+                      })
+                      .map((i) => `${i.snapshot.name} (${i.mode === "BUY" ? "Buy" : "Rent"})`);
+                    return (
+                      <div key={g} className="flex justify-between gap-3 py-2" data-testid={`compare-${g.toLowerCase()}`}>
+                        <dt className="shrink-0 text-[#BFB5A7]">{g === "OUTFIT" ? "Outfit" : g === "JEWELLERY" ? "Jewellery" : "Accessories"}</dt>
+                        <dd className="text-right text-[#F6F0E8]">{names.length ? names.join(", ") : <span className="text-[#BFB5A7]">None</span>}</dd>
+                      </div>
+                    );
+                  })}
                   {[
-                    [`Rental (${look.durationDays} days)`, formatINR(totals.rental)],
-                    ["Purchase", formatINR(totals.purchase)],
-                    ["Refundable deposits", formatINR(totals.deposits)],
-                    ["Pieces", `${totals.rentCount} rent · ${totals.buyCount} buy${totals.ownedCount ? ` · ${totals.ownedCount} owned` : ""}`],
+                    ["Rental duration", totals.rentCount ? `${look.durationDays} days` : "No rentals"],
+                    ["Rental subtotal", formatINR(totals.rental)],
+                    ["Purchase subtotal", formatINR(totals.purchase)],
+                    ["Refundable deposit", formatINR(totals.deposits)],
+                    ["Pieces", `${totals.rentCount} rent · ${totals.buyCount} buy${totals.ownedCount ? ` · ${totals.ownedCount} owned (₹0)` : ""}`],
                     ["Event date", look.eventDate ? formatReadableDate(look.eventDate) : "Not set"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-3 py-2">
@@ -208,7 +224,7 @@ export function LookbookCompareClient({
           })}
         </ul>
       )}
-      <p className="mt-6 text-[0.7rem] text-[#BFB5A7]">Estimated spend is rental plus purchase charges. Refundable deposits are shown separately. Availability is only shown after it has been checked, and nothing is reserved until an order is placed.</p>
+      <p className="mt-6 text-[0.7rem] text-[#BFB5A7]">The estimated total is the rental plus purchase subtotals. Refundable deposits are shown separately and owned pieces are ₹0. Availability is only shown after it has been checked, and nothing is reserved until an order is placed.</p>
 
       {bagLook && <AddLookToBagDialog open onClose={() => setBagLook(null)} look={bagLook} products={productsById} wardrobe={wardrobeById} />}
     </LookbookFrame>

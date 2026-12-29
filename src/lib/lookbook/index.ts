@@ -312,3 +312,38 @@ export function itemName(item: LookItem, wardrobe: Record<string, WardrobeItem>)
   if (item.source === "WARDROBE" && item.wardrobeItemId) return wardrobe[item.wardrobeItemId]?.name ?? item.snapshot.name;
   return item.snapshot.name;
 }
+
+/* ------------------------------------------------------------------ */
+/* Complete the look                                                   */
+/* ------------------------------------------------------------------ */
+const COMPLETE_ORDER = ["necklace", "earrings", "maang-tikka", "bangles", "nethi-chutti", "rings", "bag", "accessory"];
+
+/**
+ * Jewellery and accessories to suggest with an outfit: one per slot, for
+ * the same customer (bride / groom / guest) and, where possible, the same
+ * occasions. Men's outfits only get pieces listed for grooms, so a tuxedo
+ * is never paired with bridal jewellery.
+ */
+export function completeLookFor(outfit: Product, listed: Product[], limit = 5): Product[] {
+  if (!APPAREL_DEPARTMENTS.includes(departmentOf(outfit))) return [];
+  const isMen = departmentOf(outfit) === "men";
+  const who = new Set(outfit.audience ?? []);
+  const occasions = new Set(outfit.occasions ?? []);
+  const candidates = listed.filter((p) => {
+    const dept = departmentOf(p);
+    if (dept !== "jewellery" && dept !== "accessories") return false;
+    const aud = p.audience ?? [];
+    if (isMen) return aud.includes("GROOM");
+    return who.size === 0 ? !aud.includes("GROOM") || aud.length > 1 : aud.some((a) => who.has(a));
+  });
+  const score = (p: Product) => (p.occasions ?? []).filter((o) => occasions.has(o)).length * 10 + (p.featured ? 2 : 0) + (p.signature ? 1 : 0);
+  const out: Product[] = [];
+  for (const slot of COMPLETE_ORDER) {
+    const best = candidates
+      .filter((p) => slotIdForProduct(p) === slot)
+      .sort((a, b) => score(b) - score(a))[0];
+    if (best) out.push(best);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
