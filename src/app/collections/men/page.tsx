@@ -2,6 +2,7 @@ import React from "react";
 import { readDb } from "@/lib/db/store";
 import { apparelOnly } from "@/lib/marketplace";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
+import { parseCatalogMode } from "@/lib/catalog-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -10,12 +11,14 @@ export const metadata = {
   description: "Rent royal designer sherwanis, velvet tuxedos, Jodhpuri bandhgalas, wedding suits, and kurta sets.",
 };
 
-export default function MenCollectionPage() {
+export default async function MenCollectionPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+  const { mode } = await searchParams;
   const db = readDb();
   const men = apparelOnly(db.products).filter((p) => p.gender === "MEN");
 
   return (
     <CatalogClient
+      presetMode={parseCatalogMode(mode)}
       initialProducts={men}
       eyebrow="Menswear Atelier"
       title="The Men Collection"

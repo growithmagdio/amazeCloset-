@@ -113,10 +113,12 @@ export async function GET(req: NextRequest) {
     items = items.filter((p) => isProductAvailableOnDate(p, eventDate));
   }
 
+  // In the Buy view, price sorting follows the purchase price
+  const priceOf = (p: (typeof items)[number]) => (mode === "BUY" ? p.purchasePrice ?? 0 : p.rentalPrice3Day);
   if (sort === "price_asc") {
-    items.sort((a, b) => a.rentalPrice3Day - b.rentalPrice3Day);
+    items.sort((a, b) => priceOf(a) - priceOf(b));
   } else if (sort === "price_desc") {
-    items.sort((a, b) => b.rentalPrice3Day - a.rentalPrice3Day);
+    items.sort((a, b) => priceOf(b) - priceOf(a));
   } else if (sort === "popular") {
     items.sort((a, b) => popularityScore(b) - popularityScore(a));
   } else if (sort === "newest") {

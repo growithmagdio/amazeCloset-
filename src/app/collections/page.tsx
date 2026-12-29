@@ -2,6 +2,7 @@ import React from "react";
 import { readDb } from "@/lib/db/store";
 import { apparelOnly } from "@/lib/marketplace";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
+import { parseCatalogMode } from "@/lib/catalog-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function CollectionsPage({
     category?: string;
     q?: string;
     sort?: string;
+    mode?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -36,6 +38,7 @@ export default async function CollectionsPage({
     <CatalogClient
       key={JSON.stringify(params)}
       initialProducts={apparelOnly(db.products)}
+      presetMode={parseCatalogMode(params.mode)}
       eyebrow="The AmazeCloset Archive"
       title="Curated Couture Rentals"
       description="Filter by occasion, silhouette, size, palette, or live event-date availability. Every piece arrives restored, steamed, and ready for your celebration."

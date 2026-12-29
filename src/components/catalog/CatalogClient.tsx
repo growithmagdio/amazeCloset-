@@ -5,6 +5,7 @@ import { SlidersHorizontal, Search, X, Calendar } from "lucide-react";
 import { Product } from "@/lib/types";
 import { ALL_CATEGORIES, MEN_CATEGORIES, OCCASIONS, SIZES, WOMEN_CATEGORIES } from "@/lib/constants";
 import { getMinSelectableEventDate } from "@/lib/format";
+import { CatalogMode } from "@/lib/catalog-mode";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
 
@@ -19,8 +20,16 @@ interface CatalogClientProps {
   presetCategory?: string;
   presetQuery?: string;
   presetSort?: string;
+  /** Rent or Buy view, from ?mode= on the page */
+  presetMode?: CatalogMode;
   hideGenderFilter?: boolean;
 }
+
+const MODES: { value: CatalogMode; label: string }[] = [
+  { value: "ALL", label: "All" },
+  { value: "RENT", label: "Rent" },
+  { value: "BUY", label: "Buy" },
+];
 
 export function CatalogClient({
   initialProducts,
@@ -33,6 +42,7 @@ export function CatalogClient({
   presetCategory = "ALL",
   presetQuery = "",
   presetSort = "featured",
+  presetMode,
   hideGenderFilter = false,
 }: CatalogClientProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -50,6 +60,27 @@ export function CatalogClient({
   const [eventDate, setEventDate] = useState("");
   const [searchQuery, setSearchQuery] = useState(presetQuery);
   const [sort, setSort] = useState(presetSort);
+  const [mode, setModeState] = useState<CatalogMode>(presetMode ?? "ALL");
+  /** Highest purchase price among outfits that can be bought, for the Buy slider */
+  const buyCeiling = useMemo(() => {
+    const prices = initialProducts.map((p) => p.purchasePrice ?? 0).filter((v) => v > 0);
+    return prices.length ? Math.ceil(Math.max(...prices) / 5000) * 5000 : 100000;
+  }, [initialProducts]);
+  const [maxBuy, setMaxBuy] = useState(buyCeiling);
+
+  const setMode = (m: CatalogMode) => {
+    setModeState(m);
+    if (m === "BUY") setEventDate("");
+    // Keep the choice in the address so it survives a refresh or a shared link
+    try {
+      const url = new URL(window.location.href);
+      if (m === "ALL") url.searchParams.delete("mode");
+      else url.searchParams.set("mode", m.toLowerCase());
+      window.history.replaceState(window.history.state, "", url.toString());
+    } catch {
+      /* address bar update is optional */
+    }
+  };
 
   const availableColors = useMemo(() => {
     return Array.from(new Set(initialProducts.map((p) => p.color)));
@@ -74,8 +105,10 @@ export function CatalogClient({
       if (collection !== "ALL") params.set("collection", collection);
       if (size !== "ALL") params.set("size", size);
       if (color !== "ALL") params.set("color", color);
-      if (maxPrice < 30000) params.set("maxPrice", String(maxPrice));
-      if (eventDate) params.set("eventDate", eventDate);
+      if (mode !== "ALL") params.set("mode", mode);
+      if (mode !== "BUY" && maxPrice < 30000) params.set("maxPrice", String(maxPrice));
+      if (mode === "BUY" && maxBuy < buyCeiling) params.set("maxBuy", String(maxBuy));
+      if (mode !== "BUY" && eventDate) params.set("eventDate", eventDate);
       if (searchQuery.trim()) params.set("q", searchQuery.trim());
       params.set("sort", sort);
 
@@ -99,7 +132,7 @@ export function CatalogClient({
       clearTimeout(t);
       controller.abort();
     };
-  }, [gender, category, occasion, collection, size, color, maxPrice, eventDate, searchQuery, sort]);
+  }, [gender, category, occasion, collection, size, color, maxPrice, maxBuy, buyCeiling, mode, eventDate, searchQuery, sort]);
 
   const clearAllFilters = () => {
     setGender(presetGender);
@@ -109,6 +142,7 @@ export function CatalogClient({
     setSize("ALL");
     setColor("ALL");
     setMaxPrice(30000);
+    setMaxBuy(buyCeiling);
     setEventDate("");
     setSearchQuery("");
     setSort("featured");
@@ -119,12 +153,44 @@ export function CatalogClient({
     (occasion !== "ALL" ? 1 : 0) +
     (size !== "ALL" ? 1 : 0) +
     (color !== "ALL" ? 1 : 0) +
-    (maxPrice < 30000 ? 1 : 0) +
-    (eventDate ? 1 : 0);
+    (mode !== "BUY" && maxPrice < 30000 ? 1 : 0) +
+    (mode === "BUY" && maxBuy < buyCeiling ? 1 : 0) +
+    (mode !== "BUY" && eventDate ? 1 : 0);
+
+  const modeToggle = (className = "") => (
+    <div className={className}>
+      <div role="tablist" aria-label="Rent or buy" className="grid grid-cols-3 border border-[#F6F0E8]/15" data-testid="catalog-mode">
+        {MODES.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            role="tab"
+            aria-selected={mode === m.value}
+            onClick={() => setMode(m.value)}
+            className={`px-3 py-2.5 text-[0.62rem] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+              mode === m.value ? "bg-[#C6A36A] text-[#100D0D] font-medium" : "text-[#BFB5A7] hover:text-[#F6F0E8]"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[0.66rem] leading-relaxed text-[#BFB5A7]">
+        {mode === "RENT" ? "Pieces you can rent for your dates." : mode === "BUY" ? "Pieces you can buy to keep." : "Everything you can rent or buy."}
+      </p>
+    </div>
+  );
 
   const FilterPanel = (
     <div className="space-y-8 text-xs">
-      {/* Event Date Availability */}
+      {/* Rent or Buy */}
+      <div className="space-y-3 border-b border-[#F6F0E8]/10 pb-6">
+        <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">Rent or Buy</p>
+        {modeToggle()}
+      </div>
+
+      {/* Event Date Availability (rentals only) */}
+      {mode !== "BUY" && (
       <div className="space-y-2.5 border-b border-[#F6F0E8]/10 pb-6">
         <label className="flex items-center gap-2 text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">
           <Calendar className="h-3.5 w-3.5" />
@@ -147,6 +213,7 @@ export function CatalogClient({
           </button>
         )}
       </div>
+      )}
 
       {/* Gender */}
       {!hideGenderFilter && (
@@ -278,7 +345,25 @@ export function CatalogClient({
         </select>
       </div>
 
-      {/* Max 3-Day Rental Price */}
+      {/* Max price: rental price, or purchase price in Buy */}
+      {mode === "BUY" ? (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">Max Purchase Price</p>
+            <span className="text-[#F6F0E8]">₹{maxBuy.toLocaleString("en-IN")}</span>
+          </div>
+          <input
+            type="range"
+            min={5000}
+            max={buyCeiling}
+            step={1000}
+            value={maxBuy}
+            aria-label="Maximum purchase price"
+            onChange={(e) => setMaxBuy(Number(e.target.value))}
+            className="w-full accent-[#C6A36A]"
+          />
+        </div>
+      ) : (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">
@@ -296,6 +381,7 @@ export function CatalogClient({
           className="w-full accent-[#C6A36A]"
         />
       </div>
+      )}
 
       {activeFilterCount > 0 && (
         <button
@@ -322,6 +408,9 @@ export function CatalogClient({
             {description}
           </p>
         </header>
+
+        {/* Rent or Buy, always in view on phones and tablets */}
+        {modeToggle("mb-6 max-w-md lg:hidden")}
 
         {/* Search + Sort + Mobile Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between mb-10">
@@ -358,8 +447,8 @@ export function CatalogClient({
             >
               <option value="featured">Sort: Featured</option>
               <option value="newest">Sort: Newest Arrivals</option>
-              <option value="price_asc">Rental: Low to High</option>
-              <option value="price_desc">Rental: High to Low</option>
+              <option value="price_asc">{mode === "BUY" ? "Price" : "Rental"}: Low to High</option>
+              <option value="price_desc">{mode === "BUY" ? "Price" : "Rental"}: High to Low</option>
             </select>
           </div>
         </div>
@@ -387,8 +476,9 @@ export function CatalogClient({
                   No ensembles match these criteria
                 </p>
                 <p className="text-sm text-[#BFB5A7] font-light max-w-md mx-auto">
-                  Try widening your price window, choosing a different celebration
-                  date, or clearing one of your active filters.
+                  {mode === "BUY"
+                    ? "Fewer outfits are available to buy than to rent. Try Rent & Buy, widen the price, or clear a filter."
+                    : "Try widening your price window, choosing a different celebration date, or clearing one of your active filters."}
                 </p>
                 <button
                   type="button"
@@ -406,6 +496,7 @@ export function CatalogClient({
                     product={product}
                     tone="dark"
                     index={idx}
+                    view={mode}
                     onQuickView={setQuickProduct}
                   />
                 ))}
