@@ -3,7 +3,6 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/AppProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { CustomCursor } from "@/components/motion/CustomCursor";
 import { Navbar } from "@/components/layout/Navbar";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Footer } from "@/components/layout/Footer";
@@ -65,7 +64,6 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#100D0D] text-[#F6F0E8] font-sans selection:bg-[#C6A36A] selection:text-[#100D0D]">
         <AppProvider>
           <SmoothScroll>
-            <CustomCursor />
             <Navbar categories={categories} />
             <CartDrawer />
             <main className="relative min-h-screen">{children}</main>
