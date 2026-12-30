@@ -59,7 +59,7 @@ export default function OrderDetailPage() {
               <OrderHeadline order={order} />
             </header>
 
-            {!order.cancelledAt && order.paymentStatus === "PENDING" && <PaymentPendingNotice />}
+            {!order.cancelledAt && order.paymentStatus === "PENDING" && <PaymentPendingNotice orderRef={order.orderRef} />}
 
             {order.rentals.length > 0 && (
               <section className={cn(panelCls, "p-6 md:p-9 space-y-6")}>

@@ -1803,6 +1803,375 @@
           "value": "12, 14, 16 (Indian)"
         }
       ]
+    },
+    {
+      "id": "prod-swarna-zari-heels",
+      "slug": "swarna-zari-block-heels",
+      "sku": "AC-A-601",
+      "name": "Swarna Zari Block Heels",
+      "designer": "Zari Lane Accessories",
+      "gender": "WOMEN",
+      "category": "Footwear",
+      "collectionTag": "The Bride",
+      "occasions": [
+        "Wedding",
+        "Reception",
+        "Engagement",
+        "Sangeet"
+      ],
+      "description": "Antique gold block heels covered in zardozi with kundan stones and a pearl edge, steady enough for a long wedding day.",
+      "craftNotes": "Hand-embroidered uppers on a cushioned 2-inch block heel.",
+      "fabric": "Raw silk, zardozi embroidery, kundan stones, leather sole",
+      "careInstructions": "Keep in the dust bag provided, away from damp. Wipe with a soft dry cloth; do not wash.",
+      "color": "Antique Gold",
+      "colorHex": "#B8924A",
+      "rentalPrice3Day": 700,
+      "rentalPrice5Day": 950,
+      "rentalPrice7Day": 1200,
+      "retailValue": 4200,
+      "securityDeposit": 1500,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/footwear-zari-block-heels.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Pair of heels",
+        "Dust bags"
+      ],
+      "sizes": [
+        {
+          "size": "36",
+          "stockQty": 2,
+          "saleQty": 4
+        },
+        {
+          "size": "37",
+          "stockQty": 3,
+          "saleQty": 5
+        },
+        {
+          "size": "38",
+          "stockQty": 3,
+          "saleQty": 5
+        },
+        {
+          "size": "39",
+          "stockQty": 2,
+          "saleQty": 4
+        },
+        {
+          "size": "40",
+          "stockQty": 1,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.8,
+      "reviewsCount": 31,
+      "createdAt": "2026-12-29T10:00:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "footwear",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 3600,
+      "mrp": 4200,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Heel",
+          "value": "2-inch block"
+        },
+        {
+          "label": "Upper",
+          "value": "Zardozi on raw silk"
+        },
+        {
+          "label": "Sizes",
+          "value": "EU 36 to 40"
+        }
+      ]
+    },
+    {
+      "id": "prod-gulaab-velvet-juttis",
+      "slug": "gulaab-velvet-juttis",
+      "sku": "AC-A-602",
+      "name": "Gulaab Velvet Juttis",
+      "designer": "Zari Lane Accessories",
+      "gender": "WOMEN",
+      "category": "Footwear",
+      "collectionTag": "The Celebration Edit",
+      "occasions": [
+        "Mehendi",
+        "Haldi",
+        "Sangeet",
+        "Wedding"
+      ],
+      "description": "Burgundy velvet juttis with dense gold zari work and seed pearls, made for dancing through the mehendi.",
+      "craftNotes": "Hand-stitched in Amritsar with a padded insole.",
+      "fabric": "Velvet, zari embroidery, seed pearls, leather sole",
+      "careInstructions": "Keep in the dust bag provided, away from damp. Wipe with a soft dry cloth; do not wash.",
+      "color": "Deep Burgundy",
+      "colorHex": "#5A1E2E",
+      "rentalPrice3Day": 0,
+      "rentalPrice5Day": 0,
+      "rentalPrice7Day": 0,
+      "retailValue": 2400,
+      "securityDeposit": 0,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/footwear-burgundy-juttis.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Pair of juttis",
+        "Dust bag"
+      ],
+      "sizes": [
+        {
+          "size": "36",
+          "stockQty": 0,
+          "saleQty": 5
+        },
+        {
+          "size": "37",
+          "stockQty": 0,
+          "saleQty": 6
+        },
+        {
+          "size": "38",
+          "stockQty": 0,
+          "saleQty": 6
+        },
+        {
+          "size": "39",
+          "stockQty": 0,
+          "saleQty": 4
+        }
+      ],
+      "rating": 4.7,
+      "reviewsCount": 44,
+      "createdAt": "2026-12-29T10:01:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "footwear",
+      "modes": [
+        "BUY"
+      ],
+      "purchasePrice": 1800,
+      "mrp": 2400,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Heel",
+          "value": "Flat"
+        },
+        {
+          "label": "Upper",
+          "value": "Zari on velvet"
+        },
+        {
+          "label": "Sizes",
+          "value": "EU 36 to 39"
+        }
+      ]
+    },
+    {
+      "id": "prod-rajkumar-mojaris",
+      "slug": "rajkumar-ivory-mojaris",
+      "sku": "AC-A-603",
+      "name": "Rajkumar Ivory Mojaris",
+      "designer": "Zari Lane Accessories",
+      "gender": "MEN",
+      "category": "Footwear",
+      "collectionTag": "The Groom",
+      "occasions": [
+        "Wedding",
+        "Reception",
+        "Engagement",
+        "Sangeet"
+      ],
+      "description": "Ivory raw-silk mojaris with antique gold zardozi and a gently curled toe, made to pair with a sherwani.",
+      "craftNotes": "Hand-embroidered in Jaipur on a cushioned leather base.",
+      "fabric": "Raw silk, zardozi embroidery, leather sole",
+      "careInstructions": "Keep in the dust bag provided, away from damp. Wipe with a soft dry cloth; do not wash.",
+      "color": "Warm Ivory",
+      "colorHex": "#EFE4CF",
+      "rentalPrice3Day": 900,
+      "rentalPrice5Day": 1200,
+      "rentalPrice7Day": 1500,
+      "retailValue": 3900,
+      "securityDeposit": 2000,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": true,
+      "images": [
+        "/images/footwear-groom-mojaris.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Pair of mojaris",
+        "Dust bag"
+      ],
+      "sizes": [
+        {
+          "size": "7",
+          "stockQty": 2,
+          "saleQty": 3
+        },
+        {
+          "size": "8",
+          "stockQty": 3,
+          "saleQty": 4
+        },
+        {
+          "size": "9",
+          "stockQty": 3,
+          "saleQty": 4
+        },
+        {
+          "size": "10",
+          "stockQty": 2,
+          "saleQty": 3
+        },
+        {
+          "size": "11",
+          "stockQty": 1,
+          "saleQty": 2
+        }
+      ],
+      "rating": 4.8,
+      "reviewsCount": 27,
+      "createdAt": "2026-12-29T10:02:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "footwear",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 3200,
+      "mrp": 3900,
+      "audience": [
+        "GROOM",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Toe",
+          "value": "Curled"
+        },
+        {
+          "label": "Upper",
+          "value": "Zardozi on raw silk"
+        },
+        {
+          "label": "Sizes",
+          "value": "UK 7 to 11"
+        }
+      ]
+    },
+    {
+      "id": "prod-blush-crystal-heels",
+      "slug": "blush-crystal-heels",
+      "sku": "AC-A-604",
+      "name": "Blush Crystal Heels",
+      "designer": "Zari Lane Accessories",
+      "gender": "WOMEN",
+      "category": "Footwear",
+      "collectionTag": "The Wedding Guest",
+      "occasions": [
+        "Reception",
+        "Engagement",
+        "Birthday",
+        "Corporate Events"
+      ],
+      "description": "Blush satin stilettos with a crystal ankle strap and a rose gold buckle for receptions and cocktail evenings.",
+      "craftNotes": "3.5-inch heel with a padded footbed.",
+      "fabric": "Satin, crystal strap, rose gold buckle, leather sole",
+      "careInstructions": "Keep in the dust bag provided, away from damp. Wipe with a soft dry cloth; do not wash.",
+      "color": "Soft Beige",
+      "colorHex": "#E8CFC4",
+      "rentalPrice3Day": 600,
+      "rentalPrice5Day": 800,
+      "rentalPrice7Day": 1000,
+      "retailValue": 3900,
+      "securityDeposit": 1200,
+      "featured": false,
+      "signature": false,
+      "isNewArrival": false,
+      "images": [
+        "/images/footwear-blush-crystal-heels.jpg"
+      ],
+      "deliveryLeadDays": 3,
+      "includes": [
+        "Pair of heels",
+        "Dust bags"
+      ],
+      "sizes": [
+        {
+          "size": "36",
+          "stockQty": 2,
+          "saleQty": 3
+        },
+        {
+          "size": "37",
+          "stockQty": 3,
+          "saleQty": 4
+        },
+        {
+          "size": "38",
+          "stockQty": 3,
+          "saleQty": 4
+        },
+        {
+          "size": "39",
+          "stockQty": 2,
+          "saleQty": 3
+        }
+      ],
+      "rating": 4.6,
+      "reviewsCount": 19,
+      "createdAt": "2026-12-29T10:03:00.000Z",
+      "vendorId": "v-zari-lane",
+      "department": "accessories",
+      "subcategory": "footwear",
+      "modes": [
+        "RENT",
+        "BUY"
+      ],
+      "purchasePrice": 3300,
+      "mrp": 3900,
+      "audience": [
+        "BRIDE",
+        "GUEST"
+      ],
+      "specifications": [
+        {
+          "label": "Heel",
+          "value": "3.5-inch stiletto"
+        },
+        {
+          "label": "Upper",
+          "value": "Satin with crystal strap"
+        },
+        {
+          "label": "Sizes",
+          "value": "EU 36 to 39"
+        }
+      ]
     }
   ],
   "bookings": [
@@ -2171,6 +2540,10 @@
         {
           "slug": "clutches",
           "name": "Clutches"
+        },
+        {
+          "slug": "footwear",
+          "name": "Footwear"
         },
         {
           "slug": "fashion-accessories",

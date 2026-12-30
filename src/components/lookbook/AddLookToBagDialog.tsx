@@ -12,7 +12,7 @@ import { useLookbooks } from "@/components/providers/LookbookProvider";
 import { primaryBtn, secondaryBtn } from "@/components/account/ui";
 import { Modal } from "./Modal";
 
-type Row = {
+export type BagRow = {
   key: string;
   name: string;
   detail: string;
@@ -24,34 +24,10 @@ type Row = {
   cartItem?: CartItem;
 };
 
-/**
- * Rechecks every piece with the server (listing, Rent / Buy, size, stock,
- * rental dates, current price), then adds only the pieces that pass to the
- * existing bag. Everything else is listed with the reason and stays in the
- * look. Owned pieces are never added.
- */
-export function AddLookToBagDialog({
-  open,
-  onClose,
-  look,
-  products,
-  wardrobe,
-}: {
-  open: boolean;
-  onClose: () => void;
-  look: Look;
-  products: Record<string, LookProduct>;
-  wardrobe: Record<string, WardrobeItem>;
-}) {
-  const { addItemsToCart } = useApp();
-  const { checkLook } = useLookbooks();
-  const [state, setState] = useState<"checking" | "review" | "added" | "error">("checking");
-  const [rows, setRows] = useState<Row[]>([]);
-  const [addedCount, setAddedCount] = useState(0);
 
-  const build = useCallback(
-    (check: LookCheck): Row[] => {
-      const out: Row[] = [];
+/** One row per piece: whether it can go to the bag now, and the bag line if so */
+export function buildBagRows(look: Look, check: LookCheck, products: Record<string, LookProduct>, wardrobe: Record<string, WardrobeItem>): BagRow[] {
+  const out: BagRow[] = [];
       for (const item of look.items) {
         const name = itemName(item, wardrobe);
         if (item.source === "WARDROBE") {
@@ -126,9 +102,34 @@ export function AddLookToBagDialog({
         }
       }
       return out;
-    },
-    [look, products, wardrobe]
-  );
+}
+
+/**
+ * Rechecks every piece with the server (listing, Rent / Buy, size, stock,
+ * rental dates, current price), then adds only the pieces that pass to the
+ * existing bag. Everything else is listed with the reason and stays in the
+ * look. Owned pieces are never added.
+ */
+export function AddLookToBagDialog({
+  open,
+  onClose,
+  look,
+  products,
+  wardrobe,
+}: {
+  open: boolean;
+  onClose: () => void;
+  look: Look;
+  products: Record<string, LookProduct>;
+  wardrobe: Record<string, WardrobeItem>;
+}) {
+  const { addItemsToCart } = useApp();
+  const { checkLook } = useLookbooks();
+  const [state, setState] = useState<"checking" | "review" | "added" | "error">("checking");
+  const [rows, setRows] = useState<BagRow[]>([]);
+  const [addedCount, setAddedCount] = useState(0);
+
+  const build = useCallback((check: LookCheck): BagRow[] => buildBagRows(look, check, products, wardrobe), [look, products, wardrobe]);
 
   useEffect(() => {
     if (!open) return;
@@ -211,7 +212,7 @@ export function AddLookToBagDialog({
         <div className="space-y-4 py-2 text-sm font-light text-[#CFC6B8]">
           <p className="flex items-start gap-3">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A36A]" />
-            {addedCount} piece{addedCount === 1 ? " is" : "s are"} in your bag. Rental dates are held only when your order is placed, and payment stays pending until the gateway is connected.
+            {addedCount} piece{addedCount === 1 ? " is" : "s are"} in your bag. Rental dates are held when you check out, while you pay.
           </p>
           {skipped.length > 0 && <p className="text-[0.8rem] text-[#BFB5A7]">{skipped.length} piece{skipped.length === 1 ? " stays" : "s stay"} in your look and {skipped.length === 1 ? "was" : "were"} not added.</p>}
         </div>

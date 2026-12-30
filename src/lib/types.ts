@@ -359,6 +359,20 @@ export interface VendorShipment {
   status: PurchaseStatus;
 }
 
+export type DemoPayMethod = "UPI" | "CREDIT_CARD" | "DEBIT_CARD" | "NET_BANKING";
+export type DemoPayOutcome = "SUCCESS" | "FAILED" | "PENDING";
+export interface DemoPayment {
+  method?: DemoPayMethod;
+  /** Last answer from the simulated bank */
+  lastOutcome?: DemoPayOutcome;
+  attempts: number;
+  /** Pieces are held until this time (ISO) while the customer pays */
+  holdUntil?: string;
+  /** Simulated transaction reference, set when the payment succeeds */
+  txnRef?: string;
+  paidAt?: string;
+}
+
 export interface CustomerOrder {
   id: string;
   orderRef: string;
@@ -366,8 +380,10 @@ export interface CustomerOrder {
   customer: { name: string; email: string; phone: string };
   address: Address;
   paymentMethod: Booking["paymentMethod"];
-  /** Always PENDING until a gateway confirms payment */
+  /** PENDING until the (simulated, demo) payment step succeeds */
   paymentStatus: PaymentStatus;
+  /** DEMO: simulated payment. No card, UPI or bank details are ever collected. */
+  payment?: DemoPayment;
   rentals: OrderRentalLine[];
   shipments: VendorShipment[];
   totals: {
@@ -417,6 +433,8 @@ export interface Look {
   durationDays: RentalDuration;
   items: LookItem[];
   notes?: string;
+  /** When the customer pressed "Save look". Saved looks appear in Compare. */
+  savedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

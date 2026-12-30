@@ -7,23 +7,22 @@ import { AlertCircle, ArrowLeft, ArrowRight, Calendar, Check, Lock, Plus, Shoppi
 import { CustomerOrder, Product } from "@/lib/types";
 import { cn, formatINR, formatReadableDate, getMinSelectableEventDate } from "@/lib/format";
 import { cartTotals, lineTotal, sizeLabel } from "@/lib/cart";
-import { createOrder } from "@/lib/demo-store";
+import { HOLD_MINUTES, createOrder, startPaymentHold } from "@/lib/demo-store";
 import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthForms } from "@/components/account/AuthForms";
 import { AddressForm, emptyAddress, formatAddress } from "@/components/account/AddressForm";
 import { DeliveryEstimate } from "@/components/checkout/DeliveryEstimate";
 import { BagDateNotice, EventDateChip } from "@/components/event/EventDate";
-import { PaymentPendingNotice } from "@/components/account/OrderView";
 import { Field, inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 
-const STEPS = ["Bag", "Account", "Delivery", "Review"];
+const STEPS = ["Bag", "Account", "Delivery", "Review", "Payment"];
 
 type LineCheck = { ok: boolean; message?: string };
 
 export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: Record<string, { name: string; dispatchDays: number }> }) {
   const router = useRouter();
-  const { cart, cartReady, clearCart, showToast } = useApp();
+  const { cart, cartReady, clearCart } = useApp();
   const { user, ready, saveAddress } = useAuth();
   const totals = cartTotals(cart);
   const { rentals, purchases } = totals;
@@ -38,7 +37,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
   const [addingAddress, setAddingAddress] = useState(false);
   const [fulfilment, setFulfilment] = useState<"DOORSTEP" | "SHOWROOM_PICKUP">("DOORSTEP");
   const [notes, setNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<CustomerOrder["paymentMethod"]>("RAZORPAY_DEMO");
+  const paymentMethod: CustomerOrder["paymentMethod"] = "RAZORPAY_DEMO";
   const [agreed, setAgreed] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
@@ -149,7 +148,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
   const placeOrder = () => {
     if (!user || !address) return;
     if (!agreed) {
-      setError("Please accept the rental policy and terms to continue.");
+      setError("Please read and accept the terms to continue.");
       return;
     }
     setPlacing(true);
@@ -164,9 +163,9 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
         vendorsByName,
         notes: notes.trim() || undefined,
       });
+      startPaymentHold(user.id, order.orderRef);
       clearCart();
-      showToast(`Order ${order.orderRef} received. Payment pending.`);
-      router.push(`/checkout/confirmation/${order.orderRef}`);
+      router.push(`/checkout/pay/${order.orderRef}`);
     } catch {
       setError("We couldn't save your order on this device. Please try again.");
       setPlacing(false);
@@ -199,12 +198,6 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
     );
   }
 
-  const paymentOptions: { id: CustomerOrder["paymentMethod"]; label: string }[] = [
-    { id: "RAZORPAY_DEMO", label: "Razorpay (Not Connected)" },
-    { id: "UPI_DEMO", label: "UPI (Not Connected)" },
-    { id: "CARD_DEMO", label: "Credit / Debit Card (Not Connected)" },
-    ...(purchases.length === 0 ? [{ id: "PAY_AT_SHOWROOM" as const, label: "Pay at Showroom Fitting" }] : []),
-  ];
 
   return (
     <Shell>
@@ -530,36 +523,37 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                 </section>
               )}
 
-              <section className={cn(panelCls, "p-6 md:p-9 space-y-4")}>
-                <h2 className="font-editorial text-2xl">Payment</h2>
-                <PaymentPendingNotice />
-                <p className="text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A]">Preferred payment method</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {paymentOptions.map((pm) => (
-                    <button
-                      key={pm.id}
-                      type="button"
-                      aria-pressed={paymentMethod === pm.id}
-                      onClick={() => setPaymentMethod(pm.id)}
-                      className={cn(
-                        "border px-4 py-3 text-left text-xs uppercase tracking-[0.16em] cursor-pointer",
-                        paymentMethod === pm.id ? "border-[#C6A36A] bg-[#C6A36A]/15 text-[#F6F0E8]" : "border-[#F6F0E8]/15 text-[#BFB5A7]"
-                      )}
-                    >
-                      {pm.label}
-                    </button>
+              <section className={cn(panelCls, "p-6 md:p-9 space-y-4")} data-testid="before-you-pay">
+                <h2 className="font-editorial text-2xl">Before you pay</h2>
+                <div className="divide-y divide-[#F6F0E8]/10 border-y border-[#F6F0E8]/10 text-xs">
+                  {[
+                    ...(rentals.length > 0
+                      ? [
+                          ["Cancellation", "Cancel or move your date at least 10 days before the rental starts for a full refund or a free reschedule, subject to availability."],
+                          ["Damage", "Normal wear is covered. Stains, burns, tears or missing pieces may lead to a documented repair charge, shown to you first."],
+                          ["Deposit refund", "Released after the atelier checks the garment, usually within 2 to 4 business days of its return."],
+                        ]
+                      : []),
+                    ...(purchases.length > 0 ? [["Purchases", "Each partner confirms delivery for the pieces you buy. Return terms are shown on the product page."]] : []),
+                  ].map(([k, v]) => (
+                    <div key={k} className="grid gap-1 py-3 sm:grid-cols-[130px_1fr]">
+                      <p className="text-[#F6F0E8]">{k}</p>
+                      <p className="text-[#BFB5A7]">{v}</p>
+                    </div>
                   ))}
                 </div>
                 <label className="flex items-start gap-3 text-xs text-[#BFB5A7] cursor-pointer">
                   <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#C6A36A]" />
                   <span>
-                    I accept the{" "}
+                    I have read and accept the terms above, the{" "}
                     <Link href="/policies/rental" className="text-[#C6A36A] underline">Rental Policy</Link>{" "}
                     and{" "}
-                    <Link href="/policies/terms" className="text-[#C6A36A] underline">Terms</Link>, including the refundable
-                    deposit inspection terms.
+                    <Link href="/policies/terms" className="text-[#C6A36A] underline">Terms</Link>.
                   </span>
                 </label>
+                <p className="text-[0.68rem] text-[#BFB5A7]">
+                  Next you choose how to pay. Your pieces are held for {HOLD_MINUTES} minutes while you pay.
+                </p>
               </section>
 
               <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
@@ -567,7 +561,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                   <ArrowLeft className="h-3.5 w-3.5" /> Back
                 </button>
                 <button type="button" onClick={placeOrder} disabled={placing} className={primaryBtn}>
-                  {placing ? "Sending..." : "Place Order Request"} <Check className="h-4 w-4" />
+                  {placing ? "Holding your pieces…" : "Continue to payment"} <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -613,7 +607,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
               <span className="text-[#C6A36A] font-medium">{formatINR(totals.total)}</span>
             </div>
             <p className="text-[0.68rem] leading-relaxed text-[#BFB5A7]">
-              Deposits are refunded after the post-event inspection. No payment is taken on this site yet.
+              Deposits are refunded after the post-event inspection. Payment is a demo simulation: no real money is taken.
             </p>
           </div>
         </aside>

@@ -9,6 +9,7 @@ import { PanelSkeleton } from "@/components/ui/Skeletons";
 
 const SECTIONS = [
   { href: "/lookbook", label: "My Lookbooks" },
+  { href: "/lookbook/saved", label: "Saved Looks" },
   { href: "/lookbook/wardrobe", label: "My Wardrobe" },
   { href: "/lookbook/requests", label: "Styling Requests" },
 ];
@@ -30,7 +31,8 @@ export function LookbookFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { wardrobe, requests } = useLookbooks();
+  const { wardrobe, requests, lookbooks } = useLookbooks();
+  const savedCount = lookbooks.reduce((n, b) => n + b.looks.filter((l) => l.savedAt).length, 0);
   const openRequests = requests.filter((r) => r.status === "REQUESTED" || r.status === "CONFIRMED").length;
 
   return (
@@ -39,7 +41,7 @@ export function LookbookFrame({
         <nav aria-label="Lookbook sections" className="mb-8 flex gap-6 overflow-x-auto border-b border-[#F6F0E8]/10 no-scrollbar">
           {SECTIONS.map((s) => {
             const active = s.href === "/lookbook" ? pathname === "/lookbook" || /^\/lookbook\/lb-/.test(pathname) : pathname.startsWith(s.href);
-            const count = s.href.endsWith("wardrobe") ? wardrobe.length : s.href.endsWith("requests") ? openRequests : 0;
+            const count = s.href.endsWith("wardrobe") ? wardrobe.length : s.href.endsWith("requests") ? openRequests : s.href.endsWith("saved") ? savedCount : 0;
             return (
               <Link
                 key={s.href}

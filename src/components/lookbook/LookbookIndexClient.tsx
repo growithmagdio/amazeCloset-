@@ -1,32 +1,31 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Copy, Heart, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, Heart, Pencil, Plus, Trash2 } from "lucide-react";
 import { CategoryNode, LookItem, Lookbook } from "@/lib/types";
 import { cn, formatINR, formatReadableDate } from "@/lib/format";
-import { LookProduct, defaultMode, fitSize, lookTotals, visibleSlots } from "@/lib/lookbook";
+import { LookProduct, defaultMode, fitSize, lookTotals } from "@/lib/lookbook";
 import { newId } from "@/lib/lookbook/store";
 import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLookbooks } from "@/components/providers/LookbookProvider";
 import { panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 import { LoadingFrame, LookbookFrame } from "./LookbookFrame";
-import { LookBoard } from "./LookBoard";
 import { ConfirmDialog, LookbookNameDialog } from "./Dialogs";
 
-export function LookbookIndexClient({ products, categories }: { products: LookProduct[]; categories: CategoryNode[] }) {
+export function LookbookIndexClient({ products }: { products: LookProduct[]; categories: CategoryNode[] }) {
   const router = useRouter();
   const { wishlist, showToast } = useApp();
   const { user } = useAuth();
-  const { ready, lookbooks, wardrobe, createLookbook, deleteLookbook, duplicateLookbook } = useLookbooks();
+  const { ready, lookbooks, createLookbook, deleteLookbook, duplicateLookbook } = useLookbooks();
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Lookbook | null>(null);
   const [deleting, setDeleting] = useState<Lookbook | null>(null);
 
   const productsById = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p])), [products]);
-  const wardrobeById = useMemo(() => Object.fromEntries(wardrobe.map((w) => [w.id, w])), [wardrobe]);
   const wished = wishlist.map((id) => productsById[id]).filter(Boolean);
 
   if (!ready) return <LoadingFrame />;
@@ -54,14 +53,15 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
 
   return (
     <LookbookFrame
+      eyebrow="Saved for the occasion"
       title={
         <>
           My <span className="italic text-[#DEC292]">Lookbooks</span>
         </>
       }
-      intro="Put an outfit, jewellery and accessories together, compare complete looks side by side, then add the one you love to your bag."
+      intro="Save pieces for each celebration, build complete looks, compare them side by side, then book the one you love."
       actions={
-        <button type="button" onClick={() => setCreating(true)} className={primaryBtn}>
+        <button type="button" onClick={() => setCreating(true)} className={secondaryBtn}>
           <Plus className="h-3.5 w-3.5" /> New lookbook
         </button>
       }
@@ -96,76 +96,67 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {lookbooks.map((b) => {
-              const first = b.looks[0];
-              const used = b.looks.flatMap((l) => l.items.map((i) => i.slotId));
-              const slots = visibleSlots(categories, products, used);
-              const pieces = b.looks.reduce((s, l) => s + l.items.length, 0);
               const spends = b.looks.map((l) => lookTotals(l, productsById).estimatedSpend).filter((v) => v > 0);
               const dates = [...new Set(b.looks.map((l) => l.eventDate).filter((d): d is string => !!d))].sort();
               const productCount = b.looks.reduce((s, l) => s + l.items.filter((i) => i.source !== "WARDROBE").length, 0);
+              const ideas = b.looks.filter((l) => l.items.length > 0).length;
               const lo = spends.length ? Math.min(...spends) : 0;
               const hi = spends.length ? Math.max(...spends) : 0;
+              const cover = coverFor(b, productsById);
+              const fresh = b.looks.every((l) => l.items.length === 0);
+              const latest = [...b.looks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
+              const href = `/lookbook/${b.id}${latest ? `?look=${latest.id}` : ""}`;
               return (
-                <li key={b.id} className={cn(panelCls, "flex flex-col")} data-testid="lookbook-card">
-                  <Link href={`/lookbook/${b.id}`} className="block p-4 pb-0" aria-label={`Open ${b.name}`}>
-                    {first ? (
-                      <LookBoard look={first} slots={slots} products={productsById} wardrobe={wardrobeById} compact />
-                    ) : (
-                      <div className="aspect-[4/3] bg-[#100D0D]" />
-                    )}
+                <li key={b.id} className="group flex flex-col" data-testid="lookbook-card">
+                  <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-[#1C1818]" aria-label={`Open ${b.name}`}>
+                    <Image src={cover} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <span className="absolute bottom-4 left-4 bg-[#F6F0E8]/92 px-3 py-1.5 text-[0.62rem] text-[#100D0D]" data-testid="lookbook-card-ideas">
+                      {ideas === 0 ? "Start your edit" : `${ideas} outfit idea${ideas === 1 ? "" : "s"}`}
+                    </span>
                   </Link>
-                  <div className="flex flex-1 flex-col gap-1 p-5">
-                    {b.occasion && <p className="text-[0.58rem] uppercase tracking-[0.2em] text-[#C6A36A]">{b.occasion}</p>}
-                    <Link href={`/lookbook/${b.id}`} className="font-editorial text-2xl leading-tight hover:text-[#DEC292]">
-                      {b.name}
-                    </Link>
-                    <p className="flex items-center gap-1.5 text-[0.72rem] text-[#CFC6B8]" data-testid="lookbook-card-date">
-                      <CalendarDays className="h-3.5 w-3.5 text-[#C6A36A]" aria-hidden />
-                      {dates.length === 0 ? "No event date yet" : dates.length === 1 ? formatReadableDate(dates[0]) : `${formatReadableDate(dates[0])} – ${formatReadableDate(dates[dates.length - 1])}`}
-                    </p>
-                    <p className="text-[0.72rem] text-[#BFB5A7]">
-                      {b.looks.length} look{b.looks.length === 1 ? "" : "s"} · {productCount} product{productCount === 1 ? "" : "s"}
-                      {pieces > productCount && ` + ${pieces - productCount} owned`}
-                    </p>
-                    <p className="text-[0.72rem] text-[#BFB5A7]" data-testid="lookbook-card-total">
-                      {spends.length === 0 ? (
-                        "Estimated total appears once you add pieces"
-                      ) : (
-                        <>
-                          Estimated total{" "}
-                          <span className="font-numeral text-[#F6F0E8]">
-                            {lo === hi ? formatINR(lo) : `${formatINR(lo)} – ${formatINR(hi)}`}
-                          </span>
-                          {b.looks.length > 1 && lo !== hi && " per look"}
-                        </>
-                      )}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between pt-4">
-                      <Link href={`/lookbook/${b.id}`} className="text-[0.62rem] uppercase tracking-[0.22em] text-[#C6A36A] hover:text-[#DEC292]">
-                        Open lookbook
+                  <div className="flex items-start justify-between gap-4 border-b border-[#F6F0E8]/12 pb-4 pt-4">
+                    <div className="min-w-0">
+                      <Link href={href} className="block truncate font-editorial text-2xl leading-tight hover:text-[#DEC292]">
+                        {b.name}
                       </Link>
-                      <span className="flex gap-1">
-                        <button
-                          type="button"
-                          aria-label={`Duplicate ${b.name}`}
-                          onClick={() => {
-                            const id = duplicateLookbook(b.id);
-                            if (id) showToast(`“${b.name}” duplicated.`);
-                          }}
-                          className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
-                        >
-                          <Copy className="h-4 w-4" />
-                        </button>
-                        <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setRenaming(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button type="button" aria-label={`Delete ${b.name}`} onClick={() => setDeleting(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-red-300 cursor-pointer">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </span>
+                      <p className="mt-1 text-[0.75rem] text-[#BFB5A7]" data-testid="lookbook-card-date">
+                        {[b.occasion, dates.length === 0 ? (fresh ? "Just created" : "No event date yet") : dates.length === 1 ? formatReadableDate(dates[0]) : `${formatReadableDate(dates[0])} – ${formatReadableDate(dates[dates.length - 1])}`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
                     </div>
+                    <div className="shrink-0 text-right" data-testid="lookbook-card-total">
+                      <p className="text-[0.55rem] uppercase tracking-[0.22em] text-[#C6A36A]">Est. budget</p>
+                      <p className={cn("mt-1 font-numeral", spends.length ? "text-lg text-[#F6F0E8]" : "text-sm text-[#CFC6B8]")}>
+                        {spends.length === 0 ? "To be planned" : lo === hi ? formatINR(lo) : `${formatINR(lo)} – ${formatINR(hi)}`}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <p className="text-[0.66rem] text-[#BFB5A7]">
+                      {b.looks.length} look{b.looks.length === 1 ? "" : "s"} · {productCount} product{productCount === 1 ? "" : "s"}
+                    </p>
+                    <span className="flex gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Duplicate ${b.name}`}
+                        onClick={() => {
+                          const id = duplicateLookbook(b.id);
+                          if (id) showToast(`“${b.name}” duplicated.`);
+                        }}
+                        className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </button>
+                      <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setRenaming(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button type="button" aria-label={`Delete ${b.name}`} onClick={() => setDeleting(b)} className="inline-flex h-9 w-9 items-center justify-center text-[#BFB5A7] hover:text-red-300 cursor-pointer">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </span>
                   </div>
                 </li>
               );
@@ -202,4 +193,25 @@ export function LookbookIndexClient({ products, categories }: { products: LookPr
       />
     </LookbookFrame>
   );
+}
+
+/** Default cover for a lookbook with no outfit yet, by occasion */
+const OCCASION_COVER: [RegExp, string][] = [
+  [/groom/i, "/images/groom-ivory-sherwani.jpg"],
+  [/reception|cocktail|party/i, "/images/gown-champagne-reception.jpg"],
+  [/sangeet|mehendi|haldi|festive/i, "/images/anarkali-emerald-velvet.jpg"],
+  [/guest|everyday/i, "/images/saree-banarasi-gold.jpg"],
+];
+function coverFor(b: Lookbook, products: Record<string, LookProduct>): string {
+  for (const l of [...b.looks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))) {
+    const outfit = l.items.find((i) => i.slotId === "outfit" && i.source === "CATALOGUE");
+    const src = outfit ? (outfit.productId ? products[outfit.productId]?.image : undefined) ?? outfit.snapshot.image : undefined;
+    if (src) return src;
+  }
+  for (const l of b.looks) {
+    const any = l.items.find((i) => i.source === "CATALOGUE" && (i.snapshot.image || (i.productId && products[i.productId])));
+    if (any) return (any.productId && products[any.productId]?.image) || any.snapshot.image!;
+  }
+  const hit = OCCASION_COVER.find(([re]) => re.test(`${b.occasion ?? ""} ${b.name}`));
+  return hit ? hit[1] : "/images/bridal-burgundy-lehenga.jpg";
 }

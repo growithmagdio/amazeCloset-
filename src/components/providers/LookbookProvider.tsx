@@ -33,6 +33,8 @@ interface LookbookContextValue {
   updateLook: (lookbookId: string, lookId: string, patch: LookPatch) => void;
   duplicateLook: (lookbookId: string, lookId: string) => string | null;
   deleteLook: (lookbookId: string, lookId: string) => void;
+  /** Marks a look as saved, so it shows in Compare looks. Nothing is reserved. */
+  saveLook: (lookbookId: string, lookId: string) => void;
 
   /** Puts a piece in its slot, replacing whatever was there */
   placeItem: (lookbookId: string, lookId: string, item: Omit<LookItem, "id" | "addedAt">) => void;
@@ -226,7 +228,7 @@ export function LookbookProvider({ children }: { children: React.ReactNode }) {
       const book = state.lookbooks.find((b) => b.id === bookId);
       const src = book?.looks.find((l) => l.id === lookId);
       if (!book || !src || book.looks.length >= MAX_LOOKS) return null;
-      const copy = emptyLook(`${src.name} (copy)`, {
+      const copy = emptyLook(/^Look [A-Z]$/.test(src.name) ? lookLetter(book.looks.length) : `${src.name} (copy)`, {
         eventDate: src.eventDate,
         durationDays: src.durationDays,
         notes: src.notes,
@@ -241,6 +243,10 @@ export function LookbookProvider({ children }: { children: React.ReactNode }) {
       return copy.id;
     },
     deleteLook: (bookId, lookId) => mutateBook(bookId, (b) => ({ ...b, looks: b.looks.filter((l) => l.id !== lookId) })),
+    saveLook: (bookId, lookId) => {
+      const t = now();
+      mutateBook(bookId, (b) => ({ ...b, looks: b.looks.map((l) => (l.id === lookId ? { ...l, savedAt: t, updatedAt: t } : l)) }));
+    },
 
     placeItem: (bookId, lookId, item) =>
       mutateLook(bookId, lookId, (l) => ({

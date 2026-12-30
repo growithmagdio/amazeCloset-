@@ -46,7 +46,10 @@ export function LookbookCompareClient({
     );
   }
 
-  const selectedIds = (picked ?? book.looks.slice(0, MAX_COMPARE).map((l) => l.id)).filter((id) => book.looks.some((l) => l.id === id));
+  const savedLooks = book.looks.filter((l) => l.savedAt);
+  const unsaved = book.looks.filter((l) => !l.savedAt && l.items.length > 0);
+  const defaults = (savedLooks.length ? savedLooks : book.looks).slice(0, MAX_COMPARE).map((l) => l.id);
+  const selectedIds = (picked ?? defaults).filter((id) => book.looks.some((l) => l.id === id));
   const selected = book.looks.filter((l) => selectedIds.includes(l.id));
   const budget = book.budgetTarget ?? null;
   const used = book.looks.flatMap((l) => l.items.map((i) => i.slotId));
@@ -86,7 +89,7 @@ export function LookbookCompareClient({
     if (cat.some((i) => missingDetails(i, look, i.productId ? productsById[i.productId] : undefined)))
       return { tone: "warn", text: "Needs sizes or an event date" };
     const c = lb.currentCheck(look);
-    if (!c) return { tone: "muted", text: "Not checked" };
+    if (!c) return { tone: "muted", text: "Not confirmed" };
     const ok = cat.filter((i) => c.results[i.id]?.status === "AVAILABLE").length;
     return ok === cat.length
       ? { tone: "ok", text: `All ${ok} available at ${timeOf(c.checkedAt)}` }
@@ -102,7 +105,7 @@ export function LookbookCompareClient({
           Find your <span className="italic text-[#DEC292]">favourite</span>
         </>
       }
-      intro="Compare complete looks side by side: what you rent, what you buy, the refundable deposits and whether each piece is free for your dates."
+      intro="Compare complete combinations, not just individual garments: what you rent, what you buy and the refundable deposit. Select the look you love to book it."
       actions={
         <Link href={`/lookbook/${book.id}`} className={secondaryBtn}>
           Back to builder
@@ -119,6 +122,7 @@ export function LookbookCompareClient({
                 <label key={l.id} className={cn("flex cursor-pointer items-center gap-2 border px-3 py-2 text-[0.75rem]", on ? "border-[#C6A36A] bg-[#C6A36A]/10" : "border-[#F6F0E8]/15 text-[#BFB5A7]")}>
                   <input type="checkbox" checked={on} onChange={() => toggle(l.id)} className="accent-[#C6A36A]" />
                   <span className="font-numeral">{String.fromCharCode(65 + i)}</span> {l.name}
+                  {l.savedAt && <span className="text-[0.56rem] uppercase tracking-[0.16em] text-[#C6A36A]">Saved</span>}
                 </label>
               );
             })}
@@ -150,6 +154,11 @@ export function LookbookCompareClient({
         </div>
       </div>
 
+      {unsaved.length > 0 && (
+        <p className="mb-6 text-[0.75rem] text-[#BFB5A7]" data-testid="unsaved-hint">
+          {unsaved.length} look{unsaved.length === 1 ? " is" : "s are"} not saved yet ({unsaved.map((l) => l.name).join(", ")}). Press Save look in the builder to keep {unsaved.length === 1 ? "it" : "them"} here.
+        </p>
+      )}
       {selected.length === 0 ? (
         <p className="text-sm text-[#BFB5A7]">Choose at least one look to compare.</p>
       ) : (
@@ -163,7 +172,7 @@ export function LookbookCompareClient({
                 <p className="eyebrow text-[#C6A36A]">Look {String.fromCharCode(65 + idx)}</p>
                 <h2 className="mb-4 font-editorial text-2xl leading-tight">{look.name}</h2>
                 <LookBoard look={look} slots={slots} products={productsById} wardrobe={wardrobeById} compact />
-                <p className="mt-5 text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated total</p>
+                <p className="mt-5 text-[0.6rem] uppercase tracking-[0.2em] text-[#BFB5A7]">Estimated item spend</p>
                 <p className="font-numeral text-3xl">{formatINR(totals.estimatedSpend)}</p>
                 <div className="min-h-[1.25rem] text-[0.72rem]">
                   {delta !== null &&
@@ -212,12 +221,21 @@ export function LookbookCompareClient({
                   </div>
                 </dl>
                 <div className="mt-auto space-y-2 pt-5">
-                  <button type="button" onClick={() => setBagLook(look)} disabled={!look.items.some((i) => i.source === "CATALOGUE")} className={cn(primaryBtn, "w-full px-4")}>
-                    <ShoppingBag className="h-3.5 w-3.5" /> Add this look to bag
-                  </button>
+                  {look.items.some((i) => i.source === "CATALOGUE") ? (
+                    <Link href={`/lookbook/${book.id}/select?look=${look.id}`} className={cn(primaryBtn, "w-full px-4")} data-testid="select-look">
+                      Select this look
+                    </Link>
+                  ) : (
+                    <button type="button" disabled className={cn(primaryBtn, "w-full px-4")}>
+                      Select this look
+                    </button>
+                  )}
                   <Link href={`/lookbook/${book.id}?look=${look.id}`} className={cn(secondaryBtn, "w-full px-4")}>
                     Edit look
                   </Link>
+                  <button type="button" onClick={() => setBagLook(look)} disabled={!look.items.some((i) => i.source === "CATALOGUE")} className="flex w-full items-center justify-center gap-1.5 pt-1 text-[0.6rem] uppercase tracking-[0.18em] text-[#BFB5A7] hover:text-[#C6A36A] disabled:opacity-40 cursor-pointer">
+                    <ShoppingBag className="h-3 w-3" /> Add straight to bag
+                  </button>
                 </div>
               </li>
             );

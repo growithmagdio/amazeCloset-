@@ -13,6 +13,8 @@ import {
   BookingStatus,
   CartItem,
   CustomerOrder,
+  DemoPayMethod,
+  DemoPayOutcome,
   CustomerUser,
   OrderPurchaseLine,
   OrderRentalLine,
@@ -315,6 +317,57 @@ export function createOrder(input: {
   };
   write(ORDERS_KEY, [order, ...orders()]);
   return order;
+}
+
+/* ------------------------------------------------------------------ */
+/* Simulated payment (DEMO)                                            */
+/* ------------------------------------------------------------------ */
+export const HOLD_MINUTES = 15;
+
+function updateOrder(userId: string, orderRef: string, fn: (o: CustomerOrder) => CustomerOrder): CustomerOrder {
+  const all = orders();
+  const idx = all.findIndex((o) => o.userId === userId && o.orderRef === orderRef);
+  if (idx === -1) throw new DemoStoreError("Order not found.");
+  all[idx] = { ...fn(all[idx]), updatedAt: new Date().toISOString() };
+  write(ORDERS_KEY, all);
+  return all[idx];
+}
+
+/** Starts (or restarts) the hold on the order's pieces while the customer pays */
+export function startPaymentHold(userId: string, orderRef: string): CustomerOrder {
+  return updateOrder(userId, orderRef, (o) => {
+    if (o.paymentStatus === "PAID" || o.cancelledAt) return o;
+    return { ...o, payment: { attempts: 0, ...o.payment, holdUntil: new Date(Date.now() + HOLD_MINUTES * 60000).toISOString() } };
+  });
+}
+
+/** Ends the hold early (the demo's "end the hold now"); nothing is charged */
+export function endPaymentHold(userId: string, orderRef: string): CustomerOrder {
+  return updateOrder(userId, orderRef, (o) => ({ ...o, payment: { attempts: 0, ...o.payment, holdUntil: new Date(Date.now() - 1000).toISOString() } }));
+}
+
+/**
+ * Records what the simulated bank answered. Only SUCCESS marks the order paid
+ * and confirms its rentals and purchases; FAILED and PENDING change nothing.
+ */
+export function recordDemoPayment(userId: string, orderRef: string, method: DemoPayMethod, outcome: DemoPayOutcome): CustomerOrder {
+  return updateOrder(userId, orderRef, (o) => {
+    if (o.paymentStatus === "PAID") return o;
+    if (o.cancelledAt) throw new DemoStoreError("This order was cancelled.");
+    const hold = o.payment?.holdUntil;
+    if (!hold || new Date(hold).getTime() < Date.now()) throw new DemoStoreError("The hold on your pieces has ended. Nothing was charged.");
+    const payment = { ...o.payment, method, lastOutcome: outcome, attempts: (o.payment?.attempts ?? 0) + 1 };
+    if (outcome !== "SUCCESS") return { ...o, payment };
+    const now = new Date().toISOString();
+    return {
+      ...o,
+      paymentStatus: "PAID",
+      paymentMethod: method === "UPI" ? "UPI_DEMO" : method === "NET_BANKING" ? "RAZORPAY_DEMO" : "CARD_DEMO",
+      payment: { ...payment, txnRef: `SIM-${randomDigits(4)}-${randomDigits(4)}`, paidAt: now, holdUntil: undefined },
+      rentals: o.rentals.map((r) => (r.status === "PENDING_PAYMENT" ? { ...r, status: "CONFIRMED" } : r)),
+      shipments: o.shipments.map((x) => (x.status === "PENDING_PAYMENT" ? { ...x, status: "CONFIRMED" } : x)),
+    };
+  });
 }
 
 /** Customers can cancel while nothing has been paid or dispatched */

@@ -6,7 +6,7 @@ import { AlertCircle, Calendar, Check, Package, Store, Truck } from "lucide-reac
 import { BookingStatus, CustomerOrder, OrderRentalLine, PurchaseStatus, VendorShipment } from "@/lib/types";
 import { cn, formatINR, formatReadableDate } from "@/lib/format";
 import { sizeLabel } from "@/lib/cart";
-import { PAYMENT_METHOD_LABELS, PURCHASE_FLOW, RENTAL_FLOW, STATUS_LABELS, statusTone } from "@/lib/order-status";
+import { PURCHASE_FLOW, RENTAL_FLOW, STATUS_LABELS, statusTone } from "@/lib/order-status";
 import { formatAddress } from "./AddressForm";
 
 export function StatusBadge({ status }: { status: BookingStatus | PurchaseStatus }) {
@@ -52,20 +52,43 @@ export function StatusTimeline({ kind, status }: { kind: "rental" | "purchase"; 
   );
 }
 
-export function PaymentPendingNotice({ className }: { className?: string }) {
+export function PaymentPendingNotice({ className, orderRef }: { className?: string; orderRef?: string }) {
   return (
     <div className={cn("flex items-start gap-3 border border-[#C6A36A]/40 bg-[#100D0D] p-4", className)}>
       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#C6A36A]" />
       <div className="space-y-1">
-        <p className="text-[0.65rem] uppercase tracking-[0.22em] text-[#C6A36A]">
-          Payment Pending – Gateway Not Connected
-        </p>
+        <p className="text-[0.65rem] uppercase tracking-[0.22em] text-[#C6A36A]">Payment pending</p>
         <p className="text-xs font-light leading-relaxed text-[#BFB5A7]">
-          No payment has been taken. Nothing is charged until AmazeCloset&apos;s payment gateway is
-          connected; our concierge will contact you to complete payment.
+          No payment has been taken yet. Your pieces are confirmed once the (demo) payment succeeds.
         </p>
+        {orderRef && (
+          <Link href={`/checkout/pay/${orderRef}`} className="inline-block pt-1 text-[0.62rem] uppercase tracking-[0.2em] text-[#C6A36A] underline underline-offset-4 hover:text-[#DEC292]" data-testid="complete-payment">
+            Complete payment
+          </Link>
+        )}
       </div>
     </div>
+  );
+}
+
+const PAY_METHOD_NAMES: Record<string, string> = { UPI: "UPI", CREDIT_CARD: "Credit card", DEBIT_CARD: "Debit card", NET_BANKING: "Net banking" };
+
+/** One line saying how the order stands on payment */
+export function PaymentLine({ order }: { order: CustomerOrder }) {
+  if (order.paymentStatus === "PAID") {
+    return (
+      <p className="text-[0.68rem] text-[#BFB5A7]" data-testid="payment-line">
+        Payment: <span className="text-emerald-200">Paid (simulated)</span>
+        {order.payment?.method ? ` · ${PAY_METHOD_NAMES[order.payment.method]}` : ""}
+        {order.payment?.txnRef ? ` · ${order.payment.txnRef}` : ""}
+      </p>
+    );
+  }
+  return (
+    <p className="text-[0.68rem] text-[#BFB5A7]" data-testid="payment-line">
+      Payment: <span className="text-[#F6F0E8]">Pending</span>
+      {order.payment?.lastOutcome === "FAILED" ? " · last attempt failed" : order.payment?.lastOutcome === "PENDING" ? " · awaiting bank" : ""}
+    </p>
   );
 }
 
@@ -172,13 +195,10 @@ export function OrderTotals({ order }: { order: CustomerOrder }) {
         </>
       )}
       <div className="flex justify-between border-t border-[#F6F0E8]/12 pt-3">
-        <span className="font-editorial text-xl">Total due</span>
+        <span className="font-editorial text-xl">{order.paymentStatus === "PAID" ? "Paid (simulated)" : "Total due"}</span>
         <span className="font-numeral text-base text-[#C6A36A]">{formatINR(t.total)}</span>
       </div>
-      <p className="text-[0.68rem] text-[#BFB5A7]">
-        Payment: <span className="text-[#F6F0E8]">Pending</span> · Preferred method:{" "}
-        {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod}
-      </p>
+      <PaymentLine order={order} />
     </div>
   );
 }
@@ -211,7 +231,7 @@ export function OrderHeadline({ order }: { order: CustomerOrder }) {
         <>
           <span>·</span>
           <span className="inline-flex items-center gap-1 text-[#DEC292]">
-            <Check className="h-3 w-3" /> Request received
+            <Check className="h-3 w-3" /> {order.paymentStatus === "PAID" ? "Paid & confirmed" : "Awaiting payment"}
           </span>
         </>
       )}

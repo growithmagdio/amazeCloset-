@@ -1,14 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, Heart } from "lucide-react";
+import { Eye, Heart, Layers } from "lucide-react";
 import { motion } from "framer-motion";
 import { Product, Vendor } from "@/lib/types";
 import { formatINR, cn } from "@/lib/format";
 import { canBuy, canRent, discountPercent, isInStock, modeLabel } from "@/lib/marketplace";
 import { useApp } from "@/components/providers/AppProvider";
+import { QuickAddToLookbook } from "@/components/lookbook/QuickAddToLookbook";
 
 interface ProductCardProps {
   product: Product;
@@ -33,6 +34,7 @@ export function ProductCard({
   view = "ALL",
 }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useApp();
+  const [adding, setAdding] = useState(false);
   const saved = isWishlisted(product.id);
   const available = isInStock(product);
   const marketplace = Boolean(vendor);
@@ -116,13 +118,16 @@ export function ProductCard({
         </button>
 
         {/* Quick Actions Bar on Hover */}
-        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-2 translate-y-2 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100">
-          <Link
-            href={href}
-            className="flex-1 inline-flex items-center justify-center min-h-[44px] bg-[#F6F0E8]/95 text-center text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] transition-colors"
+        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-2 translate-y-2 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            aria-label={`Add ${product.name} to a lookbook`}
+            data-testid="card-add-to-lookbook"
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#F6F0E8]/95 text-center text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] transition-colors cursor-pointer"
           >
-            View Details
-          </Link>
+            <Layers className="h-3.5 w-3.5" aria-hidden /> Add to Lookbook
+          </button>
           {onQuickView && (
             <button
               type="button"
@@ -215,6 +220,7 @@ export function ProductCard({
         </div>
         )}
       </div>
+      {adding && <QuickAddToLookbook product={product} vendor={vendor} view={view} onClose={() => setAdding(false)} />}
     </motion.article>
   );
 }

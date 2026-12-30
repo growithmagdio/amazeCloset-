@@ -101,6 +101,7 @@ const JEWELLERY_SLOTS: Record<string, { id: string; label: string; pick: string;
 const ACCESSORY_SLOTS: Record<string, { id: string; label: string; pick: string; order: number }> = {
   handbags: { id: "bag", label: "Bag", pick: "a bag or clutch", order: 30 },
   clutches: { id: "bag", label: "Bag", pick: "a bag or clutch", order: 30 },
+  footwear: { id: "footwear", label: "Footwear", pick: "footwear", order: 32 },
 };
 const OTHER_ACCESSORY = { id: "accessory", label: "Accessory", pick: "an accessory", order: 31 };
 
@@ -316,7 +317,7 @@ export function itemName(item: LookItem, wardrobe: Record<string, WardrobeItem>)
 /* ------------------------------------------------------------------ */
 /* Complete the look                                                   */
 /* ------------------------------------------------------------------ */
-const COMPLETE_ORDER = ["necklace", "earrings", "maang-tikka", "bangles", "nethi-chutti", "rings", "bag", "accessory"];
+const COMPLETE_ORDER = ["necklace", "earrings", "maang-tikka", "bangles", "nethi-chutti", "rings", "bag", "footwear", "accessory"];
 
 /**
  * Jewellery and accessories to suggest with an outfit: one per slot, for
@@ -324,7 +325,7 @@ const COMPLETE_ORDER = ["necklace", "earrings", "maang-tikka", "bangles", "nethi
  * occasions. Men's outfits only get pieces listed for grooms, so a tuxedo
  * is never paired with bridal jewellery.
  */
-export function completeLookFor(outfit: Product, listed: Product[], limit = 5): Product[] {
+export function completeLookFor(outfit: Product, listed: Product[], limit = 6): Product[] {
   if (!APPAREL_DEPARTMENTS.includes(departmentOf(outfit))) return [];
   const isMen = departmentOf(outfit) === "men";
   const who = new Set(outfit.audience ?? []);
@@ -333,7 +334,9 @@ export function completeLookFor(outfit: Product, listed: Product[], limit = 5): 
     const dept = departmentOf(p);
     if (dept !== "jewellery" && dept !== "accessories") return false;
     const aud = p.audience ?? [];
-    if (isMen) return aud.includes("GROOM");
+    // Pieces made for men (mojaris) only go with menswear, and the reverse
+    if (!isMen && p.gender === "MEN") return false;
+    if (isMen) return aud.includes("GROOM") && p.gender === "MEN";
     return who.size === 0 ? !aud.includes("GROOM") || aud.length > 1 : aud.some((a) => who.has(a));
   });
   const score = (p: Product) => (p.occasions ?? []).filter((o) => occasions.has(o)).length * 10 + (p.featured ? 2 : 0) + (p.signature ? 1 : 0);
