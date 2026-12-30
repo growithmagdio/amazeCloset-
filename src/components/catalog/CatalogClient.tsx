@@ -183,12 +183,6 @@ export function CatalogClient({
 
   const FilterPanel = (
     <div className="space-y-8 text-xs">
-      {/* Rent or Buy */}
-      <div className="space-y-3 border-b border-[#F6F0E8]/10 pb-6">
-        <p className="text-[0.62rem] uppercase tracking-[0.24em] text-[#C6A36A]">Rent or Buy</p>
-        {modeToggle()}
-      </div>
-
       {/* Event Date Availability (rentals only) */}
       {mode !== "BUY" && (
       <div className="space-y-2.5 border-b border-[#F6F0E8]/10 pb-6">
@@ -409,8 +403,8 @@ export function CatalogClient({
           </p>
         </header>
 
-        {/* Rent or Buy, always in view on phones and tablets */}
-        {modeToggle("mb-6 max-w-md lg:hidden")}
+        {/* Rent or Buy, above the search and filters on every screen size */}
+        {modeToggle("mb-6 max-w-md")}
 
         {/* Search + Sort + Mobile Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between mb-10">
