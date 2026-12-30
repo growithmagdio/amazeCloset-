@@ -6,7 +6,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Heart, ShieldCheck, X } from "lucide-react";
 import { ListingMode, Product } from "@/lib/types";
 import { canBuy, canRent, discountPercent } from "@/lib/marketplace";
-import { formatINR, formatReadableDate, getMinSelectableEventDate, getRentalPrice } from "@/lib/format";
+import {
+  formatINR,
+  formatReadableDate,
+  getMinSelectableEventDate,
+  getRentalPrice,
+} from "@/lib/format";
 import { useEventPlan } from "@/lib/event-plan";
 import { useApp } from "@/components/providers/AppProvider";
 import { AddToLookbook } from "@/components/lookbook/AddToLookbook";
@@ -21,14 +26,23 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   const { addToCart, toggleWishlist, isWishlisted } = useApp();
   const { plan, expired } = useEventPlan();
 
-  const [modePick, setModePick] = useState<{ id: string; mode: ListingMode } | null>(null);
+  const [modePick, setModePick] = useState<{
+    id: string;
+    mode: ListingMode;
+  } | null>(null);
 
   const rentable = product ? canRent(product) : true;
   const buyable = product ? canBuy(product) : false;
   const mode: ListingMode =
-    product && modePick?.id === product.id ? modePick.mode : rentable ? "RENT" : "BUY";
+    product && modePick?.id === product.id
+      ? modePick.mode
+      : rentable
+        ? "RENT"
+        : "BUY";
   const sizeOptions = product
-    ? product.sizes.filter((s) => (mode === "BUY" ? (s.saleQty ?? 0) > 0 : true))
+    ? product.sizes.filter((s) =>
+        mode === "BUY" ? (s.saleQty ?? 0) > 0 : true,
+      )
     : [];
   const size =
     sizeOptions.find((s) => s.size === selectedSize)?.size ||
@@ -54,7 +68,9 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="relative grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 overflow-hidden bg-[#F6F0E8] text-[#100D0D] border border-[#C6A36A]/40 shadow-2xl max-h-[90vh]"
+            className="relative grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] overflow-y-auto overscroll-contain md:overflow-hidden bg-[#F6F0E8] text-[#100D0D] border border-[#C6A36A]/40 shadow-2xl max-h-[calc(100dvh-2rem)] md:max-h-[min(88dvh,720px)]"
+            data-lenis-prevent
+            data-testid="quick-view"
           >
             <button
               type="button"
@@ -65,7 +81,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="aspect-[3/4] md:aspect-auto bg-[#242020] overflow-hidden max-h-[420px] md:max-h-full">
+            <div className="h-[42dvh] w-full bg-[#242020] overflow-hidden md:h-full md:min-h-0">
               <img
                 src={product.images[0]}
                 alt={product.name}
@@ -73,90 +89,144 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
               />
             </div>
 
-            <div className="flex flex-col justify-between p-7 md:p-10 overflow-y-auto">
-              <div className="space-y-4">
-                <p className="eyebrow text-[#431A28]">{product.category}</p>
-                <h2 className="font-editorial text-3xl md:text-4xl leading-tight text-[#100D0D]">
-                  {product.name}
-                </h2>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#635B55]">
-                  {product.designer}
-                </p>
-
-                {rentable && buyable && (
-                  <div className="grid grid-cols-2 border border-[#100D0D]/20" role="tablist" aria-label="Rent or buy">
-                    {(["RENT", "BUY"] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        role="tab"
-                        aria-selected={mode === m}
-                        onClick={() => setModePick({ id: product.id, mode: m })}
-                        className={`py-2.5 text-[0.62rem] uppercase tracking-[0.24em] transition-colors cursor-pointer ${
-                          mode === m ? "bg-[#100D0D] text-[#F6F0E8]" : "text-[#100D0D] hover:bg-[#100D0D]/5"
-                        }`}
-                      >
-                        {m === "RENT" ? "Rent" : "Buy"}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {mode === "BUY" ? (
-                  <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
-                    <span className="font-editorial text-3xl text-[#100D0D]">
-                      {formatINR(product.purchasePrice ?? 0)}
-                    </span>
-                    {discount > 0 && (
-                      <span className="text-xs text-[#635B55] line-through">
-                        {formatINR(product.mrp ?? 0)}
-                      </span>
-                    )}
-                    <span className="ml-auto text-xs text-[#431A28]">
-                      {discount > 0 ? `${discount}% off` : "To keep"}
-                    </span>
-                  </div>
-                ) : (
-                <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
-                  <span className="font-editorial text-3xl text-[#100D0D]">
-                    {formatINR(product.rentalPrice3Day)}
-                  </span>
-                  <span className="text-xs text-[#635B55]">/ 3-Day Rental</span>
-                  <span className="ml-auto text-xs text-[#431A28]">
-                    Deposit: {formatINR(product.securityDeposit)}
-                  </span>
-                </div>
-                )}
-
-                <p className="text-sm leading-relaxed text-[#423C38] font-light">
-                  {product.description}
-                </p>
-
-                <div className="space-y-2.5 pt-2">
-                  <p className="text-[0.65rem] uppercase tracking-[0.22em] text-[#635B55]">
-                    Select Size
+            <div className="flex flex-col md:min-h-0">
+              <div
+                className="flex-1 p-6 md:p-8 lg:px-10 md:overflow-y-auto overscroll-contain"
+                data-lenis-prevent
+              >
+                <div className="space-y-4">
+                  <p className="eyebrow text-[#431A28]">{product.category}</p>
+                  <h2 className="font-editorial text-3xl md:text-4xl leading-tight text-[#100D0D]">
+                    {product.name}
+                  </h2>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#635B55]">
+                    {product.designer}
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {sizeOptions.map((s) => (
-                      <button
-                        key={s.size}
-                        type="button"
-                        onClick={() => setSelectedSize(s.size)}
-                        className={`min-w-12 border px-3.5 py-2 text-xs tracking-wider transition-colors cursor-pointer ${
-                          size === s.size
-                            ? "border-[#100D0D] bg-[#100D0D] text-[#F6F0E8]"
-                            : "border-[#100D0D]/20 text-[#100D0D] hover:border-[#431A28]"
-                        }`}
-                      >
-                        {s.size}
-                      </button>
-                    ))}
+
+                  {rentable && buyable && (
+                    <div
+                      className="grid grid-cols-2 border border-[#100D0D]/20"
+                      role="tablist"
+                      aria-label="Rent or buy"
+                    >
+                      {(["RENT", "BUY"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          role="tab"
+                          aria-selected={mode === m}
+                          onClick={() =>
+                            setModePick({ id: product.id, mode: m })
+                          }
+                          className={`py-2.5 text-[0.62rem] uppercase tracking-[0.24em] transition-colors cursor-pointer ${
+                            mode === m
+                              ? "bg-[#100D0D] text-[#F6F0E8]"
+                              : "text-[#100D0D] hover:bg-[#100D0D]/5"
+                          }`}
+                        >
+                          {m === "RENT" ? "Rent" : "Buy"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {mode === "BUY" ? (
+                    <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
+                      <span className="font-editorial text-3xl text-[#100D0D]">
+                        {formatINR(product.purchasePrice ?? 0)}
+                      </span>
+                      {discount > 0 && (
+                        <span className="text-xs text-[#635B55] line-through">
+                          {formatINR(product.mrp ?? 0)}
+                        </span>
+                      )}
+                      <span className="ml-auto text-xs text-[#431A28]">
+                        {discount > 0 ? `${discount}% off` : "To keep"}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline gap-3 border-y border-[#100D0D]/12 py-4">
+                      <span className="font-editorial text-3xl text-[#100D0D]">
+                        {formatINR(product.rentalPrice3Day)}
+                      </span>
+                      <span className="text-xs text-[#635B55]">
+                        / 3-Day Rental
+                      </span>
+                      <span className="ml-auto text-xs text-[#431A28]">
+                        Deposit: {formatINR(product.securityDeposit)}
+                      </span>
+                    </div>
+                  )}
+
+                  <p className="text-sm leading-relaxed text-[#423C38] font-light">
+                    {product.description}
+                  </p>
+
+                  <div className="space-y-2.5 pt-2">
+                    <p className="text-[0.65rem] uppercase tracking-[0.22em] text-[#635B55]">
+                      Select Size
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {sizeOptions.map((s) => (
+                        <button
+                          key={s.size}
+                          type="button"
+                          onClick={() => setSelectedSize(s.size)}
+                          className={`min-w-12 border px-3.5 py-2 text-xs tracking-wider transition-colors cursor-pointer ${
+                            size === s.size
+                              ? "border-[#100D0D] bg-[#100D0D] text-[#F6F0E8]"
+                              : "border-[#100D0D]/20 text-[#100D0D] hover:border-[#431A28]"
+                          }`}
+                        >
+                          {s.size}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                </div>
+
+                <div className="mt-6 space-y-3">
+                  <Link
+                    href={`/products/${product.slug}${mode === "BUY" && rentable ? "?mode=buy" : ""}`}
+                    onClick={onClose}
+                    className="flex items-center justify-center gap-2 border border-[#100D0D]/25 py-3 text-[0.66rem] uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] hover:border-[#C6A36A] transition-colors"
+                  >
+                    {mode === "BUY"
+                      ? "View Full Details"
+                      : "Check Event Date & Full Details"}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+
+                  {mode !== "BUY" && (
+                    <p
+                      className="text-center text-[0.68rem] text-[#635B55]"
+                      data-testid="qv-date-note"
+                    >
+                      {plan &&
+                      !expired &&
+                      plan.eventDate >=
+                        getMinSelectableEventDate(product.deliveryLeadDays)
+                        ? `Adds a rental for your event on ${formatReadableDate(plan.eventDate)}, ${plan.durationDays} days.`
+                        : `Adds a rental for ${formatReadableDate(getMinSelectableEventDate(product.deliveryLeadDays + 7))}, 3 days. Choose your exact date on the product page.`}
+                    </p>
+                  )}
+                  <AddToLookbook
+                    product={product}
+                    mode={mode}
+                    size={size}
+                    tone="light"
+                  />
+
+                  <p className="flex items-center justify-center gap-2 text-[0.68rem] text-[#635B55] pt-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#431A28]" />
+                    {mode === "BUY"
+                      ? "Ships directly from the listing partner"
+                      : "Professional cleaning & safe alterations included"}
+                  </p>
                 </div>
               </div>
-
-              <div className="mt-7 space-y-3">
-                <div className="flex gap-2.5">
+              <div className="sticky bottom-0 border-t border-[#100D0D]/10 bg-[#F6F0E8] px-6 py-4 md:px-8 lg:px-10">
+                <div className="flex gap-2.5" data-testid="qv-actions">
                   <button
                     type="button"
                     disabled={sizeOptions.length === 0}
@@ -192,11 +262,19 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                         size,
                         // The customer's saved event date when it suits this piece; otherwise the earliest sensible date
                         eventDate:
-                          plan && !expired && plan.eventDate >= getMinSelectableEventDate(product.deliveryLeadDays)
+                          plan &&
+                          !expired &&
+                          plan.eventDate >=
+                            getMinSelectableEventDate(product.deliveryLeadDays)
                             ? plan.eventDate
-                            : getMinSelectableEventDate(product.deliveryLeadDays + 7),
+                            : getMinSelectableEventDate(
+                                product.deliveryLeadDays + 7,
+                              ),
                         durationDays: plan && !expired ? plan.durationDays : 3,
-                        rentalPrice: getRentalPrice(product, plan && !expired ? plan.durationDays : 3),
+                        rentalPrice: getRentalPrice(
+                          product,
+                          plan && !expired ? plan.durationDays : 3,
+                        ),
                         securityDeposit: product.securityDeposit,
                       });
                       onClose();
@@ -213,36 +291,13 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   >
                     <Heart
                       className={`h-4 w-4 ${
-                        isWishlisted(product.id) ? "fill-[#431A28] text-[#431A28]" : ""
+                        isWishlisted(product.id)
+                          ? "fill-[#431A28] text-[#431A28]"
+                          : ""
                       }`}
                     />
                   </button>
                 </div>
-
-                <Link
-                  href={`/products/${product.slug}${mode === "BUY" && rentable ? "?mode=buy" : ""}`}
-                  onClick={onClose}
-                  className="flex items-center justify-center gap-2 border border-[#100D0D]/25 py-3 text-[0.66rem] uppercase tracking-[0.22em] text-[#100D0D] hover:bg-[#C6A36A] hover:border-[#C6A36A] transition-colors"
-                >
-                  {mode === "BUY" ? "View Full Details" : "Check Event Date & Full Details"}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-
-                {mode !== "BUY" && (
-                  <p className="text-center text-[0.68rem] text-[#635B55]" data-testid="qv-date-note">
-                    {plan && !expired && plan.eventDate >= getMinSelectableEventDate(product.deliveryLeadDays)
-                      ? `Adds a rental for your event on ${formatReadableDate(plan.eventDate)}, ${plan.durationDays} days.`
-                      : `Adds a rental for ${formatReadableDate(getMinSelectableEventDate(product.deliveryLeadDays + 7))}, 3 days. Choose your exact date on the product page.`}
-                  </p>
-                )}
-                <AddToLookbook product={product} mode={mode} size={size} tone="light" />
-
-                <p className="flex items-center justify-center gap-2 text-[0.68rem] text-[#635B55] pt-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#431A28]" />
-                  {mode === "BUY"
-                    ? "Ships directly from the listing partner"
-                    : "Professional cleaning & safe alterations included"}
-                </p>
               </div>
             </div>
           </motion.div>

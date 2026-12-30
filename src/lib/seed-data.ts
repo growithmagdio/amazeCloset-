@@ -29,7 +29,7 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       "/images/bridal-burgundy-lehenga.jpg",
-      "/images/hero-bride-colonnade.jpg",
+      "/images/bride-colonnade-portrait.jpg",
       "/images/atelier-zardozi-craft.jpg",
     ],
     deliveryLeadDays: 4,
@@ -73,8 +73,8 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       "/images/groom-ivory-sherwani.jpg",
-      "/images/campaign-royal-couple.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/royal-couple-portrait.jpg",
+      "/images/couture-showroom-portrait.jpg",
     ],
     deliveryLeadDays: 3,
     includes: ["Ivory Embroidered Sherwani", "Fitted Silk Churidar", "Champagne Tissue Stole", "Antique Brooch", "Garment Cover"],
@@ -116,7 +116,7 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: false,
     images: [
       "/images/saree-banarasi-gold.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/couture-showroom-portrait.jpg",
       "/images/atelier-zardozi-craft.jpg",
     ],
     deliveryLeadDays: 3,
@@ -159,8 +159,8 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       "/images/gown-champagne-reception.jpg",
-      "/images/hero-bride-twilight.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/bride-twilight-portrait.jpg",
+      "/images/couture-showroom-portrait.jpg",
     ],
     deliveryLeadDays: 4,
     includes: ["Couture Reception Gown", "Detachable Sheer Cathedral Veil", "Garment Hanger Vault"],
@@ -203,7 +203,7 @@ export const SEED_PRODUCTS: Product[] = [
     images: [
       "/images/anarkali-emerald-velvet.jpg",
       "/images/atelier-zardozi-craft.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/couture-showroom-portrait.jpg",
     ],
     deliveryLeadDays: 3,
     includes: ["24-Kali Velvet Anarkali", "Silk Churidar", "Organza Embroidered Dupatta"],
@@ -246,8 +246,8 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       "/images/tuxedo-midnight-bandhgala.jpg",
-      "/images/campaign-royal-couple.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/royal-couple-portrait.jpg",
+      "/images/couture-showroom-portrait.jpg",
     ],
     deliveryLeadDays: 3,
     includes: ["Velvet Peak-Lapel Jacket", "Tailored Black Trousers", "Silk Pocket Square", "Dress Shirt Option"],
@@ -289,7 +289,7 @@ export const SEED_PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       "/images/jodhpuri-burgundy-royal.jpg",
-      "/images/b2b-couture-showroom.jpg",
+      "/images/couture-showroom-portrait.jpg",
       "/images/atelier-zardozi-craft.jpg",
     ],
     deliveryLeadDays: 3,
@@ -331,8 +331,8 @@ export const SEED_PRODUCTS: Product[] = [
     signature: false,
     isNewArrival: true,
     images: [
-      "/images/hero-bride-twilight.jpg",
-      "/images/campaign-royal-couple.jpg",
+      "/images/bride-twilight-portrait.jpg",
+      "/images/royal-couple-portrait.jpg",
       "/images/atelier-zardozi-craft.jpg",
     ],
     deliveryLeadDays: 4,
@@ -415,7 +415,7 @@ export const SEED_PRODUCTS: Product[] = [
     signature: false,
     isNewArrival: false,
     images: [
-      "/images/campaign-royal-couple.jpg",
+      "/images/royal-couple-portrait.jpg",
       "/images/tuxedo-midnight-bandhgala.jpg",
     ],
     deliveryLeadDays: 3,
@@ -456,7 +456,7 @@ export const SEED_PRODUCTS: Product[] = [
     signature: false,
     isNewArrival: true,
     images: [
-      "/images/hero-bride-colonnade.jpg",
+      "/images/bride-colonnade-portrait.jpg",
       "/images/bridal-burgundy-lehenga.jpg",
       "/images/atelier-zardozi-craft.jpg",
     ],

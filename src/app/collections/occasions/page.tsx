@@ -13,17 +13,17 @@ export const metadata = {
 };
 
 const OCCASION_IMAGES = [
-  "/images/hero-bride-colonnade.jpg",
+  "/images/bride-colonnade-portrait.jpg",
   "/images/gown-champagne-reception.jpg",
   "/images/jodhpuri-burgundy-royal.jpg",
   "/images/anarkali-emerald-velvet.jpg",
   "/images/tuxedo-midnight-bandhgala.jpg",
   "/images/groom-ivory-sherwani.jpg",
-  "/images/hero-bride-twilight.jpg",
+  "/images/bride-twilight-portrait.jpg",
   "/images/bridal-burgundy-lehenga.jpg",
   "/images/saree-banarasi-gold.jpg",
-  "/images/campaign-royal-couple.jpg",
-  "/images/b2b-couture-showroom.jpg",
+  "/images/royal-couple-portrait.jpg",
+  "/images/couture-showroom-portrait.jpg",
 ];
 
 export default function OccasionCollectionsPage() {

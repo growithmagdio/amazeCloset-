@@ -12,7 +12,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="relative pt-36 pb-24 border-b border-[#C6A36A]/20 overflow-hidden">
         <img
-          src="/images/atelier-zardozi-craft.jpg"
+          src="/images/atelier-zardozi-wide.jpg"
           alt="Hand-embroidered zardozi atelier"
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />

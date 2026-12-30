@@ -13,7 +13,7 @@ const OCCASION_CARDS = [
   {
     name: "Wedding",
     note: "Heirloom lehengas & royal sherwanis for sacred vows.",
-    image: "/images/hero-bride-colonnade.jpg",
+    image: "/images/bride-colonnade-portrait.jpg",
     href: "/collections?occasion=Wedding",
   },
   {
@@ -43,7 +43,7 @@ const OCCASION_CARDS = [
   {
     name: "Special Occasions",
     note: "Black-tie galas, nikahs, church weddings & anniversaries.",
-    image: "/images/hero-bride-twilight.jpg",
+    image: "/images/bride-twilight-portrait.jpg",
     href: "/collections/occasions",
   },
 ];
