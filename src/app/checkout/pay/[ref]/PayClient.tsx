@@ -9,6 +9,7 @@ import { cn, formatINR, formatReadableDate } from "@/lib/format";
 import { sizeLabel } from "@/lib/cart";
 import { endPaymentHold, getOrder, recordDemoPayment, startPaymentHold } from "@/lib/demo-store";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useApp } from "@/components/providers/AppProvider";
 import { panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 
 const METHODS: { id: DemoPayMethod; label: string; note: string }[] = [
@@ -39,6 +40,7 @@ const nowSecond = () => Math.floor(Date.now() / 1000);
 export function PayClient({ orderRef }: { orderRef: string }) {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const { showToast } = useApp();
   const [order, setOrder] = useState<CustomerOrder | null | undefined>(undefined);
   const [method, setMethod] = useState<DemoPayMethod>("UPI");
   const [outcome, setOutcome] = useState<DemoPayOutcome>("SUCCESS");
@@ -101,6 +103,7 @@ export function PayClient({ orderRef }: { orderRef: string }) {
         const next = recordDemoPayment(user.id, order.orderRef, method, o);
         setOrder(next);
         if (next.paymentStatus === "PAID") {
+          showToast(`Payment confirmed. Invoice ${next.payment?.invoiceNo ?? ""} generated.`, "gold");
           router.replace(`/checkout/confirmation/${next.orderRef}`);
           return;
         }

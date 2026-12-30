@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
-import { Check, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Product, Vendor } from "@/lib/types";
 import { cn, formatINR, formatReadableDate } from "@/lib/format";
 import { canBuy, canRent } from "@/lib/marketplace";
@@ -10,8 +9,10 @@ import { slotIdForProduct } from "@/lib/lookbook";
 import { minEventDate } from "@/lib/event-plan";
 import { newId } from "@/lib/lookbook/store";
 import { useLookbooks } from "@/components/providers/LookbookProvider";
-import { inputCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
+import { inputCls, primaryBtn } from "@/components/account/ui";
 import { Modal } from "./Modal";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/components/providers/AppProvider";
 
 export const LOOKBOOK_OCCASIONS = ["Wedding guest", "Bride", "Groom", "Engagement", "Sangeet", "Mehendi", "Haldi", "Reception", "Festive dinner", "Everyday edit"];
 
@@ -34,6 +35,8 @@ export function QuickAddToLookbook({
   onClose: () => void;
 }) {
   const { lookbooks, createLookbook, placeItem } = useLookbooks();
+  const router = useRouter();
+  const { showToast } = useApp();
   const [tab, setTab] = useState<"existing" | "new">(lookbooks.length ? "existing" : "new");
   const [bookId, setBookId] = useState(lookbooks[0]?.id ?? "");
   const book = lookbooks.find((b) => b.id === bookId);
@@ -42,7 +45,6 @@ export function QuickAddToLookbook({
   const [occasion, setOccasion] = useState(LOOKBOOK_OCCASIONS[0]);
   const [eventDate, setEventDate] = useState("");
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ lookbookId: string; lookId: string; bookName: string; lookName: string; replaced?: string } | null>(null);
 
   const rentable = canRent(product);
   const buyable = canBuy(product);
@@ -63,6 +65,13 @@ export function QuickAddToLookbook({
     snapshot: { name: product.name, designer: product.designer, vendorName: vendor?.name, image: product.images[0] },
   };
 
+  // After adding, take the customer straight to My Lookbooks with this lookbook first
+  const finish = (lookbookId: string, message: string) => {
+    showToast(message, "gold");
+    onClose();
+    router.push(`/lookbook?added=${encodeURIComponent(lookbookId)}`);
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -70,37 +79,13 @@ export function QuickAddToLookbook({
       if (name.trim().length < 2) return setError("Give it a name, for example “A celebration in Jaipur”.");
       if (eventDate && eventDate < min) return setError(`Rentals need at least 3 days for delivery. Choose ${formatReadableDate(min)} or later.`);
       const ids = createLookbook(name.trim().slice(0, 60), occasion, { ...(eventDate ? { eventDate } : {}), items: [{ ...item, id: newId("li"), addedAt: new Date().toISOString() }] });
-      setDone({ ...ids, bookName: name.trim(), lookName: "Look A" });
+      finish(ids.lookbookId, `${product.name} added to ${name.trim()}.`);
       return;
     }
     if (!book || !look) return setError("Choose a lookbook.");
     placeItem(book.id, look.id, item);
-    setDone({ lookbookId: book.id, lookId: look.id, bookName: book.name, lookName: look.name, replaced: inSlot && !already ? inSlot.snapshot.name : undefined });
+    finish(book.id, inSlot && !already ? `${product.name} replaced ${inSlot.snapshot.name} in ${book.name}.` : `${product.name} added to ${book.name}.`);
   };
-
-  if (done) {
-    return (
-      <Modal open onClose={onClose} eyebrow="Saved for the occasion" title="Added to your lookbook">
-        <div className="space-y-5 text-sm" data-testid="quick-add-done">
-          <p className="flex items-start gap-3 text-[#CFC6B8]">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A36A]" />
-            <span>
-              <span className="text-[#F6F0E8]">{product.name}</span> is in <span className="text-[#F6F0E8]">{done.bookName}</span>
-              {done.replaced ? `, in place of ${done.replaced}.` : "."}
-            </span>
-          </p>
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} className={secondaryBtn}>
-              Keep browsing
-            </button>
-            <Link href={`/lookbook/${done.lookbookId}?look=${done.lookId}`} className={primaryBtn} onClick={onClose}>
-              Open lookbook
-            </Link>
-          </div>
-        </div>
-      </Modal>
-    );
-  }
 
   return (
     <Modal

@@ -324,6 +324,11 @@ export function createOrder(input: {
 /* ------------------------------------------------------------------ */
 export const HOLD_MINUTES = 15;
 
+/** Invoice number that belongs to an order: AC-ORD-2026-12345 → AC-INV-2026-12345 */
+export function invoiceNumberFor(orderRef: string): string {
+  return orderRef.replace(/^AC-ORD-/, "AC-INV-");
+}
+
 function updateOrder(userId: string, orderRef: string, fn: (o: CustomerOrder) => CustomerOrder): CustomerOrder {
   const all = orders();
   const idx = all.findIndex((o) => o.userId === userId && o.orderRef === orderRef);
@@ -363,7 +368,14 @@ export function recordDemoPayment(userId: string, orderRef: string, method: Demo
       ...o,
       paymentStatus: "PAID",
       paymentMethod: method === "UPI" ? "UPI_DEMO" : method === "NET_BANKING" ? "RAZORPAY_DEMO" : "CARD_DEMO",
-      payment: { ...payment, txnRef: `SIM-${randomDigits(4)}-${randomDigits(4)}`, paidAt: now, holdUntil: undefined },
+      payment: {
+        ...payment,
+        txnRef: `SIM-${randomDigits(4)}-${randomDigits(4)}`,
+        paidAt: now,
+        holdUntil: undefined,
+        // The invoice is generated automatically the moment the (demo) payment succeeds
+        invoiceNo: invoiceNumberFor(o.orderRef),
+      },
       rentals: o.rentals.map((r) => (r.status === "PENDING_PAYMENT" ? { ...r, status: "CONFIRMED" } : r)),
       shipments: o.shipments.map((x) => (x.status === "PENDING_PAYMENT" ? { ...x, status: "CONFIRMED" } : x)),
     };

@@ -371,6 +371,8 @@ export interface DemoPayment {
   /** Simulated transaction reference, set when the payment succeeds */
   txnRef?: string;
   paidAt?: string;
+  /** Invoice generated automatically when the payment succeeds */
+  invoiceNo?: string;
 }
 
 export interface CustomerOrder {

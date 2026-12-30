@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { InvoicePanel } from "@/components/account/InvoicePanel";
 import { CustomerOrder } from "@/lib/types";
 import { cancelOrder, canCancel, getOrder } from "@/lib/demo-store";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -90,6 +91,8 @@ export default function OrderDetailPage() {
                 <OrderTotals order={order} />
               </div>
             </section>
+
+            <InvoicePanel order={order} />
 
             {canCancel(order) && (
               <section className={cn(panelCls, "flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between md:p-9")}>

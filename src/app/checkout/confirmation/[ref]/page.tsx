@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Check, Sparkles } from "lucide-react";
+import { InvoicePanel } from "@/components/account/InvoicePanel";
 import { getOrder } from "@/lib/demo-store";
 import { useAuth } from "@/components/providers/AuthProvider";
 import {
@@ -75,6 +76,8 @@ export default function OrderConfirmationPage() {
                 <PaymentPendingNotice className="text-left" orderRef={order.cancelledAt ? undefined : order.orderRef} />
               </div>
             )}
+
+            {paid && <InvoicePanel order={order} />}
 
             {paid && order.rentals.length > 0 && (
               <section className={cn(panelCls, "p-6 md:p-9 space-y-4")}>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +20,23 @@ export function LookbookIndexClient({ products }: { products: LookProduct[]; cat
   const router = useRouter();
   const { wishlist, showToast } = useApp();
   const { user } = useAuth();
-  const { ready, lookbooks, createLookbook, deleteLookbook, duplicateLookbook } = useLookbooks();
+  const { ready, lookbooks: books, createLookbook, deleteLookbook, duplicateLookbook } = useLookbooks();
+  // Most recently changed first, so the lookbook just added to is the first card
+  const lookbooks = useMemo(() => [...books].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt)), [books]);
+  const [addedId, setAddedId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("added");
+    if (!id) return;
+    const t = setTimeout(() => setAddedId(id), 0);
+    const clear = setTimeout(() => {
+      setAddedId(null);
+      window.history.replaceState(null, "", "/lookbook");
+    }, 6000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(clear);
+    };
+  }, []);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Lookbook | null>(null);
   const [deleting, setDeleting] = useState<Lookbook | null>(null);
@@ -109,8 +125,17 @@ export function LookbookIndexClient({ products }: { products: LookProduct[]; cat
               const latest = [...b.looks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
               const href = `/lookbook/${b.id}${latest ? `?look=${latest.id}` : ""}`;
               return (
-                <li key={b.id} className="group flex flex-col" data-testid="lookbook-card">
-                  <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-[#1C1818]" aria-label={`Open ${b.name}`}>
+                <li key={b.id} className="group flex flex-col" data-testid="lookbook-card" data-added={addedId === b.id ? "true" : undefined}>
+                  <Link
+                    href={href}
+                    className={cn("relative block aspect-[4/3] overflow-hidden bg-[#1C1818] transition-shadow duration-700", addedId === b.id && "ring-2 ring-[#C6A36A] ring-offset-4 ring-offset-[#100D0D]")}
+                    aria-label={`Open ${b.name}`}
+                  >
+                    {addedId === b.id && (
+                      <span className="absolute left-4 top-4 z-10 bg-[#C6A36A] px-3 py-1.5 text-[0.58rem] uppercase tracking-[0.2em] text-[#100D0D]" data-testid="just-added">
+                        Just added · open to style it
+                      </span>
+                    )}
                     <Image src={cover} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-[1.03]" />
                     <span className="absolute bottom-4 left-4 bg-[#F6F0E8]/92 px-3 py-1.5 text-[0.62rem] text-[#100D0D]" data-testid="lookbook-card-ideas">
                       {ideas === 0 ? "Start your edit" : `${ideas} outfit idea${ideas === 1 ? "" : "s"}`}
