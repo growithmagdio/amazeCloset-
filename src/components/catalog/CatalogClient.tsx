@@ -6,6 +6,7 @@ import { Product } from "@/lib/types";
 import { ALL_CATEGORIES, MEN_CATEGORIES, OCCASIONS, SIZES, WOMEN_CATEGORIES } from "@/lib/constants";
 import { getMinSelectableEventDate } from "@/lib/format";
 import { CatalogMode } from "@/lib/catalog-mode";
+import { canBuy, canRent } from "@/lib/marketplace";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
 
@@ -45,7 +46,10 @@ export function CatalogClient({
   presetMode,
   hideGenderFilter = false,
 }: CatalogClientProps) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  // First paint already matches the Rent/Buy view from the link, so the grid doesn't flash every outfit
+  const [products, setProducts] = useState<Product[]>(() =>
+    presetMode === "BUY" ? initialProducts.filter(canBuy) : presetMode === "RENT" ? initialProducts.filter(canRent) : initialProducts
+  );
   const [loading, setLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
