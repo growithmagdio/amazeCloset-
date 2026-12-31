@@ -49,7 +49,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
     setScope(null);
     router.replace("/checkout");
   };
-  const { user, ready, saveAddress } = useAuth();
+  const { user, ready, saveAddress, logout } = useAuth();
   const totals = cartTotals(cart);
   const { rentals, purchases } = totals;
 
@@ -335,7 +335,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                 <Link href={lookOnly && scope?.backHref ? scope.backHref : "/cart"} className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] hover:text-[#C6A36A]">
                   <ArrowLeft className="h-3.5 w-3.5" /> {lookOnly ? "Edit look" : "Edit bag"}
                 </Link>
-                <button type="button" onClick={() => goTo(user ? 2 : 1)} disabled={checking || problems.length > 0} className={primaryBtn}>
+                <button type="button" onClick={() => goTo(1)} disabled={checking || problems.length > 0} className={primaryBtn}>
                   {checking ? "Checking availability..." : "Continue"} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -348,14 +348,30 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
               {!ready ? (
                 <p className="text-sm text-[#BFB5A7]">Loading...</p>
               ) : user ? (
-                <div className="space-y-6">
-                  <p className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-[#C6A36A]" /> Signed in as{" "}
-                    <span className="text-[#DEC292]">{user.email}</span>
-                  </p>
-                  <button type="button" onClick={() => goTo(2)} className={primaryBtn}>
-                    Continue to Delivery <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                <div className="space-y-6" data-testid="checkout-account">
+                  <div className="space-y-2">
+                    <p className="eyebrow text-[#C6A36A]">Your account</p>
+                    <h2 className="font-editorial text-3xl leading-tight">Checking out as {user.name.split(" ")[0]}</h2>
+                    <p className="flex items-center gap-2 text-sm text-[#CFC6B8]">
+                      <Check className="h-4 w-4 text-[#C6A36A]" /> Signed in as <span className="text-[#DEC292]">{user.email}</span>
+                    </p>
+                    <p className="text-xs font-light leading-relaxed text-[#BFB5A7]">
+                      This order, its invoice and your rental timeline will be saved to this account under My Orders.
+                    </p>
+                  </div>
+                  <div className="flex flex-col-reverse gap-3 border-t border-[#F6F0E8]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-5">
+                      <button type="button" onClick={() => goTo(0)} className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer">
+                        <ArrowLeft className="h-3.5 w-3.5" /> Back to bag
+                      </button>
+                      <button type="button" onClick={() => logout()} className="text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] underline underline-offset-4 hover:text-[#C6A36A] cursor-pointer">
+                        Not you? Use another account
+                      </button>
+                    </div>
+                    <button type="button" onClick={() => goTo(2)} className={primaryBtn}>
+                      Continue to Delivery <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="grid gap-10 md:grid-cols-2">
@@ -498,7 +514,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
               </section>
 
               <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-                <button type="button" onClick={() => goTo(0)} className={secondaryBtn}>
+                <button type="button" onClick={() => goTo(1)} className={secondaryBtn}>
                   <ArrowLeft className="h-3.5 w-3.5" /> Back
                 </button>
                 <button type="button" onClick={() => goTo(3)} className={primaryBtn}>
