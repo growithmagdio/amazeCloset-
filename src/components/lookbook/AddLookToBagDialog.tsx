@@ -37,7 +37,7 @@ export function buildBagRows(look: Look, check: LookCheck, products: Record<stri
         const p = item.productId ? products[item.productId] : undefined;
         const r = check.results[item.id];
         const mode = item.mode ?? "RENT";
-        const detail = `${mode === "BUY" ? "Buy" : `Rent · ${look.durationDays} days`}${item.size ? ` · ${sizeLabel(item.size)}` : ""}`;
+        const detail = `${mode === "BUY" ? "Buy" : `Rent · ${look.durationDays} days`}${item.size ? ` · ${sizeLabel(item.size, item.fit)}` : ""}`;
         if (!p || !r || r.status !== "AVAILABLE") {
           out.push({ key: item.id, name, detail, ok: false, reason: r?.message ?? "This piece could not be checked." });
           continue;
@@ -61,6 +61,7 @@ export function buildBagRows(look: Look, check: LookCheck, products: Record<stri
               image: p.image,
               category: p.category,
               size: item.size!,
+              ...(item.fit ? { fit: item.fit } : {}),
               eventDate: "",
               durationDays: 3,
               rentalPrice: 0,
@@ -92,6 +93,7 @@ export function buildBagRows(look: Look, check: LookCheck, products: Record<stri
               image: p.image,
               category: p.category,
               size: item.size!,
+              ...(item.fit ? { fit: item.fit } : {}),
               eventDate: look.eventDate!,
               durationDays: look.durationDays,
               rentalPrice: price,

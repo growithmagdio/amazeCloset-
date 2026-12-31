@@ -18,6 +18,7 @@ export default async function BookingPage({
     size?: string;
     date?: string;
     duration?: string;
+    fit?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -30,6 +31,7 @@ export default async function BookingPage({
       initialSize={params.size}
       initialDate={params.date}
       initialDuration={params.duration ? Number(params.duration) : 3}
+      initialFit={params.fit}
     />
   );
 }

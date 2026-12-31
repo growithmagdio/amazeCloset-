@@ -222,7 +222,7 @@ export function PayClient({ orderRef }: { orderRef: string }) {
               {order.rentals.map((r) => (
                 <li key={r.bookingRef} className="flex justify-between gap-4">
                   <span className="text-[#BFB5A7]">
-                    <span className="text-[#F6F0E8]">{r.name}</span> · Rent · {sizeLabel(r.size)} · {r.durationDays} days · event {formatReadableDate(r.eventDate)}
+                    <span className="text-[#F6F0E8]">{r.name}</span> · Rent · {sizeLabel(r.size, r.fit)} · {r.durationDays} days · event {formatReadableDate(r.eventDate)}
                   </span>
                   <span className="shrink-0 font-numeral">{formatINR(r.rentalPrice)}</span>
                 </li>
@@ -231,7 +231,7 @@ export function PayClient({ orderRef }: { orderRef: string }) {
                 s.items.map((i) => (
                   <li key={`${s.shipmentRef}-${i.productId}-${i.size}`} className="flex justify-between gap-4">
                     <span className="text-[#BFB5A7]">
-                      <span className="text-[#F6F0E8]">{i.name}</span> · Buy · {sizeLabel(i.size)}
+                      <span className="text-[#F6F0E8]">{i.name}</span> · Buy · {sizeLabel(i.size, i.fit)}
                       {i.quantity > 1 ? ` × ${i.quantity}` : ""}
                     </span>
                     <span className="shrink-0 font-numeral">{formatINR(i.lineTotal)}</span>

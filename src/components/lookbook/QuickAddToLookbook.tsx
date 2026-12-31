@@ -76,7 +76,7 @@ export function QuickAddToLookbook({
     e.preventDefault();
     setError("");
     if (tab === "new") {
-      if (name.trim().length < 2) return setError("Give it a name, for example “A celebration in Jaipur”.");
+      if (name.trim().length < 2) return setError("Give your look a name, for example “My Wedding Week”.");
       if (eventDate && eventDate < min) return setError(`Rentals need at least 3 days for delivery. Choose ${formatReadableDate(min)} or later.`);
       const ids = createLookbook(name.trim().slice(0, 60), occasion, { ...(eventDate ? { eventDate } : {}), items: [{ ...item, id: newId("li"), addedAt: new Date().toISOString() }] });
       finish(ids.lookbookId, `${product.name} added to ${name.trim()}.`);
@@ -180,8 +180,8 @@ export function QuickAddToLookbook({
         ) : (
           <div className="space-y-4">
             <label className="block space-y-2">
-              <span className="text-[0.6rem] uppercase tracking-[0.22em] text-[#C6A36A]">Occasion or project name</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. A celebration in Jaipur" className={inputCls} aria-label="Occasion or project name" autoFocus />
+              <span className="text-[0.6rem] uppercase tracking-[0.22em] text-[#C6A36A]">Look Name</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. My Wedding Week" className={inputCls} aria-label="Look Name" autoFocus />
             </label>
             <label className="block space-y-2">
               <span className="text-[0.6rem] uppercase tracking-[0.22em] text-[#C6A36A]">Occasion</span>

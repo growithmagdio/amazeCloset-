@@ -55,14 +55,14 @@ export function buildInvoice(order: CustomerOrder): Invoice {
   const lines: InvoiceLine[] = [
     ...order.rentals.map((r) => ({
       description: r.name,
-      detail: `Rental · ${sizeLabel(r.size)} · ${r.durationDays} days · event ${fmtDate(r.eventDate)} · ${r.bookingRef}`,
+      detail: `Rental · ${sizeLabel(r.size, r.fit)} · ${r.durationDays} days · event ${fmtDate(r.eventDate)} · ${r.bookingRef}`,
       kind: "Rental" as const,
       amount: r.rentalPrice,
     })),
     ...order.shipments.flatMap((s) =>
       s.items.map((i) => ({
         description: i.name,
-        detail: `Purchase · ${sizeLabel(i.size)}${i.quantity > 1 ? ` × ${i.quantity}` : ""} · ships from ${s.vendorName} · ${s.shipmentRef}`,
+        detail: `Purchase · ${sizeLabel(i.size, i.fit)}${i.quantity > 1 ? ` × ${i.quantity}` : ""} · ships from ${s.vendorName} · ${s.shipmentRef}`,
         kind: "Purchase" as const,
         amount: i.lineTotal,
       }))

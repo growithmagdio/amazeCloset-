@@ -46,7 +46,7 @@ export interface LookProduct {
   purchasePrice?: number;
   mrp?: number;
   /** Rental units and units for sale per size */
-  sizes: { size: string; stockQty: number; saleQty: number }[];
+  sizes: { size: string; stockQty: number; saleQty: number; chest?: string; waist?: string; hip?: string; length?: string }[];
   deliveryLeadDays: number;
 }
 
@@ -68,7 +68,7 @@ export function toLookProduct(p: Product, vendorsById: Record<string, Vendor>): 
     securityDeposit: p.securityDeposit,
     purchasePrice: canBuy(p) ? p.purchasePrice : undefined,
     mrp: p.mrp,
-    sizes: p.sizes.map((s) => ({ size: s.size, stockQty: s.stockQty || 0, saleQty: s.saleQty || 0 })),
+    sizes: p.sizes.map((s) => ({ size: s.size, stockQty: s.stockQty || 0, saleQty: s.saleQty || 0, chest: s.chest, waist: s.waist, hip: s.hip, length: s.length })),
     deliveryLeadDays: p.deliveryLeadDays,
   };
 }

@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Heart, ShieldCheck, X } from "lucide-react";
-import { ListingMode, Product } from "@/lib/types";
+import { CustomFit, ListingMode, Product } from "@/lib/types";
+import { hasSizeChart } from "@/lib/custom-fit";
+import { CustomFitDialog, CustomFitNote, CustomSizeButton } from "./CustomFitDialog";
 import { canBuy, canRent, discountPercent } from "@/lib/marketplace";
 import {
   formatINR,
@@ -23,6 +25,8 @@ interface QuickViewModalProps {
 
 export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
+  const [fit, setFit] = useState<CustomFit | null>(null);
+  const [fitOpen, setFitOpen] = useState(false);
   const { addToCart, toggleWishlist, isWishlisted } = useApp();
   const { plan, expired } = useEventPlan();
 
@@ -171,9 +175,12 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                         <button
                           key={s.size}
                           type="button"
-                          onClick={() => setSelectedSize(s.size)}
+                          onClick={() => {
+                            setFit(null);
+                            setSelectedSize(s.size);
+                          }}
                           className={`min-w-12 border px-3.5 py-2 text-xs tracking-wider transition-colors cursor-pointer ${
-                            size === s.size
+                            !fit && size === s.size
                               ? "border-[#100D0D] bg-[#100D0D] text-[#F6F0E8]"
                               : "border-[#100D0D]/20 text-[#100D0D] hover:border-[#431A28]"
                           }`}
@@ -181,7 +188,22 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                           {s.size}
                         </button>
                       ))}
+                      {hasSizeChart(product) && <CustomSizeButton light compact active={!!fit} onClick={() => setFitOpen(true)} />}
                     </div>
+                    {fit && <CustomFitNote light fit={fit} onEdit={() => setFitOpen(true)} />}
+                    {fitOpen && (
+                      <CustomFitDialog
+                        open
+                        product={product}
+                        initial={fit ?? undefined}
+                        onClose={() => setFitOpen(false)}
+                        onSave={(f) => {
+                          setFit(f);
+                          setSelectedSize(f.baseSize);
+                          setFitOpen(false);
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -241,6 +263,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                           image: product.images[0],
                           category: product.category,
                           size,
+                          ...(fit ? { fit } : {}),
                           eventDate: "",
                           durationDays: 3,
                           rentalPrice: 0,
@@ -260,6 +283,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                         image: product.images[0],
                         category: product.category,
                         size,
+                        ...(fit ? { fit } : {}),
                         // The customer's saved event date when it suits this piece; otherwise the earliest sensible date
                         eventDate:
                           plan &&

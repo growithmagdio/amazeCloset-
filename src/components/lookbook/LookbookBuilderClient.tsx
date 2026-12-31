@@ -45,6 +45,8 @@ import { AddLookToBagDialog } from "./AddLookToBagDialog";
 import { RequestDialog } from "./RequestDialog";
 import { ShareLookDialog } from "./ShareLook";
 import { ConfirmDialog, LookbookNameDialog, LookNameDialog } from "./Dialogs";
+import { hasSizeChart } from "@/lib/custom-fit";
+import { CustomFitDialog, CustomFitNote } from "@/components/catalog/CustomFitDialog";
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
@@ -595,9 +597,10 @@ function PieceRow({
   resultMessage?: string;
   onChange: () => void;
   onRemove: () => void;
-  onUpdate: (patch: Partial<Pick<LookItem, "mode" | "size">>) => void;
+  onUpdate: (patch: Partial<Pick<LookItem, "mode" | "size" | "fit">>) => void;
 }) {
   const name = itemName(item, wardrobe);
+  const [fitOpen, setFitOpen] = useState(false);
   const owned = item.source === "WARDROBE";
   const mode = item.mode ?? "RENT";
   const missing = missingDetails(item, look, p);
@@ -650,7 +653,10 @@ function PieceRow({
                     key={m}
                     type="button"
                     aria-pressed={mode === m}
-                    onClick={() => onUpdate({ mode: m, size: fitSize(p, m, item.size) })}
+                    onClick={() => {
+                      const next = fitSize(p, m, item.size);
+                      onUpdate({ mode: m, size: next, ...(next !== item.size ? { fit: undefined } : {}) });
+                    }}
                     className={cn("px-3 py-1.5 text-[0.58rem] uppercase tracking-[0.18em] cursor-pointer", mode === m ? "bg-[#C6A36A] text-[#100D0D]" : "text-[#BFB5A7] hover:text-[#F6F0E8]")}
                   >
                     {m === "RENT" ? "Rent" : "Buy"}
@@ -665,8 +671,11 @@ function PieceRow({
             </label>
             <select
               id={`size-${item.id}`}
-              value={item.size ?? ""}
-              onChange={(e) => onUpdate({ size: e.target.value || undefined })}
+              value={item.fit ? "__fit" : (item.size ?? "")}
+              onChange={(e) => {
+                if (e.target.value === "__custom" || e.target.value === "__fit") return setFitOpen(true);
+                onUpdate({ size: e.target.value || undefined, fit: undefined });
+              }}
               className={cn("border bg-[#100D0D] px-2.5 py-1.5 text-[0.7rem] text-[#F6F0E8] focus:border-[#C6A36A] focus:outline-none", item.size ? "border-[#F6F0E8]/15" : "border-[#DEC292]/60")}
             >
               <option value="">{sizesFor(p, mode).length ? "Choose size" : "No sizes left"}</option>
@@ -675,9 +684,24 @@ function PieceRow({
                   {s}
                 </option>
               ))}
+              {item.fit && <option value="__fit">Custom fit (from {item.fit.baseSize})</option>}
+              {sizesFor(p, mode).length > 0 && hasSizeChart(p) && <option value="__custom">{item.fit ? "Edit my measurements…" : "Custom (my measurements)…"}</option>}
             </select>
+            {fitOpen && (
+              <CustomFitDialog
+                open
+                product={p}
+                initial={item.fit}
+                onClose={() => setFitOpen(false)}
+                onSave={(f) => {
+                  onUpdate({ size: f.baseSize, fit: f });
+                  setFitOpen(false);
+                }}
+              />
+            )}
           </div>
         )}
+        {p && !owned && item.fit && <CustomFitNote fit={item.fit} onEdit={() => setFitOpen(true)} />}
 
         {missing && !owned ? (
           <p className="text-[0.68rem] text-[#DEC292]">{missing}</p>

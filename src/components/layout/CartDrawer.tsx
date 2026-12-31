@@ -78,7 +78,7 @@ export function CartDrawer() {
               ) : (
                 cart.map((item) => (
                   <div
-                    key={`${item.mode ?? "RENT"}-${item.productId}-${item.size}-${item.eventDate}`}
+                    key={`${item.mode ?? "RENT"}-${item.productId}-${item.size}-${item.eventDate}-${item.fit ? "fit" : ""}`}
                     className="flex gap-4 border-b border-[#F6F0E8]/10 pb-5"
                   >
                     <Link
@@ -106,7 +106,7 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              removeFromCart(item.productId, item.size, item.eventDate, item.mode)
+                              removeFromCart(item.productId, item.size, item.eventDate, item.mode, item.fit)
                             }
                             aria-label="Remove item"
                             className="text-[#BFB5A7] hover:text-red-300 transition-colors cursor-pointer"
@@ -116,12 +116,12 @@ export function CartDrawer() {
                         </div>
                         {isBuyItem(item) ? (
                           <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
-                            Buy • {sizeLabel(item.size)}
+                            Buy • {sizeLabel(item.size, item.fit)}
                           </p>
                         ) : (
                           <>
                             <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[#C6A36A] mt-0.5">
-                              {sizeLabel(item.size)} • {item.durationDays} Days
+                              {sizeLabel(item.size, item.fit)} • {item.durationDays} Days
                             </p>
                             <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7] mt-1.5">
                               <Calendar className="h-3 w-3 text-[#C6A36A]" />
@@ -137,7 +137,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label="Decrease quantity"
-                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) - 1)}
+                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) - 1, item.fit)}
                               className="flex h-8 w-8 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
                             >
                               <Minus className="h-3 w-3" />
@@ -146,7 +146,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label="Increase quantity"
-                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) + 1)}
+                              onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) + 1, item.fit)}
                               className="flex h-8 w-8 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
                             >
                               <Plus className="h-3 w-3" />

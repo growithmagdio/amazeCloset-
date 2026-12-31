@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { CartItem, CustomerAccount, ListingMode } from "@/lib/types";
+import { CartItem, CustomFit, CustomerAccount, ListingMode } from "@/lib/types";
 import { isBuyItem, sameLine } from "@/lib/cart";
 import { AuthProvider } from "./AuthProvider";
 import { LookbookProvider } from "./LookbookProvider";
@@ -26,9 +26,9 @@ interface AppContextValue {
   addItemsToCart: (items: CartItem[], message?: string) => void;
   /** Moves every rental line to one event date (rental lengths and prices unchanged) */
   retimeRentals: (eventDate: string) => void;
-  removeFromCart: (productId: string, size: string, eventDate: string, mode?: ListingMode) => void;
+  removeFromCart: (productId: string, size: string, eventDate: string, mode?: ListingMode, fit?: CustomFit) => void;
   /** Purchase lines only */
-  updateQuantity: (productId: string, size: string, quantity: number) => void;
+  updateQuantity: (productId: string, size: string, quantity: number, fit?: CustomFit) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string, label?: string) => void;
   isWishlisted: (productId: string) => boolean;
@@ -158,17 +158,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const removeFromCart = useCallback(
-    (productId: string, size: string, eventDate: string, mode: ListingMode = "RENT") => {
-      setCart((prev) => prev.filter((i) => !sameLine(i, { productId, size, eventDate, mode })));
+    (productId: string, size: string, eventDate: string, mode: ListingMode = "RENT", fit?: CustomFit) => {
+      setCart((prev) => prev.filter((i) => !sameLine(i, { productId, size, eventDate, mode, fit })));
       showToast(mode === "BUY" ? "Removed from your bag." : "Removed from rental bag.");
     },
     [showToast]
   );
 
-  const updateQuantity = useCallback((productId: string, size: string, quantity: number) => {
+  const updateQuantity = useCallback((productId: string, size: string, quantity: number, fit?: CustomFit) => {
     setCart((prev) =>
       prev.map((i) =>
-        sameLine(i, { productId, size, eventDate: "", mode: "BUY" })
+        sameLine(i, { productId, size, eventDate: "", mode: "BUY", fit })
           ? { ...i, quantity: Math.min(Math.max(1, quantity), i.maxQuantity ?? 10) }
           : i
       )

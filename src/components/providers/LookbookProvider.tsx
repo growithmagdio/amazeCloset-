@@ -38,7 +38,7 @@ interface LookbookContextValue {
 
   /** Puts a piece in its slot, replacing whatever was there */
   placeItem: (lookbookId: string, lookId: string, item: Omit<LookItem, "id" | "addedAt">) => void;
-  updateItem: (lookbookId: string, lookId: string, itemId: string, patch: Partial<Pick<LookItem, "mode" | "size">>) => void;
+  updateItem: (lookbookId: string, lookId: string, itemId: string, patch: Partial<Pick<LookItem, "mode" | "size" | "fit">>) => void;
   removeItem: (lookbookId: string, lookId: string, itemId: string) => void;
 
   addWardrobeItem: (input: Pick<WardrobeItem, "name" | "slotId" | "photo" | "notes">) => WardrobeItem;

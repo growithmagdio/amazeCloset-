@@ -1,5 +1,6 @@
 "use client";
 
+import { fitSummary } from "@/lib/custom-fit";
 import React from "react";
 import Link from "next/link";
 import { AlertCircle, Calendar, Check, Package, Store, Truck } from "lucide-react";
@@ -109,8 +110,9 @@ export function RentalLineCard({ line, showTimeline = false }: { line: OrderRent
           <StatusBadge status={line.status} />
         </div>
         <p className="text-xs text-[#BFB5A7]">
-          {sizeLabel(line.size)} · {line.durationDays} days{line.vendorName ? ` · ${line.vendorName}` : ""}
+          {sizeLabel(line.size, line.fit)} · {line.durationDays} days{line.vendorName ? ` · ${line.vendorName}` : ""}
         </p>
+        {line.fit && <p className="text-[0.7rem] text-[#DEC292]" data-testid="order-fit">Your measurements: {fitSummary(line.fit)}</p>}
         <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7]">
           <Calendar className="h-3 w-3 text-[#C6A36A]" />
           Event {formatReadableDate(line.eventDate)} · with you {formatReadableDate(line.rentalStartDate)} →{" "}
@@ -154,9 +156,10 @@ export function ShipmentCard({ shipment, showTimeline = false }: { shipment: Ven
               {item.name}
             </Link>
             <p className="text-xs text-[#BFB5A7]">
-              {sizeLabel(item.size)} · Qty <span className="font-numeral">{item.quantity}</span> ×{" "}
+              {sizeLabel(item.size, item.fit)} · Qty <span className="font-numeral">{item.quantity}</span> ×{" "}
               {formatINR(item.unitPrice)}
             </p>
+            {item.fit && <p className="text-[0.7rem] text-[#DEC292]">Your measurements: {fitSummary(item.fit)}</p>}
             <p className="text-xs text-[#F6F0E8]">{formatINR(item.lineTotal)}</p>
           </div>
         </div>

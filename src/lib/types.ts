@@ -125,6 +125,12 @@ export interface Measurements {
   notes?: string;
 }
 
+/** Customer's own measurements, chosen with the "Custom" size option.
+ *  baseSize is the stocked size the atelier alters from (used for availability). */
+export interface CustomFit extends Measurements {
+  baseSize: string;
+}
+
 export interface DamageInspection {
   id: string;
   inspectedBy: string;
@@ -243,6 +249,8 @@ export interface CartItem {
   maxQuantity?: number;
   purchasePrice?: number;
   vendorName?: string;
+  /** Set when the customer chose "Custom" and gave their own measurements */
+  fit?: CustomFit;
 }
 
 export interface DatabaseSchema {
@@ -333,6 +341,7 @@ export interface OrderRentalLine {
   securityDeposit: number;
   fulfilment: "DOORSTEP" | "SHOWROOM_PICKUP";
   status: BookingStatus;
+  fit?: CustomFit;
 }
 
 export interface OrderPurchaseLine {
@@ -347,6 +356,7 @@ export interface OrderPurchaseLine {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  fit?: CustomFit;
 }
 
 /** One shipment per partner for purchased pieces */
@@ -420,6 +430,8 @@ export interface LookItem {
   mode?: ListingMode;
   /** Empty until the customer chooses one */
   size?: string;
+  /** Own measurements when the customer chose "Custom" (size holds the base size) */
+  fit?: CustomFit;
   /* WARDROBE */
   wardrobeItemId?: string;
   /** Display copy kept in case the piece is later unlisted. Prices are never taken from here. */

@@ -259,7 +259,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                   {rentals.map((i) => (
                     <BagLine key={lineKey(i)} image={i.image} name={i.name} slug={i.slug} check={checks[lineKey(i)]} checking={checking}>
                       <p className="text-xs text-[#BFB5A7]">
-                        {sizeLabel(i.size)} · {i.durationDays} days
+                        {sizeLabel(i.size, i.fit)} · {i.durationDays} days
                       </p>
                       <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7]">
                         <Calendar className="h-3 w-3 text-[#C6A36A]" /> Event {formatReadableDate(i.eventDate)}
@@ -278,7 +278,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                   {purchases.map((i) => (
                     <BagLine key={lineKey(i)} image={i.image} name={i.name} slug={`${i.slug}?mode=buy`} check={checks[lineKey(i)]} checking={checking}>
                       <p className="text-xs text-[#BFB5A7]">
-                        {sizeLabel(i.size)} · Qty <span className="font-numeral">{i.quantity ?? 1}</span>
+                        {sizeLabel(i.size, i.fit)} · Qty <span className="font-numeral">{i.quantity ?? 1}</span>
                         {(i.vendorName ?? i.designer) && ` · Sold by ${i.vendorName ?? i.designer}`}
                       </p>
                       <p className="text-xs">{formatINR(lineTotal(i))}</p>
@@ -488,7 +488,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                   {rentals.map((i) => (
                     <div key={lineKey(i)} className="flex justify-between gap-4 text-xs">
                       <span className="text-[#BFB5A7]">
-                        <span className="text-[#F6F0E8]">{i.name}</span> · {sizeLabel(i.size)} · {i.durationDays} days · event{" "}
+                        <span className="text-[#F6F0E8]">{i.name}</span> · {sizeLabel(i.size, i.fit)} · {i.durationDays} days · event{" "}
                         {formatReadableDate(i.eventDate)}
                       </span>
                       <span className="shrink-0 text-right">
@@ -510,7 +510,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                   {purchases.map((i) => (
                     <div key={lineKey(i)} className="flex justify-between gap-4 text-xs">
                       <span className="text-[#BFB5A7]">
-                        <span className="text-[#F6F0E8]">{i.name}</span> · {sizeLabel(i.size)} · Qty {i.quantity ?? 1}
+                        <span className="text-[#F6F0E8]">{i.name}</span> · {sizeLabel(i.size, i.fit)} · Qty {i.quantity ?? 1}
                         {(i.vendorName ?? i.designer) && ` · ${i.vendorName ?? i.designer}`}
                       </span>
                       <span className="shrink-0">{formatINR(lineTotal(i))}</span>

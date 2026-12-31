@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { fitSummary } from "@/lib/custom-fit";
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,7 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { Booking, Product, RentalDuration } from "@/lib/types";
+import { Booking, CustomFit, Product, RentalDuration } from "@/lib/types";
 import { CITIES, OCCASIONS } from "@/lib/constants";
 import {
   computeRentalWindow,
@@ -39,6 +41,8 @@ interface BookingWizardProps {
   initialSize?: string;
   initialDate?: string;
   initialDuration?: number;
+  /** JSON of the customer's custom measurements from the product page */
+  initialFit?: string;
 }
 
 export function BookingWizard({
@@ -46,14 +50,27 @@ export function BookingWizard({
   initialSlug,
   initialSize,
   initialDate,
+  initialFit,
   initialDuration,
 }: BookingWizardProps) {
   const { account, clearCart, showToast } = useApp();
+  const router = useRouter();
 
   const initialProduct =
     products.find((p) => p.slug === initialSlug) ?? products[0];
 
-  const [step, setStep] = useState(0);
+  // Coming from a product page, the outfit, dates and size are already chosen,
+  // so the wizard starts at Guest Details and the first three steps are not shown.
+  const prefilled = Boolean(initialSlug && initialSize && initialDate && products.some((p) => p.slug === initialSlug));
+  const FIRST_STEP = prefilled ? 3 : 0;
+  const parsedFit = (() => {
+    try {
+      return initialFit ? (JSON.parse(initialFit) as CustomFit) : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+  const [step, setStep] = useState(FIRST_STEP);
   const [productId, setProductId] = useState(initialProduct?.id ?? "");
   const [size, setSize] = useState(
     initialSize || initialProduct?.sizes[0]?.size || "M"
@@ -74,12 +91,12 @@ export function BookingWizard({
   }>({ checking: false, available: true });
 
   const [measurements, setMeasurements] = useState({
-    bustOrChest: account.measurements?.bustOrChest ?? "",
-    waist: account.measurements?.waist ?? "",
-    hip: account.measurements?.hip ?? "",
-    garmentLength: account.measurements?.garmentLength ?? "",
+    bustOrChest: parsedFit?.bustOrChest ?? account.measurements?.bustOrChest ?? "",
+    waist: parsedFit?.waist ?? account.measurements?.waist ?? "",
+    hip: parsedFit?.hip ?? account.measurements?.hip ?? "",
+    garmentLength: parsedFit?.garmentLength ?? account.measurements?.garmentLength ?? "",
     heelHeight: account.measurements?.heelHeight ?? "",
-    notes: account.measurements?.notes ?? "",
+    notes: parsedFit?.notes ?? account.measurements?.notes ?? "",
   });
 
   const [customerName, setCustomerName] = useState(account.name ?? "");
@@ -216,6 +233,7 @@ export function BookingWizard({
         {/* Step Indicator */}
         <div className="mb-12 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-2">
           {STEP_LABELS.map((label, idx) => {
+            if (idx < FIRST_STEP) return null;
             const done = step > idx;
             const active = step === idx;
             return (
@@ -229,7 +247,7 @@ export function BookingWizard({
                       : "border-[#F6F0E8]/20 text-[#BFB5A7]"
                   }`}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                  {done ? <Check className="h-3.5 w-3.5" /> : idx + 1 - FIRST_STEP}
                 </div>
                 <span
                   className={`text-[0.62rem] uppercase tracking-[0.2em] ${
@@ -547,7 +565,7 @@ export function BookingWizard({
               {step === 3 && (
                 <div className="space-y-6">
                   <div>
-                    <p className="eyebrow text-[#C6A36A]">Step 7</p>
+                    <p className="eyebrow text-[#C6A36A]">{prefilled ? "Step 1" : "Step 7"}</p>
                     <h2 className="font-editorial text-3xl mt-1">
                       Client Details &amp; Delivery
                     </h2>
@@ -669,7 +687,7 @@ export function BookingWizard({
               {step === 4 && (
                 <div className="space-y-6">
                   <div>
-                    <p className="eyebrow text-[#C6A36A]">Steps 8–9</p>
+                    <p className="eyebrow text-[#C6A36A]">{prefilled ? "Step 2" : "Steps 8–9"}</p>
                     <h2 className="font-editorial text-3xl mt-1">
                       Review Charges &amp; Payment
                     </h2>
@@ -758,8 +776,11 @@ export function BookingWizard({
               <div className="flex items-center justify-between pt-6 border-t border-[#F6F0E8]/10">
                 <button
                   type="button"
-                  onClick={() => setStep((s) => Math.max(0, s - 1))}
-                  disabled={step === 0}
+                  onClick={() => {
+                    if (step === FIRST_STEP && prefilled) return router.push(`/products/${selectedProduct.slug}`);
+                    setStep((s) => Math.max(FIRST_STEP, s - 1));
+                  }}
+                  disabled={step === FIRST_STEP && !prefilled}
                   className="inline-flex items-center gap-2 border border-[#F6F0E8]/20 px-5 py-3 text-[0.65rem] uppercase tracking-[0.2em] text-[#F6F0E8] disabled:opacity-30 cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -820,13 +841,27 @@ export function BookingWizard({
                       {selectedProduct.name}
                     </p>
                     <p className="text-xs text-[#BFB5A7]">
-                      Size {size} • {durationDays} Days
+                      {parsedFit ? `Custom fit (from ${size})` : `Size ${size}`} • {durationDays} Days
                     </p>
                     <p className="text-xs text-[#BFB5A7]">
                       {formatReadableDate(eventDate)}
                     </p>
+                    {prefilled && (
+                      <Link
+                        href={`/products/${selectedProduct.slug}`}
+                        className="inline-block pt-1 text-[0.6rem] uppercase tracking-[0.2em] text-[#C6A36A] underline underline-offset-4 hover:text-[#DEC292]"
+                        data-testid="change-selection"
+                      >
+                        Change outfit, dates or size
+                      </Link>
+                    )}
                   </div>
                 </div>
+                {parsedFit && (
+                  <p className="text-[0.7rem] text-[#DEC292]" data-testid="wizard-fit">
+                    Your measurements: {fitSummary(parsedFit)}
+                  </p>
+                )}
 
                 <div className="space-y-2 border-t border-[#F6F0E8]/10 pt-4 text-xs">
                   <div className="flex justify-between text-[#BFB5A7]">

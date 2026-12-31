@@ -13,6 +13,8 @@ import { inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/accou
 import { LoadingFrame, LookbookFrame } from "./LookbookFrame";
 import { LookBoard, PieceImage } from "./LookBoard";
 import { buildBagRows } from "./AddLookToBagDialog";
+import { hasSizeChart } from "@/lib/custom-fit";
+import { CustomFitDialog, CustomFitNote, CustomSizeButton } from "@/components/catalog/CustomFitDialog";
 
 /**
  * The look the customer picked in Compare, laid out like a product page:
@@ -31,6 +33,7 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
   const [problems, setProblems] = useState<{ name: string; reason: string }[]>([]);
   const [tried, setTried] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const [fitFor, setFitFor] = useState<LookItem | null>(null);
 
   if (!ready) return <LoadingFrame />;
   const book = lookbooks.find((b) => b.id === lookbookId);
@@ -64,7 +67,7 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
   const shown = active ? look.items.find((i) => i.id === active) : look.items.find((i) => i.slotId === "outfit") ?? look.items[0];
   const otherInBag = cart.length;
 
-  const update = (item: LookItem, patch: Partial<Pick<LookItem, "mode" | "size">>) => lb.updateItem(book.id, look.id, item.id, patch);
+  const update = (item: LookItem, patch: Partial<Pick<LookItem, "mode" | "size" | "fit">>) => lb.updateItem(book.id, look.id, item.id, patch);
 
   const proceed = async () => {
     setTried(true);
@@ -89,7 +92,21 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
     }
   };
 
+  const fitProduct = fitFor?.productId ? productsById[fitFor.productId] : undefined;
   return (
+    <>
+    {fitFor && fitProduct && (
+      <CustomFitDialog
+        open
+        product={fitProduct}
+        initial={fitFor.fit}
+        onClose={() => setFitFor(null)}
+        onSave={(f) => {
+          update(fitFor, { size: f.baseSize, fit: f });
+          setFitFor(null);
+        }}
+      />
+    )}
     <LookbookFrame
       eyebrow="Your selected look"
       crumbs={[
@@ -250,18 +267,20 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
                           <button
                             key={sz}
                             type="button"
-                            aria-pressed={i.size === sz}
-                            onClick={() => update(i, { size: sz })}
+                            aria-pressed={!i.fit && i.size === sz}
+                            onClick={() => update(i, { size: sz, fit: undefined })}
                             className={cn(
                               "min-w-[44px] border px-3 py-1.5 text-[0.72rem] transition-colors cursor-pointer",
-                              i.size === sz ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D]" : "border-[#F6F0E8]/20 text-[#F6F0E8] hover:border-[#C6A36A]"
+                              !i.fit && i.size === sz ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D]" : "border-[#F6F0E8]/20 text-[#F6F0E8] hover:border-[#C6A36A]"
                             )}
                           >
                             {sz}
                           </button>
                         ))}
+                        {sizes.length > 0 && hasSizeChart(p) && <CustomSizeButton compact active={!!i.fit} onClick={() => setFitFor(i)} className="py-1.5" />}
                         {sizes.length === 0 && <span className="text-[0.7rem] text-red-300">No sizes left to {mode === "BUY" ? "buy" : "rent"}</span>}
                       </div>
+                      {i.fit && <CustomFitNote fit={i.fit} onEdit={() => setFitFor(i)} />}
                       {needSize && sizes.length > 0 && <p className="text-[0.7rem] text-[#DEC292]">Choose a size.</p>}
                     </div>
                   </li>
@@ -357,6 +376,7 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
         </section>
       </div>
     </LookbookFrame>
+    </>
   );
 }
 

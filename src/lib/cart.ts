@@ -1,4 +1,4 @@
-import { CartItem } from "./types";
+import { CartItem, CustomFit } from "./types";
 
 /** Older bags have no mode: they are rentals */
 export const isBuyItem = (i: CartItem) => i.mode === "BUY";
@@ -29,14 +29,18 @@ export function bookingHref(i: CartItem): string {
 }
 
 /** Same product + size + date (rent) or product + size (buy) is one line */
-export function sameLine(a: CartItem, b: Pick<CartItem, "productId" | "size" | "eventDate" | "mode">) {
+export function sameLine(a: CartItem, b: Pick<CartItem, "productId" | "size" | "eventDate" | "mode" | "fit">) {
   return (
     a.productId === b.productId &&
     a.size === b.size &&
     (a.mode ?? "RENT") === (b.mode ?? "RENT") &&
-    (isBuyItem(a) || a.eventDate === b.eventDate)
+    (isBuyItem(a) || a.eventDate === b.eventDate) &&
+    fitKey(a.fit) === fitKey(b.fit)
   );
 }
 
+const fitKey = (f?: CustomFit) => (f ? JSON.stringify(f) : "");
+
 /** "Size M", but "Free Size" / "One Size" as they are */
-export const sizeLabel = (size: string) => (/size/i.test(size) ? size : `Size ${size}`);
+export const sizeLabel = (size: string, fit?: CustomFit) =>
+  fit ? `Custom fit (from ${size})` : /size/i.test(size) ? size : `Size ${size}`;

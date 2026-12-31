@@ -83,7 +83,7 @@ export default function CartPage() {
               )}
               {showRent && rentals.map((item) => (
                 <div
-                  key={`${item.productId}-${item.size}-${item.eventDate}`}
+                  key={`${item.productId}-${item.size}-${item.eventDate}-${item.fit ? "fit" : ""}`}
                   className="flex flex-col sm:flex-row gap-5 border border-[#F6F0E8]/12 bg-[#161212] p-5"
                 >
                   <Link
@@ -113,7 +113,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            removeFromCart(item.productId, item.size, item.eventDate, "RENT")
+                            removeFromCart(item.productId, item.size, item.eventDate, "RENT", item.fit)
                           }
                           aria-label="Remove item"
                           className="text-[#BFB5A7] hover:text-red-300 cursor-pointer"
@@ -122,7 +122,7 @@ export default function CartPage() {
                         </button>
                       </div>
                       <p className="text-xs text-[#BFB5A7] mt-2">
-                        Size: <span className="text-[#F6F0E8]">{item.size}</span> · Duration:{" "}
+                        Size: <span className="text-[#F6F0E8]">{item.fit ? `Custom fit (from ${item.size})` : item.size}</span> · Duration:{" "}
                         <span className="text-[#F6F0E8]">{item.durationDays} Days</span>
                       </p>
                       <p className="flex items-center gap-1.5 text-xs text-[#BFB5A7] mt-1">
@@ -158,7 +158,7 @@ export default function CartPage() {
               )}
               {showBuy && purchases.map((item) => (
                 <div
-                  key={`buy-${item.productId}-${item.size}`}
+                  key={`buy-${item.productId}-${item.size}-${item.fit ? "fit" : ""}`}
                   className="flex flex-col sm:flex-row gap-5 border border-[#F6F0E8]/12 bg-[#161212] p-5"
                 >
                   <Link
@@ -188,7 +188,7 @@ export default function CartPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeFromCart(item.productId, item.size, "", "BUY")}
+                          onClick={() => removeFromCart(item.productId, item.size, "", "BUY", item.fit)}
                           aria-label="Remove item"
                           className="text-[#BFB5A7] hover:text-red-300 cursor-pointer"
                         >
@@ -196,7 +196,7 @@ export default function CartPage() {
                         </button>
                       </div>
                       <p className="text-xs text-[#BFB5A7] mt-2">
-                        Size: <span className="text-[#F6F0E8]">{item.size}</span> · Unit price:{" "}
+                        Size: <span className="text-[#F6F0E8]">{item.fit ? `Custom fit (from ${item.size})` : item.size}</span> · Unit price:{" "}
                         <span className="text-[#F6F0E8]">{formatINR(item.purchasePrice ?? 0)}</span>
                       </p>
                     </div>
@@ -206,7 +206,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           aria-label="Decrease quantity"
-                          onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) - 1)}
+                          onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) - 1, item.fit)}
                           className="flex h-10 w-10 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           aria-label="Increase quantity"
-                          onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) + 1)}
+                          onClick={() => updateQuantity(item.productId, item.size, (item.quantity ?? 1) + 1, item.fit)}
                           className="flex h-10 w-10 items-center justify-center text-[#BFB5A7] hover:text-[#C6A36A] cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />

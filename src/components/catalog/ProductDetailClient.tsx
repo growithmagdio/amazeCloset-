@@ -18,7 +18,9 @@ import {
   Store,
   Truck,
 } from "lucide-react";
-import { ListingMode, Product, RentalDuration, Vendor } from "@/lib/types";
+import { CustomFit, ListingMode, Product, RentalDuration, Vendor } from "@/lib/types";
+import { hasSizeChart } from "@/lib/custom-fit";
+import { CustomFitDialog, CustomFitNote, CustomSizeButton } from "./CustomFitDialog";
 import {
   addDays,
   computeRentalWindow,
@@ -93,6 +95,20 @@ export function ProductDetailClient({
     (mode === "BUY" ? firstSaleSize : undefined) ?? product.sizes[0]?.size ?? "M"
   );
   const [duration, setDuration] = useState<RentalDuration>(3);
+  // "Custom" size: the customer's own measurements, tailored from the closest stocked size
+  const [fit, setFit] = useState<CustomFit | null>(null);
+  const [fitOpen, setFitOpen] = useState(false);
+  const customAllowed = hasSizeChart(product);
+  const pickSize = (s: string) => {
+    setFit(null);
+    setSize(s);
+  };
+  const saveFit = (f: CustomFit) => {
+    setFit(f);
+    setSize(f.baseSize);
+    setQuantity(1);
+    setFitOpen(false);
+  };
   const [eventDate, setEventDate] = useState(
     getMinSelectableEventDate(product.deliveryLeadDays + 7)
   );
@@ -179,6 +195,7 @@ export function ProductDetailClient({
       maxQuantity: saleQty,
       purchasePrice: product.purchasePrice,
       vendorName: vendor?.name,
+      ...(fit ? { fit } : {}),
     });
     if (goToBag) router.push("/cart");
   };
@@ -231,18 +248,22 @@ export function ProductDetailClient({
       durationDays: duration,
       rentalPrice,
       securityDeposit: product.securityDeposit,
+      ...(fit ? { fit } : {}),
     });
   };
 
   const handleReserve = () => {
     if (!availability.available) return;
     router.push(
-      `/booking?product=${encodeURIComponent(product.slug)}&size=${encodeURIComponent(size)}&date=${encodeURIComponent(eventDate)}&duration=${duration}`
+      `/booking?product=${encodeURIComponent(product.slug)}&size=${encodeURIComponent(size)}&date=${encodeURIComponent(eventDate)}&duration=${duration}${fit ? `&fit=${encodeURIComponent(JSON.stringify(fit))}` : ""}`
     );
   };
 
   return (
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8] pt-24 pb-24">
+      {fitOpen && (
+        <CustomFitDialog open product={product} initial={fit ?? undefined} onClose={() => setFitOpen(false)} onSave={saveFit} />
+      )}
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] py-6">
@@ -426,11 +447,11 @@ export function ProductDetailClient({
                           type="button"
                           disabled={soldOut}
                           onClick={() => {
-                            setSize(s.size);
+                            pickSize(s.size);
                             setQuantity(1);
                           }}
                           className={`min-w-12 border px-4 py-2.5 text-xs uppercase tracking-wider transition-colors ${
-                            size === s.size
+                            !fit && size === s.size
                               ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D] font-medium cursor-pointer"
                               : soldOut
                               ? "border-[#F6F0E8]/10 text-[#BFB5A7]/40 line-through cursor-not-allowed"
@@ -441,7 +462,9 @@ export function ProductDetailClient({
                         </button>
                       );
                     })}
+                    {customAllowed && <CustomSizeButton active={!!fit} onClick={() => setFitOpen(true)} className="py-2.5" />}
                   </div>
+                  {fit && <CustomFitNote fit={fit} onEdit={() => setFitOpen(true)} />}
                 </div>
 
                 {/* Quantity + stock */}
@@ -563,9 +586,9 @@ export function ProductDetailClient({
                   <button
                     key={s.size}
                     type="button"
-                    onClick={() => setSize(s.size)}
+                    onClick={() => pickSize(s.size)}
                     className={`min-w-12 border px-4 py-2.5 text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                      size === s.size
+                      !fit && size === s.size
                         ? "border-[#C6A36A] bg-[#C6A36A] text-[#100D0D] font-medium"
                         : "border-[#F6F0E8]/20 text-[#F6F0E8] hover:border-[#C6A36A]"
                     }`}
@@ -573,8 +596,11 @@ export function ProductDetailClient({
                     {s.size}
                   </button>
                 ))}
+                {customAllowed && <CustomSizeButton active={!!fit} onClick={() => setFitOpen(true)} className="py-2.5" />}
               </div>
-              {activeSizeMeta && (
+              {fit ? (
+                <CustomFitNote fit={fit} onEdit={() => setFitOpen(true)} />
+              ) : activeSizeMeta && (
                 <div className="flex flex-wrap gap-4 text-[0.7rem] text-[#BFB5A7] pt-1">
                   {activeSizeMeta.chest && <span>Chest/Bust: {activeSizeMeta.chest}</span>}
                   {activeSizeMeta.waist && <span>Waist: {activeSizeMeta.waist}</span>}
@@ -685,7 +711,7 @@ export function ProductDetailClient({
                 disabled={!availability.available || availability.checking}
                 className="w-full bg-[#C6A36A] py-4 text-[0.72rem] font-medium uppercase tracking-[0.26em] text-[#100D0D] hover:bg-[#DEC292] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
-                {availability.available ? "Reserve This Look" : "Unavailable for Selected Dates"}
+                {availability.available ? "Checkout This Look" : "Unavailable for Selected Dates"}
               </button>
 
               <button
