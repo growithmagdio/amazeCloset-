@@ -13,7 +13,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthForms } from "@/components/account/AuthForms";
 import { AddressForm, emptyAddress, formatAddress } from "@/components/account/AddressForm";
 import { DeliveryEstimate } from "@/components/checkout/DeliveryEstimate";
-import { BagDateNotice, EventDateChip } from "@/components/event/EventDate";
+import { BagDateNotice, BagEventDate } from "@/components/event/EventDate";
 import { Field, inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/account/ui";
 
 const STEPS = ["Bag", "Account", "Delivery", "Review", "Payment"];
@@ -249,7 +249,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
             <div className={cn(panelCls, "p-6 md:p-9 space-y-8")}>
               {rentals.length > 0 && (
                 <div className="space-y-4">
-                  <EventDateChip />
+                  <BagEventDate cart={cart} />
                   <BagDateNotice cart={cart} />
                 </div>
               )}

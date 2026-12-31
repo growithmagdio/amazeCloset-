@@ -6,7 +6,7 @@ import { ArrowRight, Calendar, Info, Minus, Plus, ShoppingBag, Trash2 } from "lu
 import { useApp } from "@/components/providers/AppProvider";
 import { formatINR, formatReadableDate } from "@/lib/format";
 import { bookingHref, cartTotals, lineTotal } from "@/lib/cart";
-import { BagDateNotice, EventDateChip } from "@/components/event/EventDate";
+import { BagDateNotice, BagEventDate } from "@/components/event/EventDate";
 import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 
 export default function CartPage() {
@@ -33,7 +33,7 @@ export default function CartPage() {
               <span className="italic text-[#DEC292]">Bag</span>
             </h1>
           </div>
-          {rentals.length > 0 && <EventDateChip className="self-start md:self-auto" />}
+          {rentals.length > 0 && <BagEventDate cart={cart} className="self-start md:self-auto" />}
         </header>
 
         <BagDateNotice cart={cart} className="mb-8" />

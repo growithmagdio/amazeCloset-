@@ -184,3 +184,21 @@ export function BagDateNotice({ cart, className }: { cart: CartItem[]; className
     </div>
   );
 }
+
+/**
+ * Bag / checkout: the event date the customer already chose for their rentals,
+ * shown read-only (it was entered on the product, lookbook or select page).
+ */
+export function BagEventDate({ cart, className }: { cart: CartItem[]; className?: string }) {
+  const dates = [...new Set(cart.filter((i) => i.mode !== "BUY" && i.eventDate).map((i) => i.eventDate))].sort();
+  if (dates.length === 0) return null;
+  return (
+    <p
+      data-testid="bag-event-date"
+      className={cn("inline-flex items-center gap-2 border border-[#C6A36A]/40 px-4 py-2.5 text-[0.78rem] text-[#F6F0E8]", className)}
+    >
+      <CalendarDays className="h-3.5 w-3.5 text-[#C6A36A]" />
+      {dates.length === 1 ? "Your event" : "Your events"}: {dates.map((d) => formatReadableDate(d)).join(" · ")}
+    </p>
+  );
+}

@@ -39,7 +39,6 @@ export const SEED_PRODUCTS: Product[] = [
       { size: "S", stockQty: 2, chest: "34\"", waist: "28\"", hip: "38\"", length: "42\"" },
       { size: "M", stockQty: 2, chest: "36\"", waist: "30\"", hip: "40\"", length: "43\"" },
       { size: "L", stockQty: 1, chest: "38\"", waist: "32\"", hip: "42\"", length: "43\"" },
-      { size: "Custom", stockQty: 1, chest: "Made to adjust", waist: "Made to adjust", hip: "Made to adjust", length: "Adjustable" },
     ],
     rating: 4.9,
     reviewsCount: 28,
