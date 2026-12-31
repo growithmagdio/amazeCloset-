@@ -48,7 +48,8 @@
           "chest": "32\"",
           "waist": "26\"",
           "hip": "36\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 1
         },
         {
           "size": "S",
@@ -56,7 +57,8 @@
           "chest": "34\"",
           "waist": "28\"",
           "hip": "38\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 2
         },
         {
           "size": "M",
@@ -64,7 +66,8 @@
           "chest": "36\"",
           "waist": "30\"",
           "hip": "40\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 2
         },
         {
           "size": "L",
@@ -72,7 +75,8 @@
           "chest": "38\"",
           "waist": "32\"",
           "hip": "42\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 1
         }
       ],
       "rating": 4.9,
@@ -82,11 +86,14 @@
       "department": "women",
       "subcategory": "bridal-lehengas",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
-      ]
+      ],
+      "purchasePrice": 129000,
+      "mrp": 185000
     },
     {
       "id": "prod-raghav-sherwani",
@@ -135,28 +142,32 @@
           "stockQty": 1,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "42\"",
           "waist": "36\"",
-          "length": "44\""
+          "length": "44\"",
+          "saleQty": 2
         },
         {
           "size": "XL",
           "stockQty": 1,
           "chest": "44\"",
           "waist": "38\"",
-          "length": "44\""
+          "length": "44\"",
+          "saleQty": 1
         }
       ],
       "rating": 4.9,
@@ -166,11 +177,14 @@
       "department": "men",
       "subcategory": "sherwanis",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "GROOM"
-      ]
+      ],
+      "purchasePrice": 90000,
+      "mrp": 128000
     },
     {
       "id": "prod-banarasi-saree",
@@ -311,7 +325,8 @@
           "chest": "32\"",
           "waist": "25\"",
           "hip": "35\"",
-          "length": "60\""
+          "length": "60\"",
+          "saleQty": 1
         },
         {
           "size": "S",
@@ -319,7 +334,8 @@
           "chest": "34\"",
           "waist": "27\"",
           "hip": "37\"",
-          "length": "60\""
+          "length": "60\"",
+          "saleQty": 2
         },
         {
           "size": "M",
@@ -327,7 +343,8 @@
           "chest": "36\"",
           "waist": "29\"",
           "hip": "39\"",
-          "length": "61\""
+          "length": "61\"",
+          "saleQty": 2
         },
         {
           "size": "L",
@@ -335,7 +352,8 @@
           "chest": "38\"",
           "waist": "31\"",
           "hip": "41\"",
-          "length": "61\""
+          "length": "61\"",
+          "saleQty": 1
         }
       ],
       "rating": 5,
@@ -345,11 +363,14 @@
       "department": "women",
       "subcategory": "gowns",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
-      ]
+      ],
+      "purchasePrice": 112000,
+      "mrp": 160000
     },
     {
       "id": "prod-emerald-anarkali",
@@ -496,28 +517,32 @@
           "stockQty": 2,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "29\""
+          "length": "29\"",
+          "saleQty": 2
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "30\""
+          "length": "30\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "42\"",
           "waist": "36\"",
-          "length": "30.5\""
+          "length": "30.5\"",
+          "saleQty": 2
         },
         {
           "size": "XL",
           "stockQty": 1,
           "chest": "44\"",
           "waist": "38\"",
-          "length": "31\""
+          "length": "31\"",
+          "saleQty": 1
         }
       ],
       "rating": 4.9,
@@ -527,12 +552,15 @@
       "department": "men",
       "subcategory": "wedding-wear",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "GROOM",
         "GUEST"
-      ]
+      ],
+      "purchasePrice": 57000,
+      "mrp": 82000
     },
     {
       "id": "prod-burgundy-jodhpuri",
@@ -580,28 +608,32 @@
           "stockQty": 1,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "29\""
+          "length": "29\"",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "30\""
+          "length": "30\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "42\"",
           "waist": "36\"",
-          "length": "30.5\""
+          "length": "30.5\"",
+          "saleQty": 2
         },
         {
           "size": "XL",
           "stockQty": 1,
           "chest": "44\"",
           "waist": "38\"",
-          "length": "31\""
+          "length": "31\"",
+          "saleQty": 1
         }
       ],
       "rating": 4.8,
@@ -611,11 +643,14 @@
       "department": "men",
       "subcategory": "formal-ethnic-wear",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "GROOM"
-      ]
+      ],
+      "purchasePrice": 64000,
+      "mrp": 92000
     },
     {
       "id": "prod-ivory-twilight-lehenga",
@@ -665,7 +700,8 @@
           "chest": "32\"",
           "waist": "26\"",
           "hip": "36\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 1
         },
         {
           "size": "S",
@@ -673,7 +709,8 @@
           "chest": "34\"",
           "waist": "28\"",
           "hip": "38\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 2
         },
         {
           "size": "M",
@@ -681,7 +718,8 @@
           "chest": "36\"",
           "waist": "30\"",
           "hip": "40\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 2
         }
       ],
       "rating": 5,
@@ -691,11 +729,14 @@
       "department": "women",
       "subcategory": "bridal-lehengas",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
-      ]
+      ],
+      "purchasePrice": 147000,
+      "mrp": 210000
     },
     {
       "id": "prod-royal-velvet-reception-dress",
@@ -831,21 +872,24 @@
           "stockQty": 1,
           "chest": "38\"",
           "waist": "32\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 1
         },
         {
           "size": "M",
           "stockQty": 2,
           "chest": "40\"",
           "waist": "34\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 2
         },
         {
           "size": "L",
           "stockQty": 2,
           "chest": "42\"",
           "waist": "36\"",
-          "length": "44\""
+          "length": "44\"",
+          "saleQty": 2
         }
       ],
       "rating": 4.9,
@@ -855,11 +899,14 @@
       "department": "men",
       "subcategory": "indo-western",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "GROOM"
-      ]
+      ],
+      "purchasePrice": 83000,
+      "mrp": 118000
     },
     {
       "id": "prod-heritage-bridal-colonnade",
@@ -908,7 +955,8 @@
           "chest": "34\"",
           "waist": "28\"",
           "hip": "38\"",
-          "length": "42\""
+          "length": "42\"",
+          "saleQty": 1
         },
         {
           "size": "M",
@@ -916,7 +964,8 @@
           "chest": "36\"",
           "waist": "30\"",
           "hip": "40\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 2
         },
         {
           "size": "L",
@@ -924,7 +973,8 @@
           "chest": "38\"",
           "waist": "32\"",
           "hip": "42\"",
-          "length": "43\""
+          "length": "43\"",
+          "saleQty": 1
         }
       ],
       "rating": 5,
@@ -934,11 +984,14 @@
       "department": "women",
       "subcategory": "bridal-lehengas",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
-      ]
+      ],
+      "purchasePrice": 168000,
+      "mrp": 240000
     },
     {
       "id": "prod-festive-kurta-ensemble",
@@ -1127,11 +1180,11 @@
       "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
       "color": "Antique Gold",
       "colorHex": "#B8924A",
-      "rentalPrice3Day": 0,
-      "rentalPrice5Day": 0,
-      "rentalPrice7Day": 0,
+      "rentalPrice3Day": 1400,
+      "rentalPrice5Day": 1800,
+      "rentalPrice7Day": 2200,
       "retailValue": 7500,
-      "securityDeposit": 0,
+      "securityDeposit": 2500,
       "featured": false,
       "signature": false,
       "isNewArrival": false,
@@ -1146,7 +1199,7 @@
       "sizes": [
         {
           "size": "Free Size",
-          "stockQty": 0,
+          "stockQty": 2,
           "saleQty": 6
         }
       ],
@@ -1157,6 +1210,7 @@
       "department": "jewellery",
       "subcategory": "earrings",
       "modes": [
+        "RENT",
         "BUY"
       ],
       "purchasePrice": 6800,
@@ -1461,7 +1515,7 @@
         {
           "size": "Free Size",
           "stockQty": 3,
-          "saleQty": 0
+          "saleQty": 2
         }
       ],
       "rating": 5,
@@ -1471,7 +1525,8 @@
       "department": "jewellery",
       "subcategory": "nathichutti",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
@@ -1489,7 +1544,9 @@
           "label": "Fastening",
           "value": "Hair hooks"
         }
-      ]
+      ],
+      "purchasePrice": 12500,
+      "mrp": 18000
     },
     {
       "id": "prod-kalyani-bridal-set",
@@ -1533,7 +1590,7 @@
         {
           "size": "Free Size",
           "stockQty": 2,
-          "saleQty": 0
+          "saleQty": 2
         }
       ],
       "rating": 5,
@@ -1543,7 +1600,8 @@
       "department": "jewellery",
       "subcategory": "bridal-sets",
       "modes": [
-        "RENT"
+        "RENT",
+        "BUY"
       ],
       "audience": [
         "BRIDE"
@@ -1561,7 +1619,9 @@
           "label": "Haram length",
           "value": "Approx. 76 cm"
         }
-      ]
+      ],
+      "purchasePrice": 69000,
+      "mrp": 98000
     },
     {
       "id": "prod-zehra-box-clutch",
@@ -1584,11 +1644,11 @@
       "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
       "color": "Champagne Gold",
       "colorHex": "#D8BF8F",
-      "rentalPrice3Day": 0,
-      "rentalPrice5Day": 0,
-      "rentalPrice7Day": 0,
+      "rentalPrice3Day": 1100,
+      "rentalPrice5Day": 1400,
+      "rentalPrice7Day": 1800,
       "retailValue": 6200,
-      "securityDeposit": 0,
+      "securityDeposit": 2000,
       "featured": false,
       "signature": false,
       "isNewArrival": true,
@@ -1604,7 +1664,7 @@
       "sizes": [
         {
           "size": "One Size",
-          "stockQty": 0,
+          "stockQty": 2,
           "saleQty": 8
         }
       ],
@@ -1615,6 +1675,7 @@
       "department": "accessories",
       "subcategory": "clutches",
       "modes": [
+        "RENT",
         "BUY"
       ],
       "purchasePrice": 5400,
@@ -1734,11 +1795,11 @@
       "careInstructions": "Store flat in the velvet case provided. Keep away from perfume, water and humidity; wipe gently with a dry cloth.",
       "color": "Antique Gold",
       "colorHex": "#B8924A",
-      "rentalPrice3Day": 0,
-      "rentalPrice5Day": 0,
-      "rentalPrice7Day": 0,
+      "rentalPrice3Day": 800,
+      "rentalPrice5Day": 1000,
+      "rentalPrice7Day": 1300,
       "retailValue": 4800,
-      "securityDeposit": 0,
+      "securityDeposit": 1500,
       "featured": false,
       "signature": false,
       "isNewArrival": false,
@@ -1753,17 +1814,17 @@
       "sizes": [
         {
           "size": "12",
-          "stockQty": 0,
+          "stockQty": 1,
           "saleQty": 3
         },
         {
           "size": "14",
-          "stockQty": 0,
+          "stockQty": 2,
           "saleQty": 4
         },
         {
           "size": "16",
-          "stockQty": 0,
+          "stockQty": 1,
           "saleQty": 2
         }
       ],
@@ -1774,6 +1835,7 @@
       "department": "jewellery",
       "subcategory": "rings",
       "modes": [
+        "RENT",
         "BUY"
       ],
       "purchasePrice": 4200,
@@ -1912,11 +1974,11 @@
       "careInstructions": "Keep in the dust bag provided, away from damp. Wipe with a soft dry cloth; do not wash.",
       "color": "Deep Burgundy",
       "colorHex": "#5A1E2E",
-      "rentalPrice3Day": 0,
-      "rentalPrice5Day": 0,
-      "rentalPrice7Day": 0,
+      "rentalPrice3Day": 500,
+      "rentalPrice5Day": 600,
+      "rentalPrice7Day": 800,
       "retailValue": 2400,
-      "securityDeposit": 0,
+      "securityDeposit": 500,
       "featured": false,
       "signature": false,
       "isNewArrival": false,
@@ -1931,22 +1993,22 @@
       "sizes": [
         {
           "size": "36",
-          "stockQty": 0,
+          "stockQty": 1,
           "saleQty": 5
         },
         {
           "size": "37",
-          "stockQty": 0,
+          "stockQty": 2,
           "saleQty": 6
         },
         {
           "size": "38",
-          "stockQty": 0,
+          "stockQty": 2,
           "saleQty": 6
         },
         {
           "size": "39",
-          "stockQty": 0,
+          "stockQty": 1,
           "saleQty": 4
         }
       ],
@@ -1957,6 +2019,7 @@
       "department": "accessories",
       "subcategory": "footwear",
       "modes": [
+        "RENT",
         "BUY"
       ],
       "purchasePrice": 1800,
