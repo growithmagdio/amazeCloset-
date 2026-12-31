@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { CartItem, CustomFit, CustomerAccount, ListingMode } from "@/lib/types";
-import { isBuyItem, sameLine } from "@/lib/cart";
+import { isBuyItem, lineId, sameLine } from "@/lib/cart";
 import { AuthProvider } from "./AuthProvider";
 import { LookbookProvider } from "./LookbookProvider";
 import { Check, X } from "lucide-react";
@@ -30,6 +30,8 @@ interface AppContextValue {
   /** Purchase lines only */
   updateQuantity: (productId: string, size: string, quantity: number, fit?: CustomFit) => void;
   clearCart: () => void;
+  /** Take these bag lines out (after they were ordered), keeping the rest */
+  removeLines: (ids: string[]) => void;
   toggleWishlist: (productId: string, label?: string) => void;
   isWishlisted: (productId: string) => boolean;
   account: CustomerAccount;
@@ -176,6 +178,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearCart = useCallback(() => setCart([]), []);
+  const removeLines = useCallback((ids: string[]) => setCart((prev) => prev.filter((i) => !ids.includes(lineId(i)))), []);
 
   const toggleWishlist = useCallback(
     (productId: string, label?: string) => {
@@ -224,6 +227,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         removeFromCart,
         updateQuantity,
         clearCart,
+        removeLines,
         toggleWishlist,
         isWishlisted,
         account,

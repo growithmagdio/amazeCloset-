@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, ArrowRight, Calendar, Check, Lock, Plus, ShoppingBag, Store, Truck } from "lucide-react";
 import { CustomerOrder, Product } from "@/lib/types";
 import { cn, formatINR, formatReadableDate, getMinSelectableEventDate } from "@/lib/format";
-import { cartTotals, lineTotal, sizeLabel } from "@/lib/cart";
+import { CHECKOUT_SCOPE_KEY, CheckoutScope, cartTotals, lineId, lineTotal, sizeLabel } from "@/lib/cart";
 import { HOLD_MINUTES, createOrder, startPaymentHold } from "@/lib/demo-store";
 import { useApp } from "@/components/providers/AppProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -22,7 +22,33 @@ type LineCheck = { ok: boolean; message?: string };
 
 export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: Record<string, { name: string; dispatchDays: number }> }) {
   const router = useRouter();
-  const { cart, cartReady, clearCart } = useApp();
+  const { cart: bag, cartReady, clearCart, removeLines } = useApp();
+  // "Select this look" checks out only that look's pieces; other bag pieces stay in the bag
+  const [scope, setScope] = useState<CheckoutScope | null>(null);
+  const [scopeReady, setScopeReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const raw = new URLSearchParams(window.location.search).get("look") ? sessionStorage.getItem(CHECKOUT_SCOPE_KEY) : null;
+        setScope(raw ? (JSON.parse(raw) as CheckoutScope) : null);
+      } catch {
+        setScope(null);
+      }
+      setScopeReady(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const scoped = scope ? bag.filter((i) => scope.ids.includes(lineId(i))) : [];
+  const lookOnly = !!scope && scoped.length > 0;
+  const cart = lookOnly ? scoped : bag;
+  const otherPieces = bag.length - cart.length;
+  const checkoutWholeBag = () => {
+    try {
+      sessionStorage.removeItem(CHECKOUT_SCOPE_KEY);
+    } catch {}
+    setScope(null);
+    router.replace("/checkout");
+  };
   const { user, ready, saveAddress } = useAuth();
   const totals = cartTotals(cart);
   const { rentals, purchases } = totals;
@@ -164,7 +190,12 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
         notes: notes.trim() || undefined,
       });
       startPaymentHold(user.id, order.orderRef);
-      clearCart();
+      if (lookOnly) {
+        removeLines(cart.map(lineId));
+        try {
+          sessionStorage.removeItem(CHECKOUT_SCOPE_KEY);
+        } catch {}
+      } else clearCart();
       router.push(`/checkout/pay/${order.orderRef}`);
     } catch {
       setError("We couldn't save your order on this device. Please try again.");
@@ -173,7 +204,7 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
   };
 
   /* ----------------------------------------------------------------- */
-  if (!cartReady) {
+  if (!cartReady || !scopeReady) {
     return (
       <Shell>
         <div className={cn(panelCls, "h-64 animate-pulse")} />
@@ -244,6 +275,20 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
             </p>
           )}
 
+          {lookOnly && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-[#C6A36A]/40 bg-[#181414] px-5 py-4 text-xs text-[#CFC6B8]" data-testid="look-only-checkout">
+              <p>
+                Checking out <span className="text-[#DEC292]">{scope!.label}</span> only ({cart.length} piece{cart.length === 1 ? "" : "s"}).
+                {otherPieces > 0 && ` The ${otherPieces} other piece${otherPieces === 1 ? " in your bag stays" : "s in your bag stay"} there for later.`}
+              </p>
+              {otherPieces > 0 && (
+                <button type="button" onClick={checkoutWholeBag} className="text-[0.62rem] uppercase tracking-[0.2em] text-[#C6A36A] underline underline-offset-4 hover:text-[#DEC292] cursor-pointer">
+                  Check out the whole bag instead
+                </button>
+              )}
+            </div>
+          )}
+
           {/* STEP 0 — BAG */}
           {step === 0 && (
             <div className={cn(panelCls, "p-6 md:p-9 space-y-8")}>
@@ -287,8 +332,8 @@ export function CheckoutClient({ dispatchByVendor = {} }: { dispatchByVendor?: R
                 </section>
               )}
               <div className="flex flex-col-reverse gap-3 border-t border-[#F6F0E8]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <Link href="/cart" className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] hover:text-[#C6A36A]">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Edit bag
+                <Link href={lookOnly && scope?.backHref ? scope.backHref : "/cart"} className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.22em] text-[#BFB5A7] hover:text-[#C6A36A]">
+                  <ArrowLeft className="h-3.5 w-3.5" /> {lookOnly ? "Edit look" : "Edit bag"}
                 </Link>
                 <button type="button" onClick={() => goTo(user ? 2 : 1)} disabled={checking || problems.length > 0} className={primaryBtn}>
                   {checking ? "Checking availability..." : "Continue"} <ArrowRight className="h-3.5 w-3.5" />

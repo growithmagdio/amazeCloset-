@@ -41,6 +41,17 @@ export function sameLine(a: CartItem, b: Pick<CartItem, "productId" | "size" | "
 
 const fitKey = (f?: CustomFit) => (f ? JSON.stringify(f) : "");
 
+/** Stable id for one bag line, used to check out a chosen set of lines (e.g. one look) */
+export const lineId = (i: CartItem) => [i.mode ?? "RENT", i.productId, i.size, isBuyItem(i) ? "" : i.eventDate, fitKey(i.fit)].join("|");
+
+/** Checkout of one look only: the look's bag lines, kept for this browser tab */
+export const CHECKOUT_SCOPE_KEY = "ac_checkout_scope";
+export interface CheckoutScope {
+  label: string;
+  ids: string[];
+  backHref?: string;
+}
+
 /** "Size M", but "Free Size" / "One Size" as they are */
 export const sizeLabel = (size: string, fit?: CustomFit) =>
   fit ? `Custom fit (from ${size})` : /size/i.test(size) ? size : `Size ${size}`;

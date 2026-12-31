@@ -13,6 +13,7 @@ import { inputCls, panelCls, primaryBtn, secondaryBtn } from "@/components/accou
 import { LoadingFrame, LookbookFrame } from "./LookbookFrame";
 import { LookBoard, PieceImage } from "./LookBoard";
 import { buildBagRows } from "./AddLookToBagDialog";
+import { CHECKOUT_SCOPE_KEY, CheckoutScope, lineId } from "@/lib/cart";
 import { hasSizeChart } from "@/lib/custom-fit";
 import { CustomFitDialog, CustomFitNote, CustomSizeButton } from "@/components/catalog/CustomFitDialog";
 
@@ -83,8 +84,15 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
         return;
       }
       const items = rows.filter((r) => r.ok && r.cartItem).map((r) => r.cartItem!);
-      addItemsToCart(items, `${look.name}: ${items.length} piece${items.length === 1 ? "" : "s"} added to your bag.`);
-      router.push("/checkout");
+      addItemsToCart(items, `${look.name}: ${items.length} piece${items.length === 1 ? "" : "s"} ready for checkout.`);
+      // Check out this look only; anything else already in the bag stays there for later
+      try {
+        const scope: CheckoutScope = { label: look.name, ids: items.map(lineId), backHref: `/lookbook/${book.id}/select?look=${look.id}` };
+        sessionStorage.setItem(CHECKOUT_SCOPE_KEY, JSON.stringify(scope));
+      } catch {
+        // without storage the whole bag is checked out
+      }
+      router.push("/checkout?look=1");
     } catch {
       showToast("Availability could not be checked right now. Please try again.", "error");
     } finally {
@@ -371,7 +379,7 @@ export function SelectLookClient({ lookbookId, products, categories }: { lookboo
             <p className="flex items-center justify-center gap-1.5 text-center text-[0.66rem] text-[#BFB5A7]">
               <Check className="h-3 w-3 text-[#C6A36A]" /> Availability and prices are checked again now. Owned pieces are never charged.
             </p>
-            {otherInBag > 0 && <p className="text-center text-[0.66rem] text-[#BFB5A7]">Your bag already has {otherInBag} other piece{otherInBag === 1 ? "" : "s"}; they stay in it and appear at checkout too.</p>}
+            {otherInBag > 0 && <p className="text-center text-[0.66rem] text-[#BFB5A7]">Checkout shows only this look. The {otherInBag} other piece{otherInBag === 1 ? " in your bag stays" : "s in your bag stay"} there for later.</p>}
           </div>
         </section>
       </div>

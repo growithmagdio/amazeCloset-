@@ -6,7 +6,6 @@ import { Product } from "@/lib/types";
 import { ALL_CATEGORIES, MEN_CATEGORIES, OCCASIONS, SIZES, WOMEN_CATEGORIES } from "@/lib/constants";
 import { getMinSelectableEventDate } from "@/lib/format";
 import { CatalogMode } from "@/lib/catalog-mode";
-import { canBuy, canRent } from "@/lib/marketplace";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
 
@@ -26,11 +25,7 @@ interface CatalogClientProps {
   hideGenderFilter?: boolean;
 }
 
-const MODES: { value: CatalogMode; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "RENT", label: "Rent" },
-  { value: "BUY", label: "Buy" },
-];
+
 
 export function CatalogClient({
   initialProducts,
@@ -43,12 +38,11 @@ export function CatalogClient({
   presetCategory = "ALL",
   presetQuery = "",
   presetSort = "featured",
-  presetMode,
   hideGenderFilter = false,
 }: CatalogClientProps) {
   // First paint already matches the Rent/Buy view from the link, so the grid doesn't flash every outfit
   const [products, setProducts] = useState<Product[]>(() =>
-    presetMode === "BUY" ? initialProducts.filter(canBuy) : presetMode === "RENT" ? initialProducts.filter(canRent) : initialProducts
+    initialProducts
   );
   const [loading, setLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -64,27 +58,14 @@ export function CatalogClient({
   const [eventDate, setEventDate] = useState("");
   const [searchQuery, setSearchQuery] = useState(presetQuery);
   const [sort, setSort] = useState(presetSort);
-  const [mode, setModeState] = useState<CatalogMode>(presetMode ?? "ALL");
+  // Rent or Buy is chosen on each piece's own page, so collections always list everything
+  const mode = "ALL" as CatalogMode;
   /** Highest purchase price among outfits that can be bought, for the Buy slider */
   const buyCeiling = useMemo(() => {
     const prices = initialProducts.map((p) => p.purchasePrice ?? 0).filter((v) => v > 0);
     return prices.length ? Math.ceil(Math.max(...prices) / 5000) * 5000 : 100000;
   }, [initialProducts]);
   const [maxBuy, setMaxBuy] = useState(buyCeiling);
-
-  const setMode = (m: CatalogMode) => {
-    setModeState(m);
-    if (m === "BUY") setEventDate("");
-    // Keep the choice in the address so it survives a refresh or a shared link
-    try {
-      const url = new URL(window.location.href);
-      if (m === "ALL") url.searchParams.delete("mode");
-      else url.searchParams.set("mode", m.toLowerCase());
-      window.history.replaceState(window.history.state, "", url.toString());
-    } catch {
-      /* address bar update is optional */
-    }
-  };
 
   const availableColors = useMemo(() => {
     return Array.from(new Set(initialProducts.map((p) => p.color)));
@@ -160,30 +141,6 @@ export function CatalogClient({
     (mode !== "BUY" && maxPrice < 30000 ? 1 : 0) +
     (mode === "BUY" && maxBuy < buyCeiling ? 1 : 0) +
     (mode !== "BUY" && eventDate ? 1 : 0);
-
-  const modeToggle = (className = "") => (
-    <div className={className}>
-      <div role="tablist" aria-label="Rent or buy" className="grid grid-cols-3 border border-[#F6F0E8]/15" data-testid="catalog-mode">
-        {MODES.map((m) => (
-          <button
-            key={m.value}
-            type="button"
-            role="tab"
-            aria-selected={mode === m.value}
-            onClick={() => setMode(m.value)}
-            className={`px-3 py-2.5 text-[0.62rem] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
-              mode === m.value ? "bg-[#C6A36A] text-[#100D0D] font-medium" : "text-[#BFB5A7] hover:text-[#F6F0E8]"
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2 text-[0.66rem] leading-relaxed text-[#BFB5A7]">
-        {mode === "RENT" ? "Pieces you can rent for your dates." : mode === "BUY" ? "Pieces you can buy to keep." : "Everything you can rent or buy."}
-      </p>
-    </div>
-  );
 
   const FilterPanel = (
     <div className="space-y-8 text-xs">
@@ -396,60 +353,57 @@ export function CatalogClient({
   return (
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8] pt-28 pb-24">
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
-        {/* Editorial Page Header */}
-        <header className="pb-12 border-b border-[#C6A36A]/20 mb-10">
-          <p className="eyebrow text-[#C6A36A] mb-3">{eyebrow}</p>
-          <h1 className="font-editorial text-[clamp(2.6rem,5.5vw,4.8rem)] font-light leading-[1.03]">
-            {title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm md:text-base font-light leading-relaxed text-[#BFB5A7]">
-            {description}
-          </p>
+        {/* Editorial Page Header: search at the top right, sort just above the line */}
+        <header className="pb-8 border-b border-[#C6A36A]/20 mb-10">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <p className="eyebrow text-[#C6A36A] mb-3">{eyebrow}</p>
+              <h1 className="font-editorial text-[clamp(2.6rem,5.5vw,4.8rem)] font-light leading-[1.03]">
+                {title}
+              </h1>
+            </div>
+            <div className="relative w-full lg:mt-9 lg:w-[360px] lg:shrink-0" data-testid="catalog-search">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C6A36A]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search lehenga, sherwani, designer, occasion..."
+                aria-label="Search the collection"
+                className="w-full border border-[#F6F0E8]/20 bg-[#1B1717] pl-10 pr-4 py-3 text-xs text-[#F6F0E8] placeholder:text-[#BFB5A7]/55 focus:border-[#C6A36A] focus:outline-none"
+              />
+            </div>
+          </div>
+          <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-2xl text-sm md:text-base font-light leading-relaxed text-[#BFB5A7]">
+              {description}
+            </p>
+            <div className="flex items-center gap-3 md:shrink-0" data-testid="catalog-sort">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="lg:hidden flex items-center gap-2 border border-[#C6A36A]/40 px-4 py-3 text-[0.65rem] uppercase tracking-[0.2em] text-[#C6A36A] cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
+              </button>
+              <span className="hidden sm:inline text-xs text-[#BFB5A7]">
+                {products.length} {products.length === 1 ? "look" : "looks"}
+              </span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                aria-label="Sort outfits"
+                className="border border-[#F6F0E8]/20 bg-[#1B1717] px-4 py-3 text-xs text-[#F6F0E8] focus:border-[#C6A36A] focus:outline-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="newest">Sort: Newest Arrivals</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
         </header>
-
-        {/* Rent or Buy, above the search and filters on every screen size */}
-        {modeToggle("mb-6 max-w-md")}
-
-        {/* Search + Sort + Mobile Filter Bar */}
-        <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between mb-10">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C6A36A]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search lehenga, sherwani, designer, occasion..."
-              className="w-full border border-[#F6F0E8]/20 bg-[#1B1717] pl-10 pr-4 py-3 text-xs text-[#F6F0E8] placeholder:text-[#BFB5A7]/55 focus:border-[#C6A36A] focus:outline-none"
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex items-center gap-2 border border-[#C6A36A]/40 px-4 py-3 text-[0.65rem] uppercase tracking-[0.2em] text-[#C6A36A] cursor-pointer"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
-            </button>
-
-            <span className="hidden sm:inline text-xs text-[#BFB5A7]">
-              {products.length} {products.length === 1 ? "look" : "looks"}
-            </span>
-
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="Sort outfits"
-              className="border border-[#F6F0E8]/20 bg-[#1B1717] px-4 py-3 text-xs text-[#F6F0E8] focus:border-[#C6A36A] focus:outline-none"
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="newest">Sort: Newest Arrivals</option>
-              <option value="price_asc">{mode === "BUY" ? "Price" : "Rental"}: Low to High</option>
-              <option value="price_desc">{mode === "BUY" ? "Price" : "Rental"}: High to Low</option>
-            </select>
-          </div>
-        </div>
 
         {/* Main Grid with Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
