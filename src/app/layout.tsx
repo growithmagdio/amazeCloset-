@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   ],
 };
 
-const EARLY_INTRO = `try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("ac_intro_seen")){d.dataset.intro="play";setTimeout(function(){if(d.dataset.intro==="play"&&!document.querySelector(".ac-intro canvas"))d.dataset.intro="done"},12000)}}catch(e){}`;
+const EARLY_INTRO = `try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("ac_intro_seen")){d.dataset.intro="play";[["/images/intro/deer-sheet.avif","image/avif"],["/images/intro/wordmark.webp","image/webp"]].forEach(function(a){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=a[0];l.type=a[1];l.fetchPriority="high";document.head.appendChild(l)});setTimeout(function(){if(d.dataset.intro==="play"&&!document.querySelector(".ac-intro canvas"))d.dataset.intro="done"},12000)}}catch(e){}`;
 
 export default function RootLayout({
   children,

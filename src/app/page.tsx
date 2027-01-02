@@ -39,7 +39,8 @@ const NewsletterSection = nextDynamic(
   () => import("@/components/home/NewsletterSection").then((m) => m.NewsletterSection)
 );
 
-export const dynamic = "force-dynamic";
+// Cached at the edge and refreshed every minute: the first byte comes from the CDN instead of a server render on every visit
+export const revalidate = 60;
 
 export default function HomePage() {
   const db = readDb();

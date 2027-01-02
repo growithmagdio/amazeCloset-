@@ -211,54 +211,59 @@ body {
   will-change: transform;
 }
 
-/* Signature rail: garments on hangers */
-.ac-garment {
-  --rail-h: 300px;
+/* The Rack: garments packed on the brass rail */
+.ac-rack { --rack-h: 330px; }
+@media (min-width: 768px) { .ac-rack { --rack-h: clamp(360px, 50vh, 440px); } }
+@media (min-width: 1280px) { .ac-rack { --rack-h: clamp(380px, 52vh, 480px); } }
+.ac-rack-item {
   opacity: 0;
-  translate: 38vw 0;
-  transition: translate 1.25s cubic-bezier(0.16, 0.8, 0.24, 1) var(--delay, 0ms), opacity 0.8s ease var(--delay, 0ms), scale 0.5s cubic-bezier(0.16, 0.8, 0.24, 1);
+  translate: 34vw 0;
+  transition: translate 1.3s cubic-bezier(0.16, 0.8, 0.24, 1) var(--delay, 0ms), opacity 0.9s ease var(--delay, 0ms);
 }
-@media (min-width: 768px) {
-  .ac-garment { --rail-h: 380px; }
+.ac-rack-item.ac-rack-in { opacity: 1; translate: 0 0; }
+.ac-rack-soft .ac-rack-sway { animation-play-state: paused; }
+.ac-rack-push {
+  transform-origin: 50% 3%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
-@media (min-width: 1280px) {
-  .ac-garment { --rail-h: 440px; }
+.ac-rack-sway {
+  transform-origin: 50% 3%;
+  animation: ac-sway 7s ease-in-out infinite;
 }
-.ac-garment-in { opacity: 1; translate: 0 0; }
-.ac-garment[aria-selected="true"] { scale: 1.05; }
-.ac-garment-swing {
-  transform-origin: 50% 4px;
-  animation: ac-sway 7s ease-in-out var(--d, 0s) infinite;
+.ac-rack-item:hover .ac-rack-sway,
+.ac-rack-item:focus-visible .ac-rack-sway {
+  animation: ac-swing 1.7s ease-out;
 }
-.ac-garment:hover .ac-garment-swing,
-.ac-garment:focus-visible .ac-garment-swing {
-  animation: ac-swing 1.6s ease-out;
-}
+.ac-rack-item:focus-visible img { outline: 1px solid rgba(198, 163, 106, 0.6); outline-offset: 6px; }
 @keyframes ac-sway {
-  0%, 100% { transform: rotate(-0.7deg); }
-  50% { transform: rotate(0.7deg); }
+  0%, 100% { transform: rotate(-0.6deg); }
+  50% { transform: rotate(0.6deg); }
 }
 @keyframes ac-swing {
   0% { transform: rotate(0deg); }
-  18% { transform: rotate(3.2deg); }
-  40% { transform: rotate(-2.2deg); }
-  62% { transform: rotate(1.2deg); }
-  82% { transform: rotate(-0.5deg); }
+  18% { transform: rotate(2.6deg); }
+  40% { transform: rotate(-1.8deg); }
+  62% { transform: rotate(1deg); }
+  82% { transform: rotate(-0.4deg); }
   100% { transform: rotate(0deg); }
 }
 
 /* Shop by Occasion line-up */
+/* positions move by transform only (measured against the stage width), so the
+   line-up glides on the compositor instead of re-laying out every frame */
+.ac-occ-stage { container-type: inline-size; }
 .ac-occ-figure {
-  left: var(--mx);
+  left: 0;
   opacity: var(--mo);
-  transform: translateX(-50%) scale(var(--ms));
+  transform: translateX(calc(var(--mx) * 1cqw - 50%)) scale(var(--ms));
   transform-origin: 50% 100%;
-  transition: left 0.85s cubic-bezier(0.16, 0.8, 0.24, 1), transform 0.85s cubic-bezier(0.16, 0.8, 0.24, 1), opacity 0.6s ease, filter 0.6s ease;
+  transition: transform 0.85s cubic-bezier(0.16, 0.8, 0.24, 1), opacity 0.6s ease;
+  will-change: transform;
 }
 @media (min-width: 640px) {
-  .ac-occ-figure { left: var(--x); opacity: var(--o); transform: translateX(-50%) scale(var(--s)); }
+  .ac-occ-figure { opacity: var(--o); transform: translateX(calc(var(--x) * 1cqw - 50%)) scale(var(--s)); }
 }
-.ac-occ-figure:not([data-testid="occasion-front"]):hover { filter: brightness(1.04); }
 @media (prefers-reduced-motion: reduce) {
   .ac-occ-figure { transition: none; }
 }
@@ -288,8 +293,9 @@ html[data-intro="play"] body::after { content: ""; position: fixed; inset: 0; z-
 
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
-  .ac-garment { opacity: 1; translate: 0 0; transition: none; }
-  .ac-garment-swing, .ac-garment:hover .ac-garment-swing { animation: none; }
+  .ac-rack-item { opacity: 1; translate: 0 0; transition: none; }
+  .ac-rack-sway, .ac-rack-item:hover .ac-rack-sway { animation: none; }
+  .ac-rack-push { transition: none; }
   .animate-ken-burns,
   .animate-ken-burns-alt,
   .animate-scroll-line {

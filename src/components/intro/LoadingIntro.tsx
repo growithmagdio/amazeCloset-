@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 
 /**
  * Opening film for the first visit of a session, drawn on one canvas.
@@ -21,7 +20,7 @@ import { preload } from "react-dom";
  */
 
 const SEEN_KEY = "ac_intro_seen";
-const SHEET = { src: "/images/intro/deer-sheet.webp", cw: 599, ch: 340, cols: 8, n: 50 };
+const SHEET = { src: "/images/intro/deer-sheet.avif", fallback: "/images/intro/deer-sheet.webp", cw: 599, ch: 340, cols: 8, n: 50 };
 const WORD = { src: "/images/intro/wordmark.webp", sx: 20, sy: 150, sw: 984, sh: 162 };
 // Measured in the wordmark crop
 const C_X = (612 - WORD.sx) / WORD.sw; // centre of the "C"
@@ -66,8 +65,6 @@ type Bokeh = { x: number; y: number; r: number; v: number; a: number; ph: number
 const GUARD = `try{document.documentElement.dataset.intro=sessionStorage.getItem("${SEEN_KEY}")?"skip":"play"}catch(e){document.documentElement.dataset.intro="skip"}`;
 
 export function LoadingIntro() {
-  preload(SHEET.src, { as: "image", fetchPriority: "high" });
-  preload(WORD.src, { as: "image", fetchPriority: "high" });
   const [gone, setGone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,6 +102,10 @@ export function LoadingIntro() {
     // ---- assets -------------------------------------------------------------
     const sheet = new Image();
     const word = new Image();
+    // AVIF is less than half the size; older browsers fall back to WebP
+    sheet.onerror = () => {
+      if (sheet.src.indexOf(SHEET.fallback) === -1) sheet.src = SHEET.fallback;
+    };
     sheet.src = SHEET.src;
     word.src = WORD.src;
     let ready = 0; // time the film starts, once both images are in
@@ -314,25 +315,28 @@ export function LoadingIntro() {
     let rayCanvas: HTMLCanvasElement | null = null;
     const makeRays = (R: number) => {
       const c = document.createElement("canvas");
-      const size = Math.round(Math.min(2048, R * 2));
+      const size = Math.round(Math.min(1024, R * 2));
       c.width = c.height = size;
       const g2 = c.getContext("2d")!;
       const r = size / 2;
       g2.translate(r, r);
-      g2.filter = "blur(5px)";
       for (let k = 0; k < 40; k++) {
         g2.rotate((Math.PI * 2) / 40 + (k % 2 ? 0.02 : -0.01));
         const len = r * (0.45 + (0.55 * ((k * 37) % 11)) / 10);
-        const gr = g2.createLinearGradient(0, 0, len, 0);
-        gr.addColorStop(0, "rgba(255,236,196,0.5)");
-        gr.addColorStop(1, "rgba(255,236,196,0)");
-        g2.fillStyle = gr;
-        g2.beginPath();
-        g2.moveTo(0, 0);
-        g2.lineTo(len, -len * 0.01 * (1 + (k % 3)));
-        g2.lineTo(len, len * 0.01 * (1 + (k % 3)));
-        g2.closePath();
-        g2.fill();
+        // three layered wedges give a soft edge without a blur filter
+        for (let L = 0; L < 3; L++) {
+          const spread = len * 0.006 * (1 + (k % 3)) * (1 + L * 1.6);
+          const gr = g2.createLinearGradient(0, 0, len, 0);
+          gr.addColorStop(0, `rgba(255,236,196,${0.34 / (L + 1)})`);
+          gr.addColorStop(1, "rgba(255,236,196,0)");
+          g2.fillStyle = gr;
+          g2.beginPath();
+          g2.moveTo(0, 0);
+          g2.lineTo(len, -spread);
+          g2.lineTo(len, spread);
+          g2.closePath();
+          g2.fill();
+        }
       }
       return c;
     };
@@ -452,7 +456,7 @@ export function LoadingIntro() {
       }
       if (t >= T.burst && !fired.burst) {
         fired.burst = true;
-        emit(nx - dw * 0.22, fy - dh * 0.55, phone ? 160 : 260, phone ? 420 : 620, Math.PI * 2, 0, 1.6, 2);
+        emit(nx - dw * 0.22, fy - dh * 0.55, phone ? 130 : 170, phone ? 420 : 620, Math.PI * 2, 0, 1.6, 2.3);
       }
       // antler swirl just before the burst
       if (t > T.glow && t < T.burst) {
@@ -606,6 +610,7 @@ export function LoadingIntro() {
 
     // ---- loop ----------------------------------------------------------------
     let cancelled = false;
+    let fadeStarted = false;
     const loop = (now: number) => {
       if (cancelled) return;
       if (!firstNow) firstNow = now;
@@ -617,11 +622,20 @@ export function LoadingIntro() {
         buildWord();
       }
       const t = ready ? now - ready : -1;
-      scene(reduced && ready ? T.land + 100 : t, dt, clock);
+      // once the fade has begun the last frame simply fades out: no more drawing
+      if (!fadeStarted) scene(reduced && ready ? T.land + 100 : t, dt, clock);
+      // The film now covers the page, so the early cover can come off and the
+      // site underneath gets drawn now, not during the final fade
+      if (document.documentElement.dataset.intro === "play") document.documentElement.dataset.intro = "running";
+      // build the light rays while the reindeer stands, long before they are needed
+      if (ready && !rayCanvas && t > T.stand) rayCanvas = makeRays(Math.max(W, H) * 0.9);
       if (ready && !reduced) {
-        root.style.opacity = String(1 - easeOut(span(t, T.fade, T.done)));
-        // let the page show through as the film fades (the early cover comes off)
-        if (t >= T.fade && document.documentElement.dataset.intro === "play") document.documentElement.dataset.intro = "fading";
+        // the fade runs on the compositor, so it stays smooth even if the page is busy
+        if (t >= T.fade && !fadeStarted) {
+          fadeStarted = true;
+          root.style.transition = `opacity ${T.done - T.fade}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+          root.style.opacity = "0";
+        }
         if (t >= T.done) {
           finish();
           return;
@@ -663,7 +677,7 @@ export function LoadingIntro() {
       <script dangerouslySetInnerHTML={{ __html: GUARD }} suppressHydrationWarning />
       <div
         ref={rootRef}
-        className="ac-intro fixed inset-0 z-[300] overflow-hidden bg-[#0E0B0A]"
+        className="ac-intro fixed inset-0 z-[300] overflow-hidden bg-[#0E0B0A] will-change-[opacity]"
         data-testid="loading-intro"
         data-lenis-prevent
         role="dialog"

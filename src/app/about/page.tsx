@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export const metadata = {
@@ -11,10 +12,13 @@ export default function AboutPage() {
     <div className="min-h-screen bg-[#100D0D] text-[#F6F0E8]">
       {/* Hero */}
       <section className="relative pt-36 pb-24 border-b border-[#C6A36A]/20 overflow-hidden">
-        <img
+        <Image
           src="/images/atelier-zardozi-wide.jpg"
           alt="Hand-embroidered zardozi atelier"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          fill
+          sizes="100vw"
+          quality={60}
+          className="object-cover opacity-25"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#100D0D] via-[#100D0D]/80 to-[#100D0D]/85" />
         <div className="relative z-10 mx-auto max-w-4xl px-6 text-center space-y-6">
@@ -55,11 +59,15 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <img
-              src="/images/campaign-royal-couple.jpg"
-              alt="Royal Indian couple campaign"
-              className="w-full aspect-[16/11] object-cover"
-            />
+            <div className="relative w-full aspect-[16/11]">
+              <Image
+                src="/images/campaign-royal-couple.jpg"
+                alt="Royal Indian couple campaign"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
       </section>

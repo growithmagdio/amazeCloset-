@@ -78,7 +78,7 @@ export function ShopByOccasion({ counts = {}, total = 11 }: { counts?: Record<st
           {/* the line-up */}
           <div className="relative">
           <div
-            className="relative h-[440px] touch-pan-y select-none sm:h-[520px] lg:h-[580px]"
+            className="ac-occ-stage relative h-[440px] touch-pan-y select-none sm:h-[520px] lg:h-[580px]"
             onPointerDown={(e) => (drag.current = { x: e.clientX, moved: false })}
             onPointerUp={(e) => {
               const d = drag.current;
@@ -115,8 +115,8 @@ export function ShopByOccasion({ counts = {}, total = 11 }: { counts?: Record<st
                   className="ac-occ-figure absolute bottom-[3%] h-[86%] cursor-pointer focus-visible:outline-none"
                   style={
                     {
-                      "--x": `${slot.x}%`,
-                      "--mx": `${mslot.x}%`,
+                      "--x": slot.x,
+                      "--mx": mslot.x,
                       "--s": slot.s,
                       "--ms": mslot.s,
                       "--o": slot.o,

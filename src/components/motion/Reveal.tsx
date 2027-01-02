@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { cn } from "@/lib/format";
 
 interface RevealProps {
@@ -66,12 +66,15 @@ export function EditorialHeading({
   className?: string;
   delay?: number;
 }) {
+  // Watch the clipping box, not the line inside it: the line starts fully
+  // hidden below the clip, so the browser never reports it as in view
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(boxRef, { once: true, amount: 0.25 });
   return (
-    <div className="overflow-hidden">
+    <div ref={boxRef} className="overflow-hidden">
       <motion.div
         initial={{ y: "100%", opacity: 0 }}
-        whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
+        animate={inView ? { y: "0%", opacity: 1 } : undefined}
         transition={{ duration: 0.95, delay, ease: [0.16, 1, 0.3, 1] }}
         className={className}
       >
