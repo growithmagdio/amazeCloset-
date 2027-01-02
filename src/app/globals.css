@@ -266,9 +266,7 @@ body {
 /* Loading intro: hidden for the rest of the session once seen */
 html[data-intro="skip"] .ac-intro,
 html[data-intro="done"] .ac-intro { display: none; }
-.ac-intro[data-reduced="1"] .ac-intro-stage img,
-.ac-intro[data-reduced="1"] .ac-intro-stage > div { opacity: 1 !important; transform: none !important; transition: opacity 0.6s; }
-.ac-intro[data-reduced="1"] .ac-intro-pose { display: none; }
+html[data-intro="play"] body::after { content: ""; position: fixed; inset: 0; z-index: 299; background: #0E0B0A; }
 
 /* Hide Scrollbar on Horizontal Strips */
 .no-scrollbar::-webkit-scrollbar {

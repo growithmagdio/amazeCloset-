@@ -49,6 +49,8 @@ export const metadata: Metadata = {
   ],
 };
 
+const EARLY_INTRO = `try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("ac_intro_seen")){d.dataset.intro="play";setTimeout(function(){if(d.dataset.intro==="play"&&!document.querySelector(".ac-intro canvas"))d.dataset.intro="done"},12000)}}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -63,6 +65,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#100D0D] text-[#F6F0E8] font-sans selection:bg-[#C6A36A] selection:text-[#100D0D]">
+        {/* Cover the home page from the first paint when its opening film will play */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INTRO }} suppressHydrationWarning />
         <AppProvider>
           <SmoothScroll>
             <Navbar categories={categories} />
