@@ -2,6 +2,7 @@ import React from "react";
 import nextDynamic from "next/dynamic";
 import { readDb } from "@/lib/db/store";
 import { CinematicHero } from "@/components/home/CinematicHero";
+import { LoadingIntro } from "@/components/intro/LoadingIntro";
 import { BrandIntro } from "@/components/home/BrandIntro";
 import { ExploreCollections } from "@/components/home/ExploreCollections";
 
@@ -42,17 +43,22 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const db = readDb();
-  const signatureProducts = db.products.filter((p) => p.signature);
-  const displaySignature =
-    signatureProducts.length >= 6 ? signatureProducts : db.products.slice(0, 6);
+  // looks per occasion for the Shop by Occasion line-up (outfits only)
+  const outfits = db.products.filter((p) => p.department === "women" || p.department === "men");
+  const MAIN = ["Wedding", "Reception", "Engagement", "Mehendi", "Sangeet"];
+  const occasionCounts: Record<string, number> = Object.fromEntries(
+    MAIN.map((o) => [o, outfits.filter((p) => p.occasions.includes(o)).length])
+  );
+  occasionCounts.Special = outfits.filter((p) => p.occasions.some((o) => !MAIN.includes(o))).length;
 
   return (
     <>
+      <LoadingIntro />
       <CinematicHero />
       <BrandIntro />
       <ExploreCollections />
-      <ShopByOccasion />
-      <SignatureCollection products={displaySignature} />
+      <ShopByOccasion counts={occasionCounts} />
+      <SignatureCollection products={db.products} />
       <EditorialCampaign />
       <HowRentingWorks />
       <WhyAmazeCloset />

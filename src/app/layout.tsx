@@ -60,6 +60,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${cormorant.variable} ${manrope.variable} antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#100D0D] text-[#F6F0E8] font-sans selection:bg-[#C6A36A] selection:text-[#100D0D]">
         <AppProvider>

@@ -211,6 +211,65 @@ body {
   will-change: transform;
 }
 
+/* Signature rail: garments on hangers */
+.ac-garment {
+  --rail-h: 300px;
+  opacity: 0;
+  translate: 38vw 0;
+  transition: translate 1.25s cubic-bezier(0.16, 0.8, 0.24, 1) var(--delay, 0ms), opacity 0.8s ease var(--delay, 0ms), scale 0.5s cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+@media (min-width: 768px) {
+  .ac-garment { --rail-h: 380px; }
+}
+@media (min-width: 1280px) {
+  .ac-garment { --rail-h: 440px; }
+}
+.ac-garment-in { opacity: 1; translate: 0 0; }
+.ac-garment[aria-selected="true"] { scale: 1.05; }
+.ac-garment-swing {
+  transform-origin: 50% 4px;
+  animation: ac-sway 7s ease-in-out var(--d, 0s) infinite;
+}
+.ac-garment:hover .ac-garment-swing,
+.ac-garment:focus-visible .ac-garment-swing {
+  animation: ac-swing 1.6s ease-out;
+}
+@keyframes ac-sway {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50% { transform: rotate(0.7deg); }
+}
+@keyframes ac-swing {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(3.2deg); }
+  40% { transform: rotate(-2.2deg); }
+  62% { transform: rotate(1.2deg); }
+  82% { transform: rotate(-0.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Shop by Occasion line-up */
+.ac-occ-figure {
+  left: var(--mx);
+  opacity: var(--mo);
+  transform: translateX(-50%) scale(var(--ms));
+  transform-origin: 50% 100%;
+  transition: left 0.85s cubic-bezier(0.16, 0.8, 0.24, 1), transform 0.85s cubic-bezier(0.16, 0.8, 0.24, 1), opacity 0.6s ease, filter 0.6s ease;
+}
+@media (min-width: 640px) {
+  .ac-occ-figure { left: var(--x); opacity: var(--o); transform: translateX(-50%) scale(var(--s)); }
+}
+.ac-occ-figure:not([data-testid="occasion-front"]):hover { filter: brightness(1.04); }
+@media (prefers-reduced-motion: reduce) {
+  .ac-occ-figure { transition: none; }
+}
+
+/* Loading intro: hidden for the rest of the session once seen */
+html[data-intro="skip"] .ac-intro,
+html[data-intro="done"] .ac-intro { display: none; }
+.ac-intro[data-reduced="1"] .ac-intro-stage img,
+.ac-intro[data-reduced="1"] .ac-intro-stage > div { opacity: 1 !important; transform: none !important; transition: opacity 0.6s; }
+.ac-intro[data-reduced="1"] .ac-intro-pose { display: none; }
+
 /* Hide Scrollbar on Horizontal Strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -231,6 +290,8 @@ body {
 
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
+  .ac-garment { opacity: 1; translate: 0 0; transition: none; }
+  .ac-garment-swing, .ac-garment:hover .ac-garment-swing { animation: none; }
   .animate-ken-burns,
   .animate-ken-burns-alt,
   .animate-scroll-line {
